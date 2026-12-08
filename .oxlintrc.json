@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["import", "unicorn", "typescript", "oxc", "jsx-a11y"],
+  "jsPlugins": [{ "name": "react-hooks-js", "specifier": "eslint-plugin-react-hooks" }],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "import/no-cycle": "error",
+
+    // OFF: its autofix breaks loops that snapshot a collection they mutate.
+    "unicorn/no-useless-spread": "off",
+    // OFF: every hit matches a control character on purpose (ANSI escapes, unsafe file-name characters).
+    "eslint/no-control-regex": "off",
+    // OFF: the only hit is `new Array(n).fill(0)` — the trailing `.fill()`
+    // already answers the length-or-element ambiguity the rule exists to flag.
+    "unicorn/no-new-array": "off",
+
+    // WARN, not error: fixing them is design work (ONL-2144).
+    "jsx-a11y/no-autofocus": "warn",
+    "jsx-a11y/prefer-tag-over-role": "warn",
+    "jsx-a11y/interactive-supports-focus": "warn"
+  },
+  "overrides": [
+    {
+      // The React Compiler's own diagnostics, on the sources it compiles; the five
+      // at the end warn while the repository still breaks them (ONL-3452).
+      "files": [
+        "apps/studio/src/renderer/**",
+        "packages/chat-ui/src/**",
+        "packages/events/src/**",
+        "packages/git-ui/src/**",
+        "packages/i18n/src/**",
+        "packages/onboarding-ui/src/**"
+      ],
+      "rules": {
+        "react-hooks-js/config": "error",
+        "react-hooks-js/error-boundaries": "error",
+        "react-hooks-js/gating": "error",
+        "react-hooks-js/globals": "error",
+        "react-hooks-js/incompatible-library": "error",
+        "react-hooks-js/rules-of-hooks": "error",
+        "react-hooks-js/set-state-in-render": "error",
+        "react-hooks-js/static-components": "error",
+        "react-hooks-js/unsupported-syntax": "error",
+
+        "react-hooks-js/immutability": "warn",
+        "react-hooks-js/preserve-manual-memoization": "warn",
+        "react-hooks-js/purity": "warn",
+        "react-hooks-js/refs": "warn",
+        "react-hooks-js/use-memo": "warn"
+      }
+    },
+    {
+      // A test reaches past the Rules of React on purpose: it drives a hook
+      // directly and asserts on what a render left behind.
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.dom.test.ts", "**/*.dom.test.tsx"],
+      "rules": {
+        "react-hooks-js/globals": "off",
+        "react-hooks-js/immutability": "off",
+        "react-hooks-js/refs": "off",
+        "react-hooks-js/rules-of-hooks": "off"
+      }
+    },
+    {
+      // Playwright reaches `testInfo` only past a fixture pattern, so the empty
+      // one is required to get at the second parameter.
+      "files": ["tests/e2e/**"],
+      "rules": {
+        "eslint/no-empty-pattern": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    // A package cache that some automated checkouts keep inside the tree.
+    "**/tmp/bun-cache/**",
+    "**/out/**",
+    "**/dist/**",
+    "apps/studio/src/renderer/src/theme/studio.js",
+    "apps/studio/src/renderer/src/theme/studio.d.ts",
+    "apps/studio/src/renderer/src/theme/studio.variants.d.ts"
+  ]
+}
