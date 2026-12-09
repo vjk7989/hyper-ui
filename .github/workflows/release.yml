@@ -19,13 +19,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: mac (arm64 + x64), runner: macos-15, artifact: mac, install: "bun install --frozen-lockfile --cpu='*'", build: 'bun scripts/cut-dmg.ts', files: 'release/*.dmg release/*.zip' }
+          - { name: mac (arm64 + x64), runner: macos-15, artifact: mac, install: "bun install --frozen-lockfile --cpu='*'", build: 'bun scripts/cut-dmg.ts', files: "release/*.dmg\nrelease/*.zip" }
           - { name: windows x64, runner: windows-latest, artifact: windows-x64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch x64', files: 'release/*.exe' }
           - { name: windows arm64, runner: windows-11-arm, artifact: windows-arm64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch arm64', files: 'release/*.exe' }
-          - { name: linux x64, runner: ubuntu-24.04, artifact: linux-x64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: 'release/*.AppImage release/*.deb' }
-          - { name: linux arm64, runner: ubuntu-24.04-arm, artifact: linux-arm64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: 'release/*.AppImage release/*.deb' }
+          - { name: linux x64, runner: ubuntu-24.04, artifact: linux-x64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
+          - { name: linux arm64, runner: ubuntu-24.04-arm, artifact: linux-arm64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
     env:
-      ONLOOK_WINDOWS_ALLOW_UNSIGNED: '1'
+      O\nOOK_WINDOWS_ALLOW_UNSIGNED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
