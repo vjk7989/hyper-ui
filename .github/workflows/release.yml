@@ -20,8 +20,8 @@ jobs:
       matrix:
         include:
           - { name: mac (arm64 + x64), runner: macos-15, artifact: mac, install: "bun install --frozen-lockfile --cpu='*'", build: 'bun scripts/cut-dmg.ts', files: "release/*.dmg\nrelease/*.zip" }
-          - { name: windows x64, runner: windows-latest, artifact: windows-x64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch x64', files: 'release/*.exe' }
-          - { name: windows arm64, runner: windows-11-arm, artifact: windows-arm64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch arm64', files: 'release/*.exe' }
+          - { name: windows x64, runner: windows-latest, artifact: windows-x64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch x64', files: 'release/*-x64.exe' }
+          - { name: windows arm64, runner: windows-11-arm, artifact: windows-arm64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch arm64', files: 'release/*-arm64.exe' }
           - { name: linux x64, runner: ubuntu-24.04, artifact: linux-x64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
           - { name: linux arm64, runner: ubuntu-24.04-arm, artifact: linux-arm64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
     env:

@@ -42,7 +42,9 @@ function run(argv: string[]): void {
 console.log(signing.unsigned ? 'EXPLICIT UNSIGNED WINDOWS BUILD, for review only: it is never staged or published, and SmartScreen will not recognize a verified publisher.' : 'Windows build requires Azure Trusted Signing. Signing failures abort the cut.');
 run(['run', 'build']);
 run(['x', '--no-install', 'electron-builder', '--win', `--${arch}`, '--config', config, ...builderReleaseArgs(channel, version, officialBuild), '--publish', 'never', ...(args.includes('--dir') ? ['--dir'] : [])]);
-const problems = packagedWindowsProblems(join(release, arch === 'x64' ? 'win-unpacked' : 'win-arm64-unpacked'), productName, arch);
+const unpacked = (target: string): string => join(release, target === 'x64' ? 'win-unpacked' : 'win-arm64-unpacked');
+const problems = packagedWindowsProblems(unpacked(arch), productName, arch);
+if (existsSync(unpacked(arch === 'x64' ? 'arm64' : 'x64'))) problems.push('Built an architecture other than the one requested');
 if (problems.length) throw new Error(problems.join('\n'));
 if (!args.includes('--dir')) {
   for (const name of artifactNames(productName, version, 'win', arch)) {
