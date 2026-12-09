@@ -236,6 +236,86 @@ describe('failures exit 1 with stderr', () => {
   });
 });
 
+describe('a tool reply whose text is not JSON', () => {
+  const raw = (body: string, isError?: boolean): ToolResult => ({ content: [{ type: 'text', text: body }], ...(isError === undefined ? {} : { isError }) });
+
+  it('prints an error text to stderr and exits 1', async () => {
+    fake.result = raw('MCP error -32602: Tool run_script not found', true);
+    expect(await runCli(['snapshot'], stateDir())).toBe(1);
+    expect(err).toBe('MCP error -32602: Tool run_script not found\n');
+    expect(out).toBe('');
+  });
+
+  it('prints a plain text to stdout and exits 0', async () => {
+    fake.result = raw('just some words');
+    expect(await runCli(['eval', 'x'], stateDir())).toBe(0);
+    expect(out).toBe('just some words\n');
+    expect(err).toBe('');
+  });
+
+  it('treats isError false like no error', async () => {
+    fake.result = raw('words', false);
+    expect(await runCli(['eval', 'x'], stateDir())).toBe(0);
+    expect(out).toBe('words\n');
+  });
+
+  it('exits 1 for an empty error text', async () => {
+    fake.result = raw('', true);
+    expect(await runCli(['eval', 'x'], stateDir())).toBe(1);
+    expect(out).toBe('');
+  });
+
+  it('reads only the first text block', async () => {
+    fake.result = { content: [{ type: 'image', data: 'AA==', mimeType: 'image/png' }, { type: 'text', text: 'first' }, { type: 'text', text: '{"result":2}' }] };
+    expect(await runCli(['eval', 'x'], stateDir())).toBe(0);
+    expect(out).toBe('first\n');
+  });
+
+  it('reads the same text over SSE', async () => {
+    fake.mode = 'sse';
+    fake.result = raw('MCP error -32602: Tool run_script not found', true);
+    expect(await runCli(['tabs'], stateDir())).toBe(1);
+    expect(err).toContain('Tool run_script not found');
+  });
+
+  it('never reports a screenshot written when it wrote none', async () => {
+    const dir = stateDir();
+    fake.result = { content: [{ type: 'text', text: 'not json' }, { type: 'image', data: PNG.toString('base64'), mimeType: 'image/png' }] };
+    const target = join(dir, 'shot.png');
+    const code = await runCli(['screenshot', target], dir);
+    expect(code === 1 || existsSync(target)).toBe(true);
+  });
+});
+
+describe('a tool reply whose text is JSON', () => {
+  it('still reports an error body', async () => {
+    fake.result = { content: [{ type: 'text', text: JSON.stringify({ error: 'boom', logs: ['l'] }) }], isError: true };
+    expect(await runCli(['eval', 'x'], stateDir())).toBe(1);
+    expect(err).toBe('boom\n');
+  });
+
+  it('falls back to a generic message for an error body without error', async () => {
+    fake.result = { content: [{ type: 'text', text: '{}' }], isError: true };
+    expect(await runCli(['eval', 'x'], stateDir())).toBe(1);
+    expect(err).toBe('run_script failed\n');
+  });
+
+  it('treats a reply with no text block as an empty body', async () => {
+    fake.result = { content: [] };
+    expect(await runCli(['eval', 'x'], stateDir())).toBe(0);
+    expect(out).toBe('null\n');
+  });
+
+  it('handles JSON text that is not an object', async () => {
+    for (const body of ['42', 'null', '"str"']) {
+      fake.result = { content: [{ type: 'text', text: body }] };
+      out = '';
+      err = '';
+      expect({ body, code: await runCli(['eval', 'x'], stateDir()) }).toEqual({ body, code: 0 });
+    }
+  });
+});
+
 describe('commands', () => {
   it('maps each command to its snippet', async () => {
     const cases: [string[], string][] = [

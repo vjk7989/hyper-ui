@@ -103,15 +103,24 @@ export async function runCli(argv, dir = dirname(fileURLToPath(import.meta.url))
     const result = await callRunScript(readConnection(dir), code);
     const blocks = result?.content ?? [];
     const first = blocks.find((block) => block.type === 'text');
-    const body = first === undefined ? {} : JSON.parse(first.text);
-    if (result?.isError === true) throw new CliError(body.error ?? 'run_script failed');
+    let body = {};
+    let raw;
+    if (first !== undefined) {
+      try {
+        const parsed = JSON.parse(first.text);
+        body = typeof parsed === 'object' && parsed !== null ? parsed : { result: parsed };
+      } catch {
+        raw = first.text;
+      }
+    }
+    if (result?.isError === true) throw new CliError(raw ?? body.error ?? 'run_script failed');
     for (const line of body.logs ?? []) process.stderr.write(`${line}\n`);
     if (command === 'screenshot') {
       const image = blocks.find((block) => block.type === 'image');
       if (image === undefined) throw new CliError('no screenshot returned');
       writeFileSync(args[0], Buffer.from(image.data, 'base64'));
     }
-    process.stdout.write(`${JSON.stringify(body.result ?? null)}\n`);
+    process.stdout.write(`${raw ?? JSON.stringify(body.result ?? null)}\n`);
     return 0;
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);

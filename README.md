@@ -8,6 +8,24 @@
   </p>
 </div>
 
+## Install
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/vjk7989/hyper-ui/main/install.ps1 | iex
+```
+
+macOS (Terminal):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vjk7989/hyper-ui/main/install.sh | bash
+```
+
+Prefer to download it yourself? Get the latest build from the [Releases page](https://github.com/vjk7989/hyper-ui/releases/latest).
+
+Builds are unsigned, so Windows or macOS may warn about an unknown developer. The macOS script clears that block for you. If you install by hand on a Mac, run `xattr -dr com.apple.quarantine "/Applications/Hyper UI.app"` before the first launch.
+
 # An Open-Source, Visual-First Canvas for Code
 
 Craft websites, prototypes, and designs with AI on a canvas built for creative work. See

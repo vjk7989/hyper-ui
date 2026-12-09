@@ -398,6 +398,99 @@ describe('waitFor', () => {
   });
 });
 
+describe('waitFor stops early on anything but no match', () => {
+  it('throws an invalid selector at once, well before the timeout', async () => {
+    tab.fallback = INVALID;
+    const ui = createUi({ images: [] });
+    const started = Date.now();
+    await expect(ui.waitFor('button[', 3000)).rejects.toThrow('invalid selector');
+    expect(Date.now() - started).toBeLessThan(500);
+    expect(tab.scripts).toHaveLength(1);
+    expect(chrome.scripts).toEqual([]);
+  });
+
+  it('throws an invalid selector found in the chrome after a tab miss at once', async () => {
+    tab.fallback = NO_MATCH;
+    chrome.fallback = INVALID;
+    const ui = createUi({ images: [] });
+    const started = Date.now();
+    await expect(ui.waitFor('#a', 3000)).rejects.toThrow('invalid selector');
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it('throws an invalid selector that appears after some misses, without waiting out the timeout', async () => {
+    tab.answers = [NO_MATCH, INVALID];
+    chrome.fallback = NO_MATCH;
+    const ui = createUi({ images: [] });
+    const started = Date.now();
+    await expect(ui.waitFor('#a', 3000)).rejects.toThrow('invalid selector');
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(tab.scripts).toHaveLength(2);
+  });
+
+  it('throws no active tab at once for a t ref', async () => {
+    world.tab = undefined;
+    const ui = createUi({ images: [] });
+    const started = Date.now();
+    await expect(ui.waitFor('t1', 3000)).rejects.toThrow('no active tab');
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it('throws no active tab at once when the tab is destroyed mid-wait', async () => {
+    tab.answers = [
+      NO_MATCH,
+      () => {
+        tab.destroyed = true;
+        return NO_MATCH;
+      },
+    ];
+    const ui = createUi({ images: [] });
+    const started = Date.now();
+    await expect(ui.waitFor('t1', 3000)).rejects.toThrow('no active tab');
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(tab.scripts).toHaveLength(2);
+  });
+
+  it('throws app not ready at once with no host, and for a c ref with no chrome', async () => {
+    const ui = createUi({ images: [] });
+    world.host = false;
+    const started = Date.now();
+    await expect(ui.waitFor('#a', 3000)).rejects.toThrow('app not ready');
+    world.host = true;
+    world.chrome = undefined;
+    await expect(ui.waitFor('c1', 3000)).rejects.toThrow('app not ready');
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it('throws a failure of the page script itself at once', async () => {
+    tab.fallback = () => {
+      throw new Error('Script failed to execute');
+    };
+    const ui = createUi({ images: [] });
+    const started = Date.now();
+    await expect(ui.waitFor('t1', 3000)).rejects.toThrow('Script failed to execute');
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it('still times out on a real no match for a text target', async () => {
+    tab.fallback = NO_MATCH;
+    chrome.fallback = NO_MATCH;
+    const ui = createUi({ images: [] });
+    const started = Date.now();
+    await expect(ui.waitFor({ text: 'Later' }, 250)).rejects.toThrow('timed out waiting for text=Later');
+    expect(Date.now() - started).toBeGreaterThanOrEqual(250);
+  });
+
+  it('keeps polling through misses on both surfaces and finds the target in the chrome', async () => {
+    tab.fallback = NO_MATCH;
+    chrome.answers = [NO_MATCH, NO_MATCH, { x: 2, y: 2 }];
+    const ui = createUi({ images: [] });
+    await ui.waitFor('#late', 2000);
+    expect(chrome.scripts).toHaveLength(3);
+    expect(tab.scripts).toHaveLength(3);
+  });
+});
+
 describe('screenshot, errors and tabs', () => {
   it('pushes one PNG per call and returns its size, from the tab by default', async () => {
     const sink = { images: [] as { data: string; mimeType: 'image/png' }[] };

@@ -113,7 +113,8 @@ export function createUi(sink: { images: Image[] }): Readonly<Ui> {
         try {
           await resolve(target);
           return;
-        } catch {
+        } catch (e) {
+          if (!(e instanceof Error) || !e.message.startsWith(NO_MATCH)) throw e;
           if (Date.now() >= deadline) {
             const label = typeof target === 'string' ? target : `text=${target.text}`;
             throw new Error(`timed out waiting for ${label}`);
