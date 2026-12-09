@@ -71,7 +71,7 @@ describe("an agent's saves in a blank Project", () => {
     expect(calls).toMatchObject({ starts: 2, frames: 2 });
   });
 
-  it('start nothing in a Project Onlook no longer serves as a plain page, such as one whose starter it retired', async () => {
+  it('start nothing in a Project Hyper UI no longer serves as a plain page, such as one whose starter it retired', async () => {
     const { tools, calls } = fakeApp({ fileToolsReach: () => false });
     await tools.afterSave(cwd, saved);
     expect(calls).toMatchObject({ starts: 0, frames: 0 });
@@ -99,14 +99,14 @@ describe('opening a Project', () => {
     expect(calls).toMatchObject({ starts: 1, frames: 1 });
   });
 
-  it("starts nothing in a Project Onlook does not serve as a plain page: a copy of the person's work, or a blank one whose starter it retired", async () => {
+  it("starts nothing in a Project Hyper UI does not serve as a plain page: a copy of the person's work, or a blank one whose starter it retired", async () => {
     const { tools, calls } = fakeApp({ fileToolsReach: () => false });
     await tools.onOpen(cwd);
     expect(calls).toMatchObject({ starts: 0, frames: 0 });
   });
 });
 
-describe('opening a folder shown in place that Onlook serves', () => {
+describe('opening a folder shown in place that Hyper UI serves', () => {
   const inPlace = { fileToolsReach: () => false, servesPlainFolder: () => true };
 
   it('puts its page up when the canvas holds only a text note', async () => {
@@ -171,7 +171,7 @@ describe("which Projects the file tools refuse", () => {
     expect(inPlace).toContain('your own tools');
     expect(inPlace).not.toContain('package.json');
     expect(await said('copy')).toContain("copy of the person's own work");
-    expect(await said('unknown')).toContain('Onlook has no Project there');
+    expect(await said('unknown')).toContain('Hyper UI has no Project there');
     expect(await said('unknown')).not.toContain('copy');
     expect(await said('package-json')).toContain('package.json');
     expect(await said('setup')).toContain('saved setup');
@@ -204,9 +204,9 @@ describe('create_project', () => {
   const page = { 'index.html': '<h1>hi</h1>' };
 
   for (const [why, overrides] of [
-    ['Onlook is not set up yet', { reachedProduct: () => false }],
+    ['Hyper UI is not set up yet', { reachedProduct: () => false }],
     ['every Project tab is taken', { atProjectLimit: () => true }],
-    ['Onlook has no window', { atProjectLimit: () => undefined }],
+    ['Hyper UI has no window', { atProjectLimit: () => undefined }],
   ] as const) {
     it(`makes nothing when ${why}`, async () => {
       const { tools, calls } = fakeApp(overrides);
@@ -224,7 +224,7 @@ describe('create_project', () => {
     expect(calls.creates).toHaveLength(0);
   });
 
-  it('says no Frame shows the page when Onlook does not serve the new folder as a plain page', async () => {
+  it('says no Frame shows the page when Hyper UI does not serve the new folder as a plain page', async () => {
     const reply = await fakeApp({ fileToolsReach: () => false }).tools.createProject('Page', page, 'claude-code');
     const words = reply.content[0]!.text;
     expect(words).not.toContain('The Frame opens');

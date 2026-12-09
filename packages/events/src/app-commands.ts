@@ -146,9 +146,16 @@ export interface AppCommandRequest {
 }
 
 /** The Help menu's own rows: the rail's Help menu, run by the active tab, which hosts what each opens. */
-export type HelpAction = 'docs' | 'reportIssue' | 'requestFeature' | 'shortcuts' | 'tour' | 'settings';
+export type HelpAction = 'docs' | 'reportIssue' | 'requestFeature' | 'shortcuts' | 'tour' | 'settings' | 'pavii' | 'hyper0x' | 'buckleson';
 
-const HELP_ACTIONS: readonly HelpAction[] = ['docs', 'reportIssue', 'requestFeature', 'shortcuts', 'tour', 'settings'];
+const HELP_ACTIONS: readonly HelpAction[] = ['docs', 'reportIssue', 'requestFeature', 'shortcuts', 'tour', 'settings', 'pavii', 'hyper0x', 'buckleson'];
+
+/** The three sites the Help menus link to, in both the rail's menu and the native one. */
+export const BRAND_LINKS = {
+  pavii: 'https://pavii.tech',
+  hyper0x: 'https://hyper0x.org',
+  buckleson: 'https://buckleson.com',
+} as const;
 
 export function isHelpAction(value: unknown): value is HelpAction {
   return typeof value === 'string' && (HELP_ACTIONS as readonly string[]).includes(value);

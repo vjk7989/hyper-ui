@@ -353,14 +353,14 @@ function judgeImage(image: NativeImage, expected: { width: number; height: numbe
 
 const NO_PARTIAL = 'No partial image was returned.';
 const READ_INSTEAD = 'Instead, read the page with evaluate_in_frame.';
-const DO_NOT_RETRY = 'Do not retry the capture or take a screenshot outside Onlook; read the page with evaluate_in_frame instead.';
-const VIEW_BUSY_REASON = 'FRAME_VIEW_BUSY: the person is moving the canvas right now, so Onlook did not move it to capture this frame. Retry capture_frame in a moment.';
-const VIEW_LATE_REASON = 'FRAME_VIEW_LATE: the project tab did not answer Onlook\'s move of the canvas view in time, so nothing was captured. Onlook put the person\'s view back. Retry capture_frame once.';
-const MOVED_STALL_REASON = 'FRAME_CAPTURE_TIMEOUT: the frame did not paint within the time Onlook can hold the person\'s view moved, so nothing was captured and Onlook put the view back. Retry capture_frame once; if it times out again, read the page with evaluate_in_frame.';
+const DO_NOT_RETRY = 'Do not retry the capture or take a screenshot outside Hyper UI; read the page with evaluate_in_frame instead.';
+const VIEW_BUSY_REASON = 'FRAME_VIEW_BUSY: the person is moving the canvas right now, so Hyper UI did not move it to capture this frame. Retry capture_frame in a moment.';
+const VIEW_LATE_REASON = 'FRAME_VIEW_LATE: the project tab did not answer Hyper UI\'s move of the canvas view in time, so nothing was captured. Hyper UI put the person\'s view back. Retry capture_frame once.';
+const MOVED_STALL_REASON = 'FRAME_CAPTURE_TIMEOUT: the frame did not paint within the time Hyper UI can hold the person\'s view moved, so nothing was captured and Hyper UI put the view back. Retry capture_frame once; if it times out again, read the page with evaluate_in_frame.';
 
 function notWholeWhy(why: RevealRefusal & { kind: 'not-whole' }): string {
-  if (why.why === 'hidden-tab') return 'The frame\'s project tab is in the background, where Onlook cannot repaint the frame';
-  if (why.why === 'too-large') return 'The frame is too large on screen for any zoom-out Onlook can reach';
+  if (why.why === 'hidden-tab') return 'The frame\'s project tab is in the background, where Hyper UI cannot repaint the frame';
+  if (why.why === 'too-large') return 'The frame is too large on screen for any zoom-out Hyper UI can reach';
   return 'The frame could not be brought onto the screen';
 }
 
@@ -430,7 +430,7 @@ async function captureRevealedGuest(deps: GuestCommandDeps, retryResize = true, 
       return { ok: false, reason: notDrawingReason(facts.notDrawing) };
     }
     if (outcome.refusal?.kind === 'not-whole') {
-      return { ok: false, reason: `FRAME_NOT_VISIBLE: captured no whole image. Onlook moved the canvas view for this capture, and the frame still could not paint whole${shotSize(outcome.value, expected)}. ${notWholeWhy(outcome.refusal)}. ${NO_PARTIAL} ${READ_INSTEAD}` };
+      return { ok: false, reason: `FRAME_NOT_VISIBLE: captured no whole image. Hyper UI moved the canvas view for this capture, and the frame still could not paint whole${shotSize(outcome.value, expected)}. ${notWholeWhy(outcome.refusal)}. ${NO_PARTIAL} ${READ_INSTEAD}` };
     }
     if (outcome.value === undefined) return { ok: false, reason: 'FRAME_NOT_VISIBLE: the frame could not be captured.' };
     current = await bounded('viewport-recheck', () => readGuestViewport(guest));
@@ -451,7 +451,7 @@ async function captureRevealedGuest(deps: GuestCommandDeps, retryResize = true, 
   if (judgeImage(image, expected) === 'short') {
     return {
       ok: false,
-      reason: `FRAME_NOT_VISIBLE: captured ${String(size.width)}x${String(size.height)}, but the ${String(viewport.width)}x${String(viewport.height)} frame viewport requires ${String(expected.width)}x${String(expected.height)} pixels at device scale ${String(viewport.ratio)}. ${NO_PARTIAL} The frame had not finished painting${facts.viewMoved ? ' under the view Onlook moved to' : ''}; retry capture_frame once, and if it fails again, read the page with evaluate_in_frame.`,
+      reason: `FRAME_NOT_VISIBLE: captured ${String(size.width)}x${String(size.height)}, but the ${String(viewport.width)}x${String(viewport.height)} frame viewport requires ${String(expected.width)}x${String(expected.height)} pixels at device scale ${String(viewport.ratio)}. ${NO_PARTIAL} The frame had not finished painting${facts.viewMoved ? ' under the view Hyper UI moved to' : ''}; retry capture_frame once, and if it fails again, read the page with evaluate_in_frame.`,
     };
   }
   if (imageRepeatsRows(image)) {
@@ -599,7 +599,7 @@ export async function readGuestFrame(deps: GuestCommandDeps): Promise<FrameReadR
       ),
     );
     const read = frameReadOf(value);
-    return read === undefined ? { ok: false, reason: 'the page answered the read with nothing Onlook could list' } : { ok: true, read };
+    return read === undefined ? { ok: false, reason: 'the page answered the read with nothing Hyper UI could list' } : { ok: true, read };
   } catch (error) {
     return { ok: false, reason: messageOf(error) };
   }

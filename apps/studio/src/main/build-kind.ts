@@ -8,5 +8,5 @@ export const OFFICIAL_BUILD = typeof __OFFICIAL_BUILD__ === 'boolean'
 export function buildIdentity(official: boolean): { appId: string; productName: string; dataFolder: string } {
   return official
     ? { appId: 'com.onlook.studio', productName: 'Onlook', dataFolder: 'Onlook Studio' }
-    : { appId: 'org.hyperox.hyperui', productName: 'Hyper UI', dataFolder: 'Hyper UI' };
+    : { appId: 'org.hyper0x.hyperui', productName: 'Hyper UI', dataFolder: 'Hyper UI' };
 }

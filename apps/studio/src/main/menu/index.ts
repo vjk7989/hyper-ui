@@ -1,4 +1,4 @@
-import { app, BaseWindow, BrowserWindow, Menu, type MenuItemConstructorOptions } from 'electron';
+import { app, BaseWindow, BrowserWindow, Menu, shell, type MenuItemConstructorOptions } from 'electron';
 import { APP_COMMANDS, IPC_EMIT, MENU_ACCELERATORS, TAB_SHORTCUTS, type AppCommand, type TabShortcut, type CanvasZoomCommand, type ReportOpen, type UpdateState } from '@studio/events';
 import { requestTabCommand } from '../tabs/signals.js';
 import { workspaceOf } from '../tabs/views.js';
@@ -7,7 +7,7 @@ import { tabCommandForInput } from '../tabs/shortcuts.js';
 import { isSaveChord } from './save-chord.js';
 import { isChatFocusChord } from './chat-focus-chord.js';
 import { zoomActionForInput } from './zoom-chords.js';
-import { HELP_ITEMS, type HelpItem } from './help.js';
+import { BRAND_HELP_ITEMS, HELP_ITEMS, type BrandHelpItem, type HelpItem } from './help.js';
 import { activeContents, isAuxiliaryWindow, presentPrimaryWindow } from '../window/host.js';
 import { closeTaskManager, isTaskManagerWindow } from '../task-manager/window.js';
 import { flagOn } from '../flags/index.js';
@@ -222,11 +222,18 @@ function helpItem(item: HelpItem): MenuItemConstructorOptions {
   };
 }
 
+function brandHelpItem(item: BrandHelpItem): MenuItemConstructorOptions {
+  return { label: t(item.labelKey), click: () => void shell.openExternal(item.url) };
+}
+
 // An explicit label, not `role: 'help'`: macOS injects its own search field into a submenu it recognises as Help (ONL-2350).
 function helpMenu(): MenuItemConstructorOptions {
   return {
     label: t('menu.help'),
-    submenu: HELP_ITEMS.map(helpItem),
+    submenu: [
+      ...(capabilities().report ? [...HELP_ITEMS.map(helpItem), { type: 'separator' as const }] : []),
+      ...BRAND_HELP_ITEMS.map(brandHelpItem),
+    ],
   };
 }
 
@@ -272,8 +279,8 @@ function template(state: UpdateState): MenuItemConstructorOptions[] {
     label: t('menu.tabs'),
     submenu: TAB_SHORTCUTS.filter((shortcut) => shortcut.command.kind === 'jump' || shortcut.command.kind === 'cycle').map(tabItem),
   }, windowMenu());
-  // Both Help items file a report, which only a provider that takes reports can receive.
-  if (capabilities().report) menus.push(helpMenu());
+  // The report items inside it need a provider that takes reports; the brand links do not.
+  menus.push(helpMenu());
 
   return menus;
 }

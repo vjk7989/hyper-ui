@@ -14,7 +14,7 @@ import { hasOnlookSession } from '../cloud/access.js';
 import { diagnosticsArguments } from '../diagnostics/gate.js';
 import { isMac } from '../env/platform.js';
 import { rememberWindow, restoreWindowOptions, wasMaximized } from '../window/bounds.js';
-import { protectAppContents } from '../window/host.js';
+import { devWindowIcon, protectAppContents } from '../window/host.js';
 import { appViewPreferences } from '../window/preferences.js';
 import { DRAWS_CAPTION_BUTTONS, captionButtonsFor } from './caption-buttons.js';
 import { chromeHeightFor, restOnNewDocument } from './extent.js';
@@ -62,6 +62,7 @@ export class TabWindow {
     this.window = new BaseWindow({
       ...restoreWindowOptions(displays),
       title: t('app.name'),
+      ...devWindowIcon(),
       minWidth: 960,
       minHeight: 600,
       show: false,

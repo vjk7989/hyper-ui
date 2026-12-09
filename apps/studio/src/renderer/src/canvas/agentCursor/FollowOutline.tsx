@@ -8,9 +8,6 @@ import { usePanelCover } from '../panelCover.js';
 import { FOLLOW_CONTROL } from './personCamera.js';
 import { startFollowing, stopFollowing, useAgentCursorStore } from './store.js';
 
-/** The theme paints a primary Button with these two; re-pointed here, the Following button wears the outline's teal with dark ink. */
-const FOLLOWING_FILL = { '--color-background-inverted': 'var(--color-accent)', '--color-on-light': 'var(--color-on-accent)' } as React.CSSProperties;
-
 /** The window's own corner, so the border's bottom corners sit inside it: macOS draws about 16 px on a squircle, Windows 11 8 px. */
 const WINDOW_CORNER: Record<WindowControlsEdge, number> = { leading: 16, trailing: 8, none: 0 };
 
@@ -58,7 +55,6 @@ export function FollowOutline(): React.JSX.Element | null {
           insetBlockStart: 'var(--spacing-3)',
           insetInlineStart: 'var(--spacing-3)',
           pointerEvents: 'auto',
-          ...(isFollowing ? FOLLOWING_FILL : {}),
         }}
       >
         <Button

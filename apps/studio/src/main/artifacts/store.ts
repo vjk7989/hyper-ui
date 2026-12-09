@@ -186,7 +186,7 @@ function writeManifest(manifest: ArtifactManifest): void {
     throw new Error(`refusing to write a manifest whose ${offender} carries a location`);
   }
   if (!canChangeManifestDirectory(artifactDir(manifest.id)) || !writeStateFile(artifactManifestPath(manifest.id), ARTIFACT_MANIFEST_VERSION, manifest, { inline: true, versionKey: 'schemaVersion' })) {
-    throw new Error('artifact manifest requires a newer Onlook build');
+    throw new Error('artifact manifest requires a newer Hyper UI build');
   }
 }
 
@@ -269,7 +269,7 @@ export function createArtifactStore(deps: ArtifactStoreDeps = {}): ArtifactStore
       writeAtomicFile(target, Buffer.from(file.bytes), { mode: 0o600 });
     }
     if (!writeStateFile(join(directory, 'manifest.json'), ARTIFACT_MANIFEST_VERSION, manifest, { inline: true, versionKey: 'schemaVersion' })) {
-      throw new Error('artifact manifest requires a newer Onlook build');
+      throw new Error('artifact manifest requires a newer Hyper UI build');
     }
   };
 

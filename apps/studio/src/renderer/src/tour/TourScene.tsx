@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef } from 'react';
 import { t } from '@studio/i18n';
-import { CENTRAL } from './centralIcons.js';
+import { TOUR_ICONS } from './tourIcons.js';
 import { paintArt } from './paintArt.js';
 
 import type { TourStepId } from '@studio/events';
@@ -207,43 +207,40 @@ const MI = {
   tune: 'M427-120v-225h60v83h353v60H487v82h-60Zm-307-82v-60h247v60H120Zm187-166v-82H120v-60h187v-84h60v226h-60Zm120-82v-60h413v60H427Zm166-165v-225h60v82h187v60H653v83h-60Zm-473-83v-60h413v60H120Z',
 };
 const I = {
-  refresh: CENTRAL.IconArrowRotateClockwise,
-  dots: CENTRAL.IconDotGrid1x3Horizontal,
-  files: CENTRAL.IconFiles,
-  shapes: CENTRAL.IconPlayground,
-  help: CENTRAL.IconCircleQuestionmark,
-  branch: CENTRAL.IconBranch,
-  plus: CENTRAL.IconPlusMedium,
-  browser: CENTRAL.IconWindow2,
-  pointer: CENTRAL.IconCursor1,
-  hand: CENTRAL.IconHand5Finger,
-  text: CENTRAL.IconText1,
-  image: CENTRAL.IconImages3,
-  play: CENTRAL.IconPlayCircle,
-  design: CENTRAL.IconSquareCursor,
-  preview: CENTRAL.IconPlay,
-  bell: CENTRAL.IconBell,
-  spark: CENTRAL.IconCursorClick,
-  arrow: CENTRAL.IconArrowRight,
-  chev: CENTRAL.IconChevronDownMedium,
-  bulb: CENTRAL.IconLightBulb,
-  projects: CENTRAL.IconProjects,
-  railLeft: CENTRAL.IconSidebarSimpleLeftSquare,
-  railRight: CENTRAL.IconSidebarSimpleRightSquare,
-  close: CENTRAL.IconCrossMedium,
+  refresh: TOUR_ICONS.RotateCw,
+  dots: TOUR_ICONS.Ellipsis,
+  files: TOUR_ICONS.Files,
+  shapes: TOUR_ICONS.Shapes,
+  help: TOUR_ICONS.CircleQuestionMark,
+  branch: TOUR_ICONS.GitBranch,
+  plus: TOUR_ICONS.Plus,
+  browser: TOUR_ICONS.AppWindow,
+  pointer: TOUR_ICONS.MousePointer2,
+  hand: TOUR_ICONS.Hand,
+  text: TOUR_ICONS.Type,
+  image: TOUR_ICONS.Images,
+  play: TOUR_ICONS.CirclePlay,
+  design: TOUR_ICONS.SquareMousePointer,
+  preview: TOUR_ICONS.Play,
+  bell: TOUR_ICONS.Bell,
+  spark: TOUR_ICONS.MousePointerClick,
+  arrow: TOUR_ICONS.ArrowRight,
+  chev: TOUR_ICONS.ChevronDown,
+  bulb: TOUR_ICONS.Lightbulb,
+  projects: TOUR_ICONS.LayoutGrid,
+  railLeft: TOUR_ICONS.PanelLeft,
+  railRight: TOUR_ICONS.PanelRight,
+  close: TOUR_ICONS.X,
 };
 /** The macOS arrow from the marketing site's install steps. */
 const MAC_ARROW =
   '<svg width="26" height="26" viewBox="0 0 28 28"><polygon fill="color(display-p3 1 1 1)" points="8.2,20.9 8.2,4.9 19.8,16.5 13,16.5 12.6,16.6"/><polygon fill="color(display-p3 1 1 1)" points="17.3,21.6 13.7,23.1 9,12 12.7,10.5"/><rect x="12.5" y="13.6" transform="matrix(0.9221 -0.3871 0.3871 0.9221 -5.7605 6.5909)" width="2" height="8"/><polygon points="9.2,7.3 9.2,18.5 12.2,15.6 12.6,15.5 17.4,15.5"/></svg>';
 const RIFF_PROMPT = t('tour.scene.carouselsPrompt');
-const STOP_CIRCLE =
-  '<path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.5C7.30558 3.5 3.5 7.30558 3.5 12C3.5 16.6944 7.30558 20.5 12 20.5C16.6944 20.5 20.5 16.6944 20.5 12C20.5 7.30558 16.6944 3.5 12 3.5ZM2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12Z" fill="currentColor"/><path d="M9.5 10.5C9.5 9.94772 9.94772 9.5 10.5 9.5H13.5C14.0523 9.5 14.5 9.94772 14.5 10.5V13.5C14.5 14.0523 14.0523 14.5 13.5 14.5H10.5C9.94772 14.5 9.5 14.0523 9.5 13.5V10.5Z" fill="currentColor"/>';
-const MARK =
-  '<svg width="20" height="20" viewBox="0 0 120 120" fill="currentColor"><circle cx="60" cy="22" r="16"/><path d="M36 48h48v66L60 94 36 114Z"/></svg>';
-const GH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none">${CENTRAL.IconGithub}</svg>`;
+const MARK_PATHS =
+  '<path d="M318 385Q318 360 339 347L494 247Q527 228 527 268L527 855Q527 870 513 880L352 988Q318 1005 318 970Z"/><path d="M527 362L436 421Q420 431 420 450L420 800Q420 818 436 828L513 880"/><g transform="translate(418 0)"><path d="M318 385Q318 360 339 347L494 247Q527 228 527 268L527 855Q527 870 513 880L352 988Q318 1005 318 970Z"/><path d="M527 362L436 421Q420 431 420 450L420 800Q420 818 436 828L513 880"/></g><rect x="557" y="541" width="146" height="151" rx="22"/>';
+const MARK = `<svg width="20" height="20" viewBox="280 210 700 820" fill="none" stroke="currentColor" stroke-width="44" stroke-linejoin="round" stroke-linecap="round">${MARK_PATHS}</svg>`;
+const GH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none">${TOUR_ICONS.GitFork}</svg>`;
 const CLAUDE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5.92405 15.2962L9.85823 13.0903L9.92405 12.8981L9.85823 12.7918H9.66582L9.0076 12.7513L6.75949 12.6906L4.81013 12.6097L2.92152 12.5085L2.44557 12.4073L2 11.8204L2.04557 11.5269L2.44557 11.2588L3.01772 11.3094L4.28354 11.3954L6.18228 11.5269L7.55949 11.6079L9.6 11.8204H9.92405L9.96962 11.6888L9.85823 11.6079L9.77215 11.5269L7.8076 10.1963L5.68101 8.78978L4.56709 7.98027L3.96456 7.57045L3.66076 7.18594L3.52911 6.34607L4.07595 5.74399L4.81013 5.79459L4.99747 5.84518L5.74177 6.4169L7.33165 7.64635L9.4076 9.1743L9.71139 9.42727L9.83291 9.34126L9.8481 9.28055L9.71139 9.05287L8.58228 7.01391L7.37722 4.93954L6.84051 4.07943L6.69873 3.56337C6.6481 3.35087 6.61266 3.17379 6.61266 2.95624L7.23544 2.11131L7.57975 2L8.41013 2.11131L8.75949 2.41487L9.27595 3.59373L10.1114 5.45054L11.4076 7.97521L11.7873 8.72401L11.9899 9.41715L12.0658 9.62965H12.1975V9.50822L12.3038 8.08652L12.5013 6.34101L12.6937 4.09461L12.7595 3.46218L13.0734 2.70326L13.6962 2.29345L14.1823 2.52618L14.5823 3.0979L14.5266 3.46724L14.2886 5.01037L13.8228 7.42879L13.519 9.04781H13.6962L13.8987 8.84543L14.719 7.75765L16.0962 6.03744L16.7038 5.35441L17.4127 4.60056L17.8684 4.24134H18.7291L19.362 5.18239L19.0785 6.15381L18.1924 7.27701L17.4582 8.22818L16.4051 9.64483L15.7468 10.7781L15.8076 10.8692L15.9646 10.854L18.3443 10.3481L19.6304 10.1154L21.1646 9.85226L21.8582 10.1761L21.9342 10.5049L21.6608 11.1778L20.0203 11.5826L18.0962 11.9671L15.2304 12.6451L15.1949 12.6704L15.2354 12.721L16.5266 12.8424L17.0785 12.8728H18.4304L20.9468 13.06L21.6051 13.4951L22 14.0263L21.9342 14.4311L20.9215 14.9471L19.5544 14.6233L16.3646 13.8644L15.2709 13.5912H15.119V13.6823L16.0304 14.5727L17.7013 16.0804L19.7924 18.0233L19.8987 18.5039L19.6304 18.8834L19.3468 18.8429L17.5089 17.4617L16.8 16.8394L15.1949 15.4885H15.0886V15.6302L15.4582 16.1715L17.4127 19.106L17.5139 20.0066L17.3722 20.3L16.8658 20.4771L16.3089 20.3759L15.1646 18.7721L13.9848 16.9658L13.0329 15.3468L12.9165 15.4126L12.3544 21.4586L12.0911 21.7673L11.4835 22L10.9772 21.6155L10.7089 20.9932L10.9772 19.7637L11.3013 18.1599L11.5646 16.8849L11.8025 15.3013L11.9443 14.7751L11.9342 14.7397L11.8177 14.7549L10.6228 16.3941L8.80506 18.848L7.36709 20.386L7.02279 20.5226L6.42532 20.214L6.48101 19.6625L6.81519 19.1718L8.80506 16.642L10.0051 15.0736L10.7797 14.168L10.7747 14.0364H10.7291L5.44304 17.4667L4.50127 17.5882L4.0962 17.2087L4.14684 16.5864L4.33924 16.384L5.92911 15.2912L5.92405 15.2962Z"/></svg>';
-const ONLOOK =
-  '<svg width="20" height="20" viewBox="0 0 180 180"><path fill="currentColor" fill-rule="evenodd" d="M136.87 166.85A90 90 0 1 0 19.76 146.28l32.85-26.23V67.15L32.54 47.08h95.59a12.96 12.96 0 0 1 12.96 12.96v23.18c-6.76-4.68-11.63-8.45-11.63-8.45l-22.85 13.85 39.12 33.23ZM92.51 57.16h27.34s1.03 11.38-13.93 11.38c-13.41-11.38-13.41-11.38-13.41-11.38Z"/></svg>';
 
 const art = (a: string): string => `<canvas data-art="${a}"></canvas>`;
 const tabbar = (on: number): string =>
@@ -495,7 +492,7 @@ const WIN = `<div class="win">
 
  <div class="mode"><div class="mt on"><i></i><span>${ico(I.design)}${t('canvas.mode.design')}</span></div><div class="mt"><i></i><span>${ico(I.preview)}${t('canvas.mode.interact')}</span></div></div>
 
- <div class="rail surface"><span class="rb" style="top:10px">${ONLOOK}</span><span class="rule"></span>
+ <div class="rail surface"><span class="rb" style="top:10px">${MARK}</span><span class="rule"></span>
   <span class="rb on" style="top:63px">${ico(I.files, 20)}</span><span class="rl on" style="top:99px">${t('rail.files')}</span>
   <span class="rb" style="top:119px">${ico(I.shapes, 20)}</span><span class="rl" style="top:155px">${t('rail.artifacts.caption')}</span>
   <span class="rb" style="bottom:16px">${ico(I.help, 20)}</span></div>
@@ -512,7 +509,7 @@ const WIN = `<div class="win">
 
  <div class="tb"><span class="t on">${ico(I.pointer, 20)}</span><span class="t">${ico(I.hand, 20)}</span><span class="dv"></span>
   <span class="t">${ico(I.browser, 20)}</span><span class="t">${ico(I.text, 20)}</span><span class="t">${ico(I.shapes, 20)}</span><span class="t">${ico(I.image, 20)}</span>
-  <span class="run">${ico(STOP_CIRCLE, 20)}${t('canvas.run.stop')}</span></div>
+  <span class="run">${ico(TOUR_ICONS.CircleStop, 20)}${t('canvas.run.stop')}</span></div>
 
  <div class="chat surface">
   <div class="ch">${ico(I.bell, 18)}${ico(I.plus, 18)}</div>

@@ -189,14 +189,14 @@ export const REACT_ADAPTER: StarterAdapter = {
   install: true,
   files: reactFiles,
   briefing: (port) =>
-    `When this project was opened, Onlook started its Vite dev server for it on port ` +
-    `${String(port)} through \`server.mjs\`, which Onlook owns. The project is Vite + React + ` +
+    `When this project was opened, Hyper UI started its Vite dev server for it on port ` +
+    `${String(port)} through \`server.mjs\`, which Hyper UI owns. The project is Vite + React + ` +
     'TypeScript with TanStack Router file-based routes: a page is a file under `src/routes/` ' +
     'and its URL is the filename (`src/routes/pricing.tsx` is `/pricing`), so a variant of a ' +
     'page is a new file and a frame pointed at its URL — never a toggle inside one component. ' +
     '`src/routeTree.gen.ts` is generated; do not edit it. Everything else is yours to edit ' +
     'freely. Only ' +
     'if you replace the toolchain — a different framework, a different dev server — start ' +
-    'your own on another port and report it with `server_running`; Onlook retires its server ' +
+    'your own on another port and report it with `server_running`; Hyper UI retires its server ' +
     `when it hears from you. Port ${String(port)} is taken until then.`,
 };

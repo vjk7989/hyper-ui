@@ -32,7 +32,7 @@ export async function joinArtifactPdf(manifest: ArtifactManifest, deps: {
   if (manifest.pages.length !== 1) throw new Error('invalid PDF page list');
   const document = await PDFDocument.create();
   document.setTitle(manifest.title);
-  document.setProducer('Onlook');
+  document.setProducer('Hyper UI');
   let bytes = 0;
   for (const page of manifest.pages) {
     if (!await deps.current()) throw new Error('artifact changed during PDF export');

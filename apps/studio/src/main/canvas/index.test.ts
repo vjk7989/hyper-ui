@@ -2437,7 +2437,7 @@ describe('a Frame Chromium is not drawing (ONL-3479)', () => {
       const shot = await captureAgentFrame(worktree, frameId, revealed);
       expect(revealed.stalledStep).toBe('capture');
       expect(shot.ok).toBe(false);
-      expect(!shot.ok && shot.reason).toContain("Onlook isn't on screen");
+      expect(!shot.ok && shot.reason).toContain("Hyper UI isn't on screen");
       expect(!shot.ok && shot.reason).toContain('the fresh page did not finish loading');
     } finally {
       live.mockRestore();

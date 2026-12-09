@@ -3,7 +3,7 @@ import type { HelpAction } from '@studio/events';
 import { capable } from '../capabilities.js';
 import { t, type StringKey } from '@studio/i18n';
 
-export const ONLOOK_DOCS_URL = 'https://docs.onlook.com';
+export const ONLOOK_DOCS_URL = 'https://github.com/vjk7989/hyper-ui#readme';
 
 export interface HelpMenuItem {
   action: HelpAction;
@@ -17,6 +17,9 @@ const ITEMS: readonly HelpMenuItem[] = [
   { action: 'shortcuts', label: 'rail.help.shortcuts' },
   { action: 'tour', label: 'rail.help.tour' },
   { action: 'settings', label: 'settings.nav' },
+  { action: 'pavii', label: 'rail.help.pavii' },
+  { action: 'hyper0x', label: 'rail.help.hyper0x' },
+  { action: 'buckleson', label: 'rail.help.buckleson' },
 ];
 
 /** One list for both doors: the rail's foot and the canvas's floating control open the same menu. */

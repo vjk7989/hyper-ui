@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { app, autoUpdater, BrowserWindow, crashReporter, dialog, protocol, screen, session } from 'electron';
 import { off, on } from './ipc/bridge.js';
 import { electronApp, is, optimizer } from '@electron-toolkit/utils';
-import { IPC_EMIT, IPC_SEND } from '@studio/events';
+import { BRAND_LINKS, IPC_EMIT, IPC_SEND } from '@studio/events';
 import { disposeAgentHost, noteClaudeSetupChanged, noteCodexSetupChanged, registerAgentHost } from './agent-host/index.js';
 import { flushTranscripts, shutdownTranscripts, transcriptPersistenceStatus } from './agent-host/transcript.js';
 import { COMMIT_SHA } from './build-info.js';
@@ -86,7 +86,7 @@ import { rememberWindow, restoreWindowOptions, wasMaximized } from './window/bou
 import { createBootRun, type BootRun, type FilledScreenOutcome } from './window/show-gate.js';
 import { watchWindowBoot, type BootStep } from './window/boot.js';
 import { observeInteractiveSources, type InteractivePhase } from './window/interactive.js';
-import { protectAppContents, everyRenderer, isAuxiliaryWindow, presentPrimaryWindow } from './window/host.js';
+import { devWindowIcon, protectAppContents, everyRenderer, isAuxiliaryWindow, presentPrimaryWindow } from './window/host.js';
 import { appViewPreferences } from './window/preferences.js';
 import { registerTelemetryHandlers } from './telemetry/ipc.js';
 import { broadcastToRenderers } from './tabs/broadcast.js';
@@ -117,7 +117,7 @@ let launchAgentChecks: LaunchChecks | undefined;
 /** Asked again whenever the account session or the agent choice changes (ONL-3438). */
 let noteLaunchChecks: () => void = () => undefined;
 const identity = buildIdentity(OFFICIAL_BUILD);
-app.setName(OFFICIAL_BUILD ? (app.isPackaged ? identity.appId : 'Onlook Development') : identity.productName);
+app.setName(OFFICIAL_BUILD ? (app.isPackaged ? identity.appId : 'Hyper UI Development') : identity.productName);
 
 // Before `ready`; after that the switch is never read. An env var because electron-vite spawns Electron itself.
 const cdpPort = diagnosticsPort();
@@ -314,6 +314,7 @@ function createWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 600,
     show: false,
+    ...devWindowIcon(),
     autoHideMenuBar: true,
     titleBarStyle: isMac() ? 'hiddenInset' : 'default',
     backgroundColor: '#0a0a0a',
@@ -364,6 +365,9 @@ void app.whenReady().then(() => {
     applicationName: t('app.name'),
     applicationVersion: app.getVersion(),
     version: COMMIT_SHA,
+    website: BRAND_LINKS.pavii,
+    copyright: '© 2026 Buckleson, Hyper 0x, Pavii',
+    credits: [`Pavii ${BRAND_LINKS.pavii}`, `Hyper 0x ${BRAND_LINKS.hyper0x}`, `Buckleson ${BRAND_LINKS.buckleson}`].join('\n'),
   });
 
   app.on('browser-window-created', (_event, window) => {

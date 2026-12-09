@@ -135,6 +135,17 @@ describe('third-party publication notices', () => {
     expect(new Set(inventory.map((entry: { name: string; version: string }) => `${entry.name}@${entry.version}`)).size).toBe(inventory.length);
   });
 
+  it('notices open with the Hyper UI attribution even with nothing to list', () => {
+    expect(renderNotice([])).toStartWith('Third-party notices\n\nHyper UI is a modified version of Onlook (https://github.com/onlook-dev/onlook), licensed under Apache-2.0. Modified 2026 by Buckleson, Hyper 0x and Pavii.\n');
+  });
+
+  it('notices list the Lucide icons and nothing of the icon set they replaced', () => {
+    const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8')) as { name: string; version: string }[];
+    expect(inventory.filter((entry) => entry.name === 'lucide-react').map((entry) => entry.version)).toEqual(['1.88.0']);
+    expect(inventory.filter((entry) => entry.name.includes('central-icons'))).toEqual([]);
+    expect(readFileSync(join(repositoryRoot, 'NOTICE'), 'utf8')).not.toContain('central-icons');
+  });
+
   it('notices cover SDK platforms and existing CI build-host binaries', () => {
     const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
     const sdk = JSON.parse(readFileSync(packagePath('@anthropic-ai/claude-agent-sdk', join(repositoryRoot, 'apps/studio/package.json')), 'utf8'));

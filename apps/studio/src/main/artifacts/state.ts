@@ -58,7 +58,7 @@ export function readArtifactIndex(): ArtifactIndex {
 
 export function writeArtifactIndex(next: ArtifactIndex): void {
   if (!writeStateFile(join(stateRoot(), `${ARTIFACT_INDEX_DOMAIN}.json`), 1, salvage(next))) {
-    throw new Error('artifact index requires a newer Onlook build');
+    throw new Error('artifact index requires a newer Hyper UI build');
   }
   domain.reset();
 }

@@ -72,7 +72,7 @@ describe('MCP consent dispatch (ONL-3087)', () => {
       const result = dispatch(params);
       expect(result.responses).toEqual([]);
       expect(result.approvals).toEqual([]);
-      expect(result.errors).toEqual(['Onlook does not support this connector input request']);
+      expect(result.errors).toEqual(['Hyper UI does not support this connector input request']);
     });
   }
 });

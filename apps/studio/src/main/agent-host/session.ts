@@ -794,7 +794,7 @@ export class AgentSession {
         hookSpecificOutput: {
           hookEventName: 'PreToolUse',
           permissionDecision: 'deny',
-          permissionDecisionReason: 'Run commands in the foreground. Use run_project_setup for servers so Onlook owns their lifetime and Stop control.',
+          permissionDecisionReason: 'Run commands in the foreground. Use run_project_setup for servers so Hyper UI owns their lifetime and Stop control.',
         },
       };
     }

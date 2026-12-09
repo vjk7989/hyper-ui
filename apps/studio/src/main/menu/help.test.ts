@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'bun:test';
 import { MENU_ACCELERATORS } from '@studio/events';
 import { en } from '@studio/i18n/strings';
-import { HELP_ITEMS } from './help.js';
+import { BRAND_HELP_ITEMS, HELP_ITEMS } from './help.js';
 import { isSaveChord } from './save-chord.js';
 import { zoomActionForInput } from './zoom-chords.js';
 
@@ -19,6 +19,31 @@ describe('the Help menu items', () => {
     for (const item of HELP_ITEMS) {
       expect(typeof en[item.labelKey], `${item.labelKey} is not in the catalog`).toBe('string');
     }
+  });
+});
+
+describe('the Help menu brand links', () => {
+  it('names Pavii, Hyper 0x and Buckleson in that order, each with its own site', () => {
+    expect(BRAND_HELP_ITEMS.map((item) => [en[item.labelKey], item.url])).toEqual([
+      ['Pavii', 'https://pavii.tech'],
+      ['Hyper 0x', 'https://hyper0x.org'],
+      ['Buckleson', 'https://buckleson.com'],
+    ]);
+  });
+
+  it('closes the menu with a separator and then the brand links, each opened in the browser', () => {
+    expect(menuSource).toContain("...(capabilities().report ? [...HELP_ITEMS.map(helpItem), { type: 'separator' as const }] : []),");
+    expect(menuSource).toContain('...BRAND_HELP_ITEMS.map(brandHelpItem),');
+    expect(menuSource).toContain('click: () => void shell.openExternal(item.url)');
+  });
+});
+
+describe('the Help menu in a build without report capability', () => {
+  it('is always installed, with only the report items gated', () => {
+    expect(menuSource).toContain('menus.push(helpMenu());');
+    expect(menuSource).not.toMatch(/if \(capabilities\(\)\.report\) menus\.push\(helpMenu\(\)\)/);
+    expect(menuSource).toContain('...(capabilities().report ? [...HELP_ITEMS.map(helpItem)');
+    expect(menuSource).toContain('...BRAND_HELP_ITEMS.map(brandHelpItem)');
   });
 });
 

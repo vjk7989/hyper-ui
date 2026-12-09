@@ -17,7 +17,7 @@ const CANCELLED = 'FRAME_CAPTURE_CANCELLED: the Frame or Page changed during the
 const CANCELLED_BY_TURN = 'FRAME_CAPTURE_CANCELLED: the turn was cancelled, so the fresh screenshot stopped.';
 const WAITED = 'FRAME_CAPTURE_BUSY: other fresh screenshots of this project were still running, so this one never started. Ask again.';
 const TIMEOUT = 'FRAME_CAPTURE_TIMEOUT: the fresh page did not finish loading or rendering in time. Check that the Frame’s server answers its saved URL, then try again.';
-const NO_WINDOW = 'Onlook could not open a hidden page for the fresh screenshot.';
+const NO_WINDOW = 'Hyper UI could not open a hidden page for the fresh screenshot.';
 
 /** One sentence for every failure is wrong about most of them, so each rendering phase says what it was doing (ONL-3400). */
 const FAILED_WHILE: Record<'loading' | 'painting' | 'capturing', string> = {

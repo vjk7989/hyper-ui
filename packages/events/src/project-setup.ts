@@ -51,7 +51,7 @@ export const PROJECT_SETUP_REPAIR_PROMPT =
 
 /** Opens the hidden context of the repair ask whose row carries the person's words; the chat recognizes that row by it (ONL-2961). */
 export const SETUP_REPAIR_CONTEXT_OPENING =
-  "I pressed Onlook's button that asks you for help, because Onlook could not get my app running.";
+  "I pressed Hyper UI's button that asks you for help, because Hyper UI could not get my app running.";
 /** What builds before ONL-3169 wrote, still in transcripts on disk. */
 export const LEGACY_SETUP_REPAIR_CONTEXT_OPENING =
   "I pressed Studio's button that asks you for help, because Studio could not get my app running.";

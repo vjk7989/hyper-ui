@@ -46,7 +46,7 @@ function macPreflight(values: Record<string, unknown> = {}): string[] {
 }
 
 test('default source packaging has no official identity, protocol or update feed', () => {
-  expect(source.appId).toBe('org.hyperox.hyperui');
+  expect(source.appId).toBe('org.hyper0x.hyperui');
   expect(source.productName).toBe('Hyper UI');
   expect(source.protocols).toEqual([]);
   expect(source.publish).toBeNull();
@@ -56,7 +56,14 @@ test('default source packaging has no official identity, protocol or update feed
 test('source packaging takes the source identity and keeps its copyright line', () => {
   const identity = buildIdentity(false);
   expect([source.appId, source.productName]).toEqual([identity.appId, identity.productName]);
-  expect(source.copyright).toBe('Copyright © 2026 Onlook');
+  expect(source.copyright).toBe('Copyright © 2026 Buckleson, Hyper 0x, Pavii');
+});
+
+test('the app icon is a 1024 square PNG', () => {
+  const icon = readFileSync(join(root, 'apps/studio/build/icon.png'));
+  expect([...icon.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  expect(icon.toString('latin1', 12, 16)).toBe('IHDR');
+  expect([icon.readUInt32BE(16), icon.readUInt32BE(20)]).toEqual([1024, 1024]);
 });
 
 test('the cuts and the e2e launcher look for the source build under its product name', () => {

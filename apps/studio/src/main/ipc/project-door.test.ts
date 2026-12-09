@@ -102,9 +102,9 @@ test('the chrome view and a guest are refused on every Project channel before th
   for (const channel of invokeNames) {
     (handle as unknown as (channel: string, handler: () => void, declined: () => void) => void)(channel, () => { reached += 1; }, () => { reached += 1; });
     const invoke = invokes.get(channel)!;
-    await expect(invoke(from(chrome))).rejects.toThrow('Onlook IPC is not available to this view');
-    await expect(invoke(from(guest))).rejects.toThrow('Onlook requires a Studio Tab');
-    await expect(invoke(from(owner, {} as Electron.WebFrameMain))).rejects.toThrow('Onlook requires a Studio Tab');
+    await expect(invoke(from(chrome))).rejects.toThrow('Hyper UI IPC is not available to this view');
+    await expect(invoke(from(guest))).rejects.toThrow('Hyper UI requires a Studio Tab');
+    await expect(invoke(from(owner, {} as Electron.WebFrameMain))).rejects.toThrow('Hyper UI requires a Studio Tab');
   }
   for (const channel of sendNames) {
     (on as unknown as (channel: string, listener: () => void) => void)(channel, () => { reached += 1; });
@@ -120,7 +120,7 @@ test('a channel that answers with or without a Project hands its handler the sen
   await invokes.get(IPC_INVOKE.agentProbe)!(from(bare));
   await invokes.get(IPC_INVOKE.agentProbe)!(from(owner));
   expect(roots).toEqual([undefined, own]);
-  await expect(invokes.get(IPC_INVOKE.agentProbe)!(from(chrome))).rejects.toThrow('Onlook IPC is not available to this view');
+  await expect(invokes.get(IPC_INVOKE.agentProbe)!(from(chrome))).rejects.toThrow('Hyper UI IPC is not available to this view');
   expect(roots).toHaveLength(2);
 });
 

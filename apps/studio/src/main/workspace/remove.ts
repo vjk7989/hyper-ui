@@ -109,7 +109,7 @@ export async function teardownProject(
   const spellings = pathSpellings(worktree);
 
   try {
-    if (!canForgetProjectState(worktree, spellings)) throw new Error('Project state belongs to a newer Onlook build or cannot be read');
+    if (!canForgetProjectState(worktree, spellings)) throw new Error('Project state belongs to a newer Hyper UI build or cannot be read');
     await (deps.forgetSetup ?? forgetProjectSetup)(projectKey);
     await (deps.closeServer ?? closeServerWorkspace)(worktree);
     await (deps.stopStarter ?? stopStarterChild)(worktree);

@@ -1,7 +1,9 @@
 Third-party notices
 
+Hyper UI is a modified version of Onlook (https://github.com/onlook-dev/onlook), licensed under Apache-2.0. Modified 2026 by Buckleson, Hyper 0x and Pavii.
+
 This file preserves upstream license and attribution evidence.
-It does not license Onlook or grant rights to trademarks or unverified assets.
+It does not license Hyper UI or grant rights to trademarks or unverified assets.
 Entries marked for review are not a statement of publication clearance.
 
 ========================================================================
@@ -221,130 +223,6 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-========================================================================
-@central-icons-react/round-outlined-radius-1-stroke-1.5@1.1.298
-License: SEE LICENSE IN LICENSE.md
-Review: custom-or-compound-review
-Source: https://registry.npmjs.org/@central-icons-react/round-outlined-radius-1-stroke-1.5/1.1.298
-
---- LICENSE.md ---
-# Iconists License Agreement
-
-> For the most up-to-date version of this license, please visit: https://iconists.co/license
-
-This legal contract ("Agreement") is between you ("Licensee", "Customer") and David & Storm GbR - iconists ("Licensor", "Company", "we", "us", "our").
-
-## License Types
-
-We offer three license types for all our products, depending on your team size:
-
-### Single License
-
-- For individuals, freelancers, etc.
-
-### Team License
-
-- For small teams up to 5 users
-
-### Enterprise License
-
-- For companies, unlimited users
-
-### Ultimate License
-
-- For companies, unlimited users
-
-## Grant of License
-
-Licensor grants Licensee a non-exclusive, non-transferable, worldwide right to use the Product, subject to the terms and conditions set forth in this Agreement.
-
-## License Summary
-
-Any purchased license (paid and demo) allows you to use our digital assets in unlimited personal and commercial projects for yourself or a client. If you have more than one designer on your team, please purchase a license with the appropriate number of seats.
-
-## Permitted Uses
-
-- Client work: Develop an End Product for clients
-- Personal and commercial endeavors: Create personal or commercial End Products
-- Digital products for sale: Craft digital End Products for resale, such as UI kits, website themes, and templates
-- Physical products for sale: Design physical End Products for resale, including t-shirts, books, stickers, etc.
-- Modification and combination: Modify the Item and combine it with other digital assets
-- Unlimited projects: Utilize the Asset in multiple End Products without restrictions
-- Backups: Store backup copies of the Asset within your Figma account or physical/cloud storage
-- Library publication: Publish the Asset as a library within your Figma account
-- Access sharing: Share Asset access with team members (Team/Enterprise license only)
-
-## Forbidden Uses
-
-- Public sharing: Do not share the Item or its parts publicly on the web
-- Link sharing: Do not share the Item's link or distribute/embed it using Figma or other software
-- Private sharing: Do not share with friends or colleagues unless under Team/Enterprise license
-- Embedding Restrictions: Do not include the complete Asset within the End Product
-- Redistribution: Do not redistribute the Item or its parts as your own
-- Extraction: End users cannot extract the Item for separate use
-- Icon Limits: Do not exceed 300 icons per style in a single end product when combining multiple styles
-- Duplication: Team members cannot duplicate the Asset for use outside team projects
-
-## Copyright and Ownership
-
-All rights, title, and interest in and to the Product, including all intellectual property rights therein, are and shall remain the exclusive property of Licensor. Nothing in this Agreement shall be construed to transfer any rights, title, or interest in the Product to Licensee, except as expressly provided herein.
-
-## Enforcement
-
-If the Licensor has reason to suspect that the Customer has violated this agreement, the Licensor may terminate the agreement and restrict the Customer's ability to download the Asset. Upon termination, the original and all copies of the Asset, including backup copies, must be destroyed.
-
-The Licensor will send a notice to the email address provided by the Customer during the purchase after terminating this agreement or limiting access. These measures do not restrict the Licensor's ability to enforce this agreement through other means, such as pursuing legal action.
-
-
---- license-check.js ---
-const licenseKey = process.env.CENTRAL_LICENSE_KEY;
-
-if (!licenseKey) {
-  throw new Error(
-    "Central Icons license key is not set. Please set CENTRAL_LICENSE_KEY in your environment",
-  );
-}
-
-const licenseCheck = async () => {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-  try {
-    const response = await fetch("https://centralicons.com/license/check", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${licenseKey}`,
-      },
-      body: JSON.stringify({
-        package: "central-icons-react/round-outlined-radius-1-stroke-1.5",
-        version: "1.1.298",
-      }),
-      signal: controller.signal,
-    });
-
-    clearTimeout(timeoutId);
-
-    if (controller.signal.aborted || response.status >= 500) {
-      // Server Error, handling in customer favour
-      return;
-    }
-
-    const responseJson = await response.json();
-
-    if (responseJson.error) {
-      throw new Error(responseJson.error);
-    }
-    if (!responseJson.data.isValid) {
-      throw new Error("Invalid license key");
-    }
-  } catch (error) {
-    console.error(error);
-  }
-};
-
-licenseCheck();
 
 
 ========================================================================
@@ -6605,6 +6483,58 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+========================================================================
+lucide-react@1.88.0
+License: ISC
+Review: permissive
+Source: https://registry.npmjs.org/lucide-react/1.88.0
+
+--- LICENSE ---
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 
 ========================================================================
 math-intrinsics@1.1.0

@@ -26,7 +26,7 @@ type Handler = (args: Record<string, unknown>, extra: unknown) => Promise<{ cont
 
 export interface ProjectAccess {
   projectArg: z.ZodType;
-  /** The Project's path, or undefined when Onlook has none there. */
+  /** The Project's path, or undefined when Hyper UI has none there. */
   resolve: (project: string) => string | undefined;
   /** Its tab is open with its canvas loaded, so working there moves nothing on the person's screen. */
   isWarm: (cwd: string) => Promise<boolean>;
@@ -102,7 +102,7 @@ export function endAgentSession(seat: string): void {
   seats.end(seat);
 }
 
-/** `reveal` brings a Project's tab to the front inside Onlook, never the window. */
+/** `reveal` brings a Project's tab to the front inside Hyper UI, never the window. */
 export function hearFollowChanges(reveal: (cwd: string) => void): void {
   revealTab = reveal;
   observePersonSwitchingTab(() => seats.personSwitched());
@@ -155,10 +155,10 @@ function lineText(presence: OutsideAgentPresence): string {
 }
 
 const LEFT_ALONE =
-  'The person is not following you, so Onlook leaves their view where they put it. Your cursor still moves where they can see it; they can press Follow to watch you.';
+  'The person is not following you, so Hyper UI leaves their view where they put it. Your cursor still moves where they can see it; they can press Follow to watch you.';
 
 export const NOT_OPEN =
-  "This Project's tab is not open in Onlook, and the person is not following you, so Onlook leaves their screen as it is. open_project opens the tab, which brings it to the front.";
+  "This Project's tab is not open in Hyper UI, and the person is not following you, so Hyper UI leaves their screen as it is. open_project opens the tab, which brings it to the front.";
 
 function sightOf(view: OutsideAgentViewAnswer, nodeId: string, name: string): string {
   const shown = view.inView.find((entry) => entry.id === nodeId);
@@ -167,24 +167,24 @@ function sightOf(view: OutsideAgentViewAnswer, nodeId: string, name: string): st
 }
 
 async function whatThePersonSees(desk: Seats, seat: string, cwd: string, nodeId: string, name: string): Promise<string> {
-  if (tabPlaceOf(cwd) !== 'front') return "This Project's tab is behind another tab in Onlook, so the person sees your cursor only when they switch to it.";
+  if (tabPlaceOf(cwd) !== 'front') return "This Project's tab is behind another tab in Hyper UI, so the person sees your cursor only when they switch to it.";
   const view = await readPersonView(cwd, true);
-  if (view === null) return "Onlook could not read the person's view.";
+  if (view === null) return "Hyper UI could not read the person's view.";
   if (!view.windowShown) return `${OFF_SCREEN} Once it is back, their view ${sightOf(view, nodeId, name)}.`;
   return desk.follow.isFollowing(seat, cwd) ? `The person is following you: their view ${sightOf(view, nodeId, name)}.` : `${LEFT_ALONE} Their view ${sightOf(view, nodeId, name)}.`;
 }
 
 const ANOTHER_FOLLOWED =
-  'The person is following another agent in this Project, so Onlook shows that agent\'s cursor here, not yours, and leaves their view to it. Your calls still work.';
+  'The person is following another agent in this Project, so Hyper UI shows that agent\'s cursor here, not yours, and leaves their view to it. Your calls still work.';
 
-const OFF_SCREEN = "Onlook's window is not on the person's screen right now (hidden, minimized or behind another window), so they see none of this until they bring it back.";
+const OFF_SCREEN = "Hyper UI's window is not on the person's screen right now (hidden, minimized or behind another window), so they see none of this until they bring it back.";
 
 const round = (value: number): number => Math.round(value);
 
 async function viewReport(desk: Seats, seat: string, cwd: string): Promise<ToolResult> {
   const place = tabPlaceOf(cwd);
   const view = await readPersonView(cwd, false);
-  if (view === null) return text("Onlook could not read the person's view of this Project.", true);
+  if (view === null) return text("Hyper UI could not read the person's view of this Project.", true);
   const { doc } = await canvasPagedSnapshotFor(cwd);
   const nameOf = (id: string): string => {
     const node = doc?.nodes[id];
@@ -195,7 +195,7 @@ async function viewReport(desk: Seats, seat: string, cwd: string): Promise<ToolR
   return text(
     JSON.stringify(
       {
-        tab: place === 'front' ? "Onlook's front tab: the person sees this canvas when Onlook is on their screen" : 'open behind another tab: the person does not see this canvas',
+        tab: place === 'front' ? "Hyper UI's front tab: the person sees this canvas when Hyper UI is on their screen" : 'open behind another tab: the person does not see this canvas',
         window_on_screen: view.windowShown,
         following: desk.follow.isFollowing(seat, cwd),
         following_another_agent: desk.heldByOther(seat, cwd),
@@ -263,9 +263,9 @@ export function registerCursorTools(server: McpServer, agent: OutsideAgentName |
     'point_at',
     {
       description:
-        "Move your cursor on Onlook's canvas to a Frame or other object, so the person watching sees where you are about to work, with an optional line beside it. " +
+        "Move your cursor on Hyper UI's canvas to a Frame or other object, so the person watching sees where you are about to work, with an optional line beside it. " +
         'Your other canvas calls move the cursor to the object they touch on their own; point_at shows where you work with your own tools, such as editing the files a Frame shows, and what you are thinking between calls. ' +
-        `A plain line clears itself after ${String(LINE_MS / 1_000)} s; a working line stays until you change it. After ${String(IDLE_PARK_MS / 1_000)} s with no Onlook call, Onlook parks your cursor beside your last object, unless a working line shows, and after ${String(LEAVE_MS / 1_000)} s it fades your cursor away.`,
+        `A plain line clears itself after ${String(LINE_MS / 1_000)} s; a working line stays until you change it. After ${String(IDLE_PARK_MS / 1_000)} s with no Hyper UI call, Hyper UI parks your cursor beside your last object, unless a working line shows, and after ${String(LEAVE_MS / 1_000)} s it fades your cursor away.`,
       inputSchema: {
         project: access.projectArg,
         frame_id: z.string().min(1).describe('The Frame or other object, by the id list_frames gives.'),
@@ -274,7 +274,7 @@ export function registerCursorTools(server: McpServer, agent: OutsideAgentName |
           .min(1)
           .max(SELECTOR_LIMIT)
           .optional()
-          .describe("A CSS selector for one element in the Frame's page. Once your cursor arrives, Onlook outlines that element for the person until your cursor moves on or parks."),
+          .describe("A CSS selector for one element in the Frame's page. Once your cursor arrives, Hyper UI outlines that element for the person until your cursor moves on or parks."),
         say: SAY,
         working: WORKING,
       },
@@ -296,17 +296,17 @@ export function registerCursorTools(server: McpServer, agent: OutsideAgentName |
       const away = selector === undefined ? null : otherPage(doc, currentPageId, nodeId);
       if (away !== null && !follow.isFollowing(seat, cwd)) {
         return text(
-          `${name} is on the page "${away.name}", and the person is looking at ${away.current} without following you, so Onlook cannot look inside it to find the element. point_at it without a selector; if they follow you, their view goes to that page and a selector works.`,
+          `${name} is on the page "${away.name}", and the person is looking at ${away.current} without following you, so Hyper UI cannot look inside it to find the element. point_at it without a selector; if they follow you, their view goes to that page and a selector works.`,
           true,
         );
       }
       if (desk.heldByOther(seat, cwd)) return text(ANOTHER_FOLLOWED);
       if (away !== null) place(cwd, { nodeId, ...line });
       const element = selector === undefined ? undefined : elementFound(await probe(cwd, nodeId, selector, away?.pageId));
-      if (element !== undefined && !element.found) return text(`${element.why} ${away === null ? 'Onlook did not move your cursor.' : `Your cursor is on ${name}, with nothing outlined.`}`, true);
+      if (element !== undefined && !element.found) return text(`${element.why} ${away === null ? 'Hyper UI did not move your cursor.' : `Your cursor is on ${name}, with nothing outlined.`}`, true);
       const presence = away === null ? place(cwd, { nodeId, ...(selector === undefined ? {} : { selector }), ...line }) : place(cwd, { selector: selector! });
       if (presence === null) return text(ANOTHER_FOLLOWED);
-      const outlined = element === undefined ? '' : ` Onlook outlines ${element.label} for the person.`;
+      const outlined = element === undefined ? '' : ` Hyper UI outlines ${element.label} for the person.`;
       return text(`Your cursor is on ${name}.${outlined} ${lineText(presence)} ${await whatThePersonSees(desk, seat, cwd, nodeId, name)}`);
     }) as never,
   );
@@ -338,8 +338,8 @@ export function registerCursorTools(server: McpServer, agent: OutsideAgentName |
     'show_frame',
     {
       description:
-        "Fill the person's view with one Frame or other object: Onlook centres it and zooms until it fills the view, with your cursor on it. This is the call for \"focus on this Frame\". " +
-        'It moves their view only while they follow you; if they stopped following to look around on their own, it moves your cursor and leaves their view alone. It never brings Onlook\'s window forward.',
+        "Fill the person's view with one Frame or other object: Hyper UI centres it and zooms until it fills the view, with your cursor on it. This is the call for \"focus on this Frame\". " +
+        'It moves their view only while they follow you; if they stopped following to look around on their own, it moves your cursor and leaves their view alone. It never brings Hyper UI\'s window forward.',
       inputSchema: { project: access.projectArg, frame_id: z.string().min(1).describe('The Frame or other object, by the id list_frames gives.') },
       annotations: outsideAnnotations('show_frame', { title: 'Show a Frame', readOnlyHint: true }),
     },
@@ -359,15 +359,15 @@ export function registerCursorTools(server: McpServer, agent: OutsideAgentName |
     'get_view',
     {
       description:
-        "See what the person sees of a Project's canvas in Onlook: whether its tab is in front, whether they follow your cursor, the page, the zoom, the canvas area in view (in the x/y list_frames uses), which objects are in view, and your cursor: where it is, its line, and whether it has arrived and shows on screen.",
+        "See what the person sees of a Project's canvas in Hyper UI: whether its tab is in front, whether they follow your cursor, the page, the zoom, the canvas area in view (in the x/y list_frames uses), which objects are in view, and your cursor: where it is, its line, and whether it has arrived and shows on screen.",
       inputSchema: { project: access.projectArg },
       annotations: outsideAnnotations('get_view', { title: "Read the person's view", readOnlyHint: true }),
     },
     access.counted('get_view', async (args) => {
       const project = args['project'] as string;
       const cwd = access.resolve(project);
-      if (cwd === undefined) return text(`Onlook has no Project at ${project}. list_projects lists the Projects it has.`, true);
-      if (!(await access.isWarm(cwd))) return text("This Project's tab is not open in Onlook, so the person sees none of its canvas. open_project opens the tab, which brings it to the front.");
+      if (cwd === undefined) return text(`Hyper UI has no Project at ${project}. list_projects lists the Projects it has.`, true);
+      if (!(await access.isWarm(cwd))) return text("This Project's tab is not open in Hyper UI, so the person sees none of its canvas. open_project opens the tab, which brings it to the front.");
       return viewReport(desk, seat, cwd);
     }) as never,
   );

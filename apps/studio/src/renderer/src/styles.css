@@ -34,6 +34,8 @@
    */
   :root {
     --studio-ground: #262626;
+    --studio-brand: #7c3aed;
+    --studio-brand-light: #8b5cf6;
     /* The band's fill: the rails' translucent surface resolved over the canvas ground, as one opaque value. The band lives in a transparent view, where a translucent fill smears (ONL-2236). */
     --studio-band: #060606;
     /* The stacking levels, mirrored from `overlay/layers.ts`, which names each one. */
@@ -100,7 +102,7 @@
     --studio-teal-fill-dim: #00211c;
     --studio-teal-ink-dim: #00c1a2;
 
-    /* The accent is white: its roles are neutral here, and teal only where `.react-flow` and `[data-accent='canvas']` re-point them. */
+    /* The accent is the brand violet: its roles are neutral here, and teal only where `.react-flow` and `[data-accent='canvas']` re-point them. */
     --studio-on-accent-muted: var(--color-on-dark);
     --studio-accent-dim: var(--color-background-muted);
     --studio-on-accent-dim: var(--color-text-secondary);
@@ -198,6 +200,7 @@
     --color-text-accent: var(--studio-teal-hue);
     --color-icon-accent: var(--studio-teal-hue);
     --color-accent-muted: var(--studio-teal-fill);
+    --color-on-accent: var(--color-on-light);
     --studio-on-accent-muted: var(--studio-teal-ink);
     --studio-accent-dim: var(--studio-teal-fill-dim);
     --studio-on-accent-dim: var(--studio-teal-ink-dim);
@@ -296,22 +299,6 @@
   .account-trigger:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 1px;
-  }
-
-  /* The email mark's ink, weighted to hold its own beside the two solid provider
-   * marks (ONL-2821). The family hardcodes `stroke-width` on each path, which no
-   * prop of its component reaches — a rule on the path is the only thing that
-   * outranks a presentation attribute. Selected by what each path is, not by its
-   * position: the envelope is drawn as a fill, so a stroke ADDS to its 1.5, while
-   * the flap is already stroked and takes the whole width. */
-  .account-mark-mail path[fill] {
-    stroke: currentColor;
-    stroke-width: 1.1;
-    stroke-linejoin: round;
-  }
-
-  .account-mark-mail path[stroke] {
-    stroke-width: 2.6;
   }
 
   /* 3. React Flow's own surface, re-pointed from the library's light default. `--studio-ground`, not `--color-background-body`: the canvas shows the top bar's value, with the sidebar and chat darker on it. */
@@ -1480,7 +1467,7 @@
   pointer-events: none;
   max-width: 32px;
 }
-/* The button only, never its descendants: a Central icon's mask is drawn in white, and black ink there erases the glyph. */
+/* The button only, never its descendants. */
 .chat-scroll-button button {
   color: var(--color-on-light) !important;
   --radius-element: var(--radius-full);

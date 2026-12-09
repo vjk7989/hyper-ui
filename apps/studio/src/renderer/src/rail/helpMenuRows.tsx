@@ -1,5 +1,5 @@
 import type { LayerPlacement } from '@astryxdesign/core/Layer';
-import type { HelpAction } from '@studio/events';
+import { BRAND_LINKS, type HelpAction } from '@studio/events';
 
 import { MenuRow } from '../menu/composerMenuRow.js';
 import { t } from '@studio/i18n';
@@ -16,6 +16,7 @@ export function chooseHelp(action: HelpAction, entryPoint: 'rail' | 'menu' = 'ra
   else if (action === 'reportIssue') openReport(entryPoint, 'bug');
   else if (action === 'requestFeature') openReport(entryPoint, 'feature');
   else if (action === 'tour') openTour('help');
+  else if (action === 'pavii' || action === 'hyper0x' || action === 'buckleson') window.open(BRAND_LINKS[action], '_blank', 'noopener');
   else if (action === 'settings') studio().runAppCommand({ command: 'settings' });
   else openTipsOnKeys('help');
 }

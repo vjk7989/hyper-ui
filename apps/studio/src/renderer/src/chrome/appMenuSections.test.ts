@@ -53,4 +53,14 @@ describe('appMenuSections', () => {
     expect(disabled(true)).toEqual([]);
     expect(disabled(false)).toEqual(['shortcuts', 'tour']);
   });
+
+  it('draws the three brand rows last under Help, live even in a tab without rails', () => {
+    const brands: readonly HelpMenuItem[] = [
+      { action: 'pavii', label: 'rail.help.pavii' },
+      { action: 'hyper0x', label: 'rail.help.hyper0x' },
+      { action: 'buckleson', label: 'rail.help.buckleson' },
+    ];
+    const rows = submenu(appMenuSections(ALL, [...HELP, ...brands], false), 'help')!.groups.flat();
+    expect(rows.slice(-3)).toEqual(brands.map((brand) => ({ kind: 'help', ...brand, isDisabled: false })));
+  });
 });

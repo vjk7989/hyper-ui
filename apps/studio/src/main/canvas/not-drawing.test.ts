@@ -44,7 +44,7 @@ test('the drawing facts come from whatever main seated, for the tab asked about,
 });
 
 test('the fact behind a not-drawing refusal is found again, with or without text appended to it', () => {
-  const fact = "This Frame's Project tab is behind another tab in Onlook, so Chromium is not drawing the Frame.";
+  const fact = "This Frame's Project tab is behind another tab in Hyper UI, so Chromium is not drawing the Frame.";
   const reason = notDrawingReason('background-tab');
   expect(notDrawingFactIn(reason)).toBe(fact);
   expect(notDrawingFactIn(liveOnlyNotDrawingReason(reason))).toBe(fact);

@@ -101,9 +101,8 @@ making it.
 
 ### The accent marks state
 
-`--color-accent` is white (`--color-on-dark`). It marks state: running, selected, current,
-checked, focused. Focus rings, checked and selected states, primary fills and menu checkmarks
-read white, and selected fills read `--color-background-gray`. A control that knows nothing about
+`--color-accent` is the Hyper UI violet (`--studio-brand`, #7c3aed), with ink `--color-on-accent` white and accent text `--color-text-accent` the lighter `--studio-brand-light` (#8b5cf6). It marks state: running, selected, current,
+checked, focused. Focus rings, checked states and primary fills read violet, and selected fills read `--color-background-gray`. A control that knows nothing about
 app state has nothing to signal, so the accent is never a level of importance.
 
 The accent family is re-pointed on two scopes, never repainted beside it:
@@ -117,12 +116,11 @@ The accent family is re-pointed on two scopes, never repainted beside it:
 The categorical `--color-*-teal` family (the Beta chip, the workspace chip, a done status) is a
 separate use of the same hue.
 
-Emphasis is carried by neutrals: `--color-background-inverted` (white, the affirmative CTA) ›
+Emphasis is carried by the violet primary button ›
 `--color-background-gray` (#333, neutral) › ghost. In the design file teal marks the canvas's
-selection outline and handles, the selected sidebar row, the branch chip and the run control, and
-the affirmative CTA is `bg/foreground` white. Astryx's `Button variant="primary"` is the one core
-component where the accent means "important", so the theme re-points `variant:primary` at the
-inverted CTA.
+selection outline and handles, the selected sidebar row, the branch chip and the run control.
+Astryx's `Button variant="primary"` is the one core
+component where the accent means "important", so the theme sets `variant:primary` flat to `--color-accent` and `--color-on-accent`.
 
 Two library facts, at core 0.1.9:
 
@@ -163,6 +161,7 @@ about 0.09, far below legibility. The design draws a distinct disabled surface (
 | **Syntax tokens**: the 14 `--color-syntax-*` | No code-highlighting surface in the theme's scope. | The code view draws its own (§25). |
 | **Motion**: `fast`, `medium`, `slow`, easing | Still frames say nothing about duration or easing. | The base theme's motion carries. |
 | **The window ground `#262626`** | A bare hex in the design matching no variable: the full-width top bar's ground and the ground its translucent panels composite against. | **`--studio-ground`**, one role at the document root in `styles.css`. `TokenName` is closed, and occupying an unused semantic slot would repeat the `text-gray` compromise below; the `--studio-` prefix keeps it outside the library's grammar and migratable. |
+| **The brand violet `#7c3aed`, light `#8b5cf6`** | Not in the design file; the fork's accent (ADR-009). | **`--studio-brand`** and **`--studio-brand-light`**, at the document root in `styles.css` beside the ground. `--color-accent` and `--color-text-accent` point at them in `studioTheme.ts`, `studio.css` and `studio.js`, edited by value line because `studio.css` is not regenerable. The chat panel's neutral re-points, the canvas teal and the artifact blue keep their own accents. |
 
 ### Mapping compromises
 
@@ -811,7 +810,8 @@ card's `overflow: hidden` with `--radius-container`.
 | Code view default width | **FILLED** | `440px` (`REGION.code`, `PANEL_DEFAULTS.code`) | The mock's own number. |
 | Code view min–max | **FILLED** | `280–900` (`PANEL_LIMITS.code`) | The min matches the chat panel's; the max is judgement: a code panel is read at widths the designs list never needs, so it has its own ceiling. |
 | Files and Code glyphs | **FILLED** | the family's `IconFiles` and `IconCode` | Transcribed from the mock's own imports. |
-| The mark in the rail's head | **FILLED** | the Onlook logomark (`icons/OnlookMark.tsx`), `currentColor`, clipped to its own circle at `20px` | The mock's own drawing. The clip path takes a `useId`, because SVG ids are document-global. |
+| The mark in the rail's head | **FILLED** | the Hyper UI mark (`icons/OnlookMark.tsx`), a `currentColor` monoline at `20px` | `brand/mark.svg`: two bars and a centre square. |
+| The wordmark (onboarding, Projects sidebar, update gate) | **FILLED** | the mark plus `t('app.name')` in the app font (`icons/OnlookWordmark.tsx`), `currentColor`, sized by height | `textLength` pins the text to the viewBox, so the lockup keeps its proportions in any font; `resources/brand/` holds the same lockup as files. |
 | The rule under the mark | **FILLED** | a `Divider` `24px` wide | The mock's number. It separates the mark from the views, which it is not one of; a rule across the rail's whole width would read as a second border beside the panel's own. |
 | The code view's empty line | **FILLED** | `code.panel.empty`, centred, in the supporting type at the secondary ink | A blank panel reads as a failure rather than as an empty one. |
 | What the floating canvas controls measure from | **FILLED** | the canvas between the two panels, not the window | The Design/Preview switch centres on that span. Centred on the window it would sit inside the left panel at any code width past half the window, and the panels are overlays, so nothing else moves it out. |

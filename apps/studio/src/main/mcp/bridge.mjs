@@ -4,10 +4,10 @@ import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const CLOSED_LINE = "Onlook isn't open. Open Onlook, then try again.";
-export const CLOSED_INSTRUCTIONS = "Onlook isn't open, so its tools aren't here yet. Ask the person to open Onlook. Its tools appear once it is open, and get_onlook_guide then explains how to use them.";
-export const TIMEOUT_LINE = "Onlook didn't answer in time, but it may still have done this: check with list_frames or capture_frame before you try again.";
-export const BATCH_LINE = "Onlook's bridge takes one message at a time. Send them separately.";
+export const CLOSED_LINE = "Hyper UI isn't open. Open Hyper UI, then try again.";
+export const CLOSED_INSTRUCTIONS = "Hyper UI isn't open, so its tools aren't here yet. Ask the person to open Hyper UI. Its tools appear once it is open, and get_onlook_guide then explains how to use them.";
+export const TIMEOUT_LINE = "Hyper UI didn't answer in time, but it may still have done this: check with list_frames or capture_frame before you try again.";
+export const BATCH_LINE = "Hyper UI's bridge takes one message at a time. Send them separately.";
 export const POLL_MS = 3000;
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05', '2024-10-07'];
 export const REQUEST_TIMEOUT_MS = 30_000;
@@ -225,7 +225,7 @@ export function runBridge(options) {
         result: {
           protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
           capabilities: { tools: { listChanged: true } },
-          serverInfo: { name: 'onlook', title: 'Onlook', version: '0' },
+          serverInfo: { name: 'onlook', title: 'Hyper UI', version: '0' },
           instructions: CLOSED_INSTRUCTIONS,
         },
       });
@@ -286,7 +286,7 @@ export function runBridge(options) {
       for (const answer of answers) send(answer);
       return;
     }
-    fail(message.id, `Onlook couldn't answer this request (HTTP ${String(reply.status)}).`);
+    fail(message.id, `Hyper UI couldn't answer this request (HTTP ${String(reply.status)}).`);
   }
 
   const inFlight = new Set();

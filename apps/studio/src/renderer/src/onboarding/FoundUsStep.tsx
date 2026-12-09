@@ -1,17 +1,4 @@
 import { useState } from 'react';
-import { IconX } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconX';
-import { IconGithub } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconGithub';
-import { IconLinkedin } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconLinkedin';
-import { IconInstagram } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconInstagram';
-import { IconTiktok } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconTiktok';
-import { IconFacebook } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconFacebook';
-import { IconYoutube } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconYoutube';
-import { IconReddit } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconReddit';
-import { IconGoogle } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconGoogle';
-import { IconNewspaper } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconNewspaper';
-import { IconPeople2 } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconPeople2';
-import { IconSparkle } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconSparkle';
-import { IconDotGrid1x3Horizontal } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconDotGrid1x3Horizontal';
 import { VStack } from '@astryxdesign/core/Layout';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Text } from '@astryxdesign/core/Text';
@@ -22,6 +9,7 @@ import { FOUND_US_QUESTION, isFoundUsOption, type FoundUsOption, type SurveyAnsw
 import { ChoiceChip, MARK_RULES } from './AboutYouStep.js';
 import { OnboardingAccount, OnboardingFooter } from './OnboardingParts.js';
 import { OnboardingShell } from './OnboardingShell.js';
+import { Briefcase, Camera, CirclePlay, Ellipsis, GitFork, MessageCircle, MessagesSquare, Music, Newspaper, Search, Sparkle, ThumbsUp, Users, type LucideIcon } from 'lucide-react';
 
 const COLUMN_WIDTH = 528;
 
@@ -31,20 +19,20 @@ const GROUPS: readonly { label: StringKey; options: readonly FoundUsOption[] }[]
   { label: 'onboarding.found.group.people', options: ['github', 'friend', 'article', 'other'] },
 ];
 
-const OPTIONS: Record<FoundUsOption, { label: StringKey; Glyph: React.ComponentType<{ size?: number }> }> = {
-  x: { label: 'onboarding.found.x', Glyph: IconX },
-  github: { label: 'onboarding.found.github', Glyph: IconGithub },
-  linkedin: { label: 'onboarding.found.linkedin', Glyph: IconLinkedin },
-  instagram: { label: 'onboarding.found.instagram', Glyph: IconInstagram },
-  tiktok: { label: 'onboarding.found.tiktok', Glyph: IconTiktok },
-  facebook: { label: 'onboarding.found.facebook', Glyph: IconFacebook },
-  youtube: { label: 'onboarding.found.youtube', Glyph: IconYoutube },
-  reddit: { label: 'onboarding.found.reddit', Glyph: IconReddit },
-  google: { label: 'onboarding.found.google', Glyph: IconGoogle },
-  article: { label: 'onboarding.found.article', Glyph: IconNewspaper },
-  friend: { label: 'onboarding.found.friend', Glyph: IconPeople2 },
-  ai: { label: 'onboarding.found.ai', Glyph: IconSparkle },
-  other: { label: 'onboarding.found.other', Glyph: IconDotGrid1x3Horizontal },
+const OPTIONS: Record<FoundUsOption, { label: StringKey; Glyph: LucideIcon }> = {
+  x: { label: 'onboarding.found.x', Glyph: MessageCircle },
+  github: { label: 'onboarding.found.github', Glyph: GitFork },
+  linkedin: { label: 'onboarding.found.linkedin', Glyph: Briefcase },
+  instagram: { label: 'onboarding.found.instagram', Glyph: Camera },
+  tiktok: { label: 'onboarding.found.tiktok', Glyph: Music },
+  facebook: { label: 'onboarding.found.facebook', Glyph: ThumbsUp },
+  youtube: { label: 'onboarding.found.youtube', Glyph: CirclePlay },
+  reddit: { label: 'onboarding.found.reddit', Glyph: MessagesSquare },
+  google: { label: 'onboarding.found.google', Glyph: Search },
+  article: { label: 'onboarding.found.article', Glyph: Newspaper },
+  friend: { label: 'onboarding.found.friend', Glyph: Users },
+  ai: { label: 'onboarding.found.ai', Glyph: Sparkle },
+  other: { label: 'onboarding.found.other', Glyph: Ellipsis },
 };
 
 // Both survey screens hold the same block height, so their headings sit at one y and nothing jumps between them.
@@ -87,7 +75,7 @@ export function FoundUsStep({ onContinue, onBack, aside, initial }: FoundUsStepP
                   const { label, Glyph } = OPTIONS[option];
                   return (
                     <ChoiceChip key={option} label={t(label)} isSelected={source === option} onSelect={() => { setSource(source === option ? null : option); }}
-                      leading={<span aria-hidden="true" className="about-chip-mark"><Glyph size={18} /></span>} />
+                      leading={<span aria-hidden="true" className="about-chip-mark"><Glyph size={18} strokeWidth={1.5} /></span>} />
                   );
                 })}
               </div>

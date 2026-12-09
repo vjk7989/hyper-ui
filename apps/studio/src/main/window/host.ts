@@ -1,5 +1,8 @@
+import { join } from 'node:path';
+import { is } from '@electron-toolkit/utils';
 import { BaseWindow, BrowserWindow, shell, type WebContents } from 'electron';
 import { ARTIFACT_SCHEME, isArtifactId } from '@studio/events';
+import { isMac } from '../env/platform.js';
 import { frameBindings } from '../frames/bindings.js';
 import { registerStudioChromeSender } from '../ipc/roles.js';
 
@@ -47,6 +50,9 @@ export function setViewSource(source: typeof viewSource): void {
 const auxiliaryWindows = new WeakSet<object>();
 
 /** A window beside Studio's own, such as the Task Manager: never a dialog's parent, never the one brought forward for Studio. */
+/** Windows and Linux take the taskbar icon from the window; macOS sets the dock icon in `index.ts`, and a packaged build has the icon in its executable. */
+export const devWindowIcon = (): { icon?: string } => (is.dev && !isMac() ? { icon: join(import.meta.dirname, '../../build/icon.png') } : {});
+
 export function markAuxiliaryWindow(window: BaseWindow): void {
   auxiliaryWindows.add(window);
 }

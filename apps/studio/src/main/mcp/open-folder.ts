@@ -28,16 +28,16 @@ export interface OpenFolderReply {
 }
 
 const LIST_REFUSALS = {
-  unreadable: "Onlook changed nothing: it could not read its list of folders shown in place, so it can't add this one. Tell the person; restarting Onlook may help.",
-  newer: "Onlook changed nothing: its list of folders shown in place was saved by a newer version of Onlook, which this one can't add to. Tell the person to update Onlook.",
+  unreadable: "Hyper UI changed nothing: it could not read its list of folders shown in place, so it can't add this one. Tell the person; restarting Hyper UI may help.",
+  newer: "Hyper UI changed nothing: its list of folders shown in place was saved by a newer version of Hyper UI, which this one can't add to. Tell the person to update Hyper UI.",
 } as const;
 
 export async function openFolder(asked: string, ports: OpenFolderPorts, options: { hidePanels?: boolean } = {}): Promise<OpenFolderReply> {
   const refuse = (text: string): OpenFolderReply => ({ text, isError: true });
   let cwd = ports.resolveProject(asked);
-  if (!ports.hasWindow()) return refuse('Onlook has no window.');
+  if (!ports.hasWindow()) return refuse('Hyper UI has no window.');
   if ((cwd === undefined || !ports.hasTab(cwd)) && ports.isAtProjectLimit()) {
-    return refuse(`Onlook changed nothing: the folder opens in a tab of its own. ${ports.tabCapText()}`);
+    return refuse(`Hyper UI changed nothing: the folder opens in a tab of its own. ${ports.tabCapText()}`);
   }
   const lines: string[] = [];
   if (cwd === undefined) {
@@ -48,17 +48,17 @@ export async function openFolder(asked: string, ports: OpenFolderPorts, options:
     const registered = await ports.register(prepared.folder);
     if (!registered.ok) return refuse([...prepared.changes, refusalWords(registered.reason, prepared.folder)].join(' '));
     cwd = registered.workspacePath;
-    lines.push(`Onlook now shows ${cwd} as a Project, in place: no copy, no new branch.`);
-    lines.push(prepared.changes.length === 0 ? 'Onlook changed nothing in the folder.' : `What Onlook changed in the folder: ${prepared.changes.join(' ')}`);
+    lines.push(`Hyper UI now shows ${cwd} as a Project, in place: no copy, no new branch.`);
+    lines.push(prepared.changes.length === 0 ? 'Hyper UI changed nothing in the folder.' : `What Hyper UI changed in the folder: ${prepared.changes.join(' ')}`);
   } else if (canonicalPath(asked) !== canonicalPath(cwd)) {
-    lines.push(`${asked} is inside the Project at ${cwd}, so Onlook opened that Project. Use ${cwd} as the project argument.`);
+    lines.push(`${asked} is inside the Project at ${cwd}, so Hyper UI opened that Project. Use ${cwd} as the project argument.`);
   } else {
-    lines.push(`Onlook already shows ${cwd} as a Project.`);
+    lines.push(`Hyper UI already shows ${cwd} as a Project.`);
   }
   const open = await ports.ensureOpen(cwd);
   if (!open.ok) return refuse([...lines, open.reason].join('\n'));
   const record = ports.project(cwd);
-  if (record === undefined) return refuse([...lines, 'Onlook has no Project at that path.'].join('\n'));
+  if (record === undefined) return refuse([...lines, 'Hyper UI has no Project at that path.'].join('\n'));
   const held = ports.reveal(cwd);
   if (held !== null) lines.push(held);
   if (options.hidePanels === true && (await ports.hidePanels(cwd))) lines.push(PANELS_HIDDEN);

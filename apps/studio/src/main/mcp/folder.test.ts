@@ -20,7 +20,7 @@ describe('prepareFolder (ONL-3462)', () => {
     const prepared = await prepareFolder(path);
 
     expect(prepared.ok).toBe(true);
-    expect((await git(path, ['log', '--format=%s%x00%an'])).out).toBe(`${START_COMMIT_MESSAGE}\0Onlook`);
+    expect((await git(path, ['log', '--format=%s%x00%an'])).out).toBe(`${START_COMMIT_MESSAGE}\0Hyper UI`);
     expect((await git(path, ['ls-files'])).out).toBe('');
     expect((await git(path, ['symbolic-ref', '--short', 'HEAD'])).out).toBe('main');
   });
@@ -237,7 +237,7 @@ describe('prepareFolder refuses what it cannot open, in words that lead on (ONL-
 });
 
 describe('the Start commit (ONL-3462)', () => {
-  test('is by Onlook, whatever author and committer the environment names', async () => {
+  test('is by Hyper UI, whatever author and committer the environment names', async () => {
     const path = folder('open-author');
     sh(path, ['init', '--quiet', '-b', 'main']);
 
@@ -252,7 +252,7 @@ describe('the Start commit (ONL-3462)', () => {
 });
 
 describe('servingWords (ONL-3462)', () => {
-  test("a Project Onlook made says Onlook runs it and its agent may work there, never that the caller must", () => {
+  test("a Project Hyper UI made says Hyper UI runs it and its agent may work there, never that the caller must", () => {
     const words = servingWords({ kind: 'onlook', isStarter: true }).join(' ');
 
     expect(words).toContain('runs its server');
@@ -260,35 +260,35 @@ describe('servingWords (ONL-3462)', () => {
     expect(words).not.toContain('Start its dev server yourself');
   });
 
-  test("an imported Project says it is a worktree of the person's repository, not a copy of Onlook's own", () => {
+  test("an imported Project says it is a worktree of the person's repository, not a copy of Hyper UI's own", () => {
     const words = servingWords({ kind: 'onlook', isStarter: false }).join(' ');
 
     expect(words).toContain("the person's repository");
-    expect(words).not.toContain("Onlook's own copy");
+    expect(words).not.toContain("Hyper UI's own copy");
   });
 
   test('a folder shown in place that runs its own server says there is no Start for the person to press', () => {
     expect(servingWords({ kind: 'in-place', isPlain: false }).join(' ')).toContain('no Start for the person to press');
   });
 
-  test('a plain folder Onlook serves itself says the person can stop and start that server', () => {
+  test('a plain folder Hyper UI serves itself says the person can stop and start that server', () => {
     const words = servingWords({ kind: 'in-place', isPlain: true, served: { url: 'http://localhost:4100', frameId: 'f1', made: true } }).join(' ');
     expect(words).toContain('Stop');
     expect(words).not.toContain('no Start for the person to press');
   });
 
-  test('a folder shown in place offers Project Chat only where the Onlook Agent runs there', () => {
-    const chat = "ask Onlook's own agent to work here";
+  test('a folder shown in place offers Project Chat only where the Hyper UI Agent runs there', () => {
+    const chat = "ask Hyper UI's own agent to work here";
     expect(servingWords({ kind: 'in-place', isPlain: false, chat: false }).join(' ')).not.toContain(chat);
     expect(servingWords({ kind: 'in-place', isPlain: false, chat: true }).join(' ')).toContain(chat);
   });
 });
 
 describe('forbiddenFolder (ONL-3462)', () => {
-  const roots = { home: '/srv/people/a', onlookData: ['/srv/people/a/Library/Onlook', '/srv/people/a/Onlook Projects'] };
+  const roots = { home: '/srv/people/a', onlookData: ['/srv/people/a/Library/Hyper UI', '/srv/people/a/Hyper UI Projects'] };
 
-  test("refuses the disk, the home folder, anything above it, and anything holding or inside Onlook's own data", () => {
-    for (const path of ['/', '/srv/people', '/srv/people/a', '/srv/people/a/Library/Onlook/x', '/srv/people/a/Library', '/srv/people/a/Onlook Projects/agent/site']) {
+  test("refuses the disk, the home folder, anything above it, and anything holding or inside Hyper UI's own data", () => {
+    for (const path of ['/', '/srv/people', '/srv/people/a', '/srv/people/a/Library/Hyper UI/x', '/srv/people/a/Library', '/srv/people/a/Hyper UI Projects/agent/site']) {
       expect(forbiddenFolder(path, roots)).toBeDefined();
     }
   });

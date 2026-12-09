@@ -263,12 +263,12 @@ export const STATIC_ADAPTER: StarterAdapter = {
   install: false,
   files: () => STATIC_FILES,
   briefing: (port) =>
-    `When this project was opened, Onlook started a starter page for it on port ` +
-    `${String(port)} — a small static server, \`server.mjs\`, that Onlook ` +
+    `When this project was opened, Hyper UI started a starter page for it on port ` +
+    `${String(port)} — a small static server, \`server.mjs\`, that Hyper UI ` +
     "owns. The user does not know it is there: the canvas shows no frame for it until you " +
     'build a page into one, so speak of the page they can see, never of the starter. ' +
     "The page's files are yours to edit freely. When the project needs a real " +
     'dev server — a framework, a build step — start your own on another port and ' +
-    'report it with `server_running`; Onlook retires the starter when it hears from ' +
+    'report it with `server_running`; Hyper UI retires the starter when it hears from ' +
     `you. Port ${String(port)} is taken until then.`,
 };

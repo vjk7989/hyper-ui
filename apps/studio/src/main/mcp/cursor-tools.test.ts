@@ -37,7 +37,7 @@ function rig(over: Partial<ProjectAccess> = {}, desk?: Seats, seat = 'session-1'
 describe("an agent the person is not following leaves the person's tab alone", () => {
   it('reading the view of a closed Project opens nothing', async () => {
     const { call, opened } = rig();
-    expect(await call('get_view', { project: '/p/closed' })).toContain('not open in Onlook');
+    expect(await call('get_view', { project: '/p/closed' })).toContain('not open in Hyper UI');
     expect(opened).toEqual([]);
   });
 

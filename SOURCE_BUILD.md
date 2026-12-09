@@ -1,6 +1,6 @@
-# Build Onlook Source on a Mac
+# Build Hyper UI on a Mac
 
-Onlook Source runs locally without an Onlook account, email address, cloud keys or `.env` file. To chat, connect your own Claude Code or Codex account during setup. Those providers have their own account and subscription requirements.
+Hyper UI runs locally without an account, email address, cloud keys or `.env` file. To chat, connect your own Claude Code or Codex account during setup. Those providers have their own account and subscription requirements.
 
 ## Prerequisites
 
@@ -22,8 +22,8 @@ Use that path only if that SDK is installed; otherwise install compatible Xcode 
 ## Clone, install and open
 
 ```sh
-git clone https://github.com/onlook-dev/onlook.git
-cd onlook
+git clone https://github.com/vjk7989/hyper-ui.git
+cd hyper-ui
 bun install --frozen-lockfile --cpu='*'
 bun run build
 bun dev
@@ -33,7 +33,7 @@ The install includes both Mac architectures for packaging. The build needs no ke
 
 Installing Electron and rebuilding native dependencies can take several minutes. Add `--verbose` to see their progress or to troubleshoot.
 
-On first launch, choose whether to share usage data. Either choice continues to setup, where you connect Claude Code or Codex and create a Project. You can change the choice later in Settings.
+On first launch, setup asks you to connect Claude Code or Codex and create a Project.
 
 ## Package an app
 
@@ -41,7 +41,7 @@ On first launch, choose whether to share usage data. Either choice continues to 
 bun run build:dmg
 ```
 
-This builds both Mac architectures and creates `Onlook Source` apps, DMGs and ZIPs under `release/`. It needs no Onlook signing credentials. Without a Developer ID, the result is for your own Mac, not a trusted download for other people. To build app bundles without installers, use `bun run build:dmg --dir`.
+This builds both Mac architectures and creates `Hyper UI` apps, DMGs and ZIPs under `release/`. It needs no signing credentials. Without a Developer ID, the result is for your own Mac, not a trusted download for other people. To build app bundles without installers, use `bun run build:dmg --dir`.
 
 Allow about 2.3 GB for `release/` in addition to the checkout and installed dependencies. Packaging also needs temporary space, and output size varies by version. You can delete `release/` when you no longer need the packaged apps and installers.
 
@@ -51,19 +51,17 @@ Open the app matching your Mac:
 
 ```sh
 # Apple silicon
-open 'release/mac-arm64/Onlook Source.app'
+open 'release/mac-arm64/Hyper UI.app'
 # Intel
-open 'release/mac/Onlook Source.app'
+open 'release/mac/Hyper UI.app'
 ```
 
 If macOS blocks an unsigned app you built, follow macOS’s Privacy & Security guidance. Don’t disable Gatekeeper globally.
 
-## Separate from official Onlook
+## Identity and data
 
-Onlook Source uses bundle ID `com.onlook.studio.source` and stores its data in `~/Library/Application Support/Onlook Studio Source`. It doesn’t read official Onlook’s data or install its updates. To update your source build, pull the repository, install dependencies again, and rebuild.
-
-Official builds use a separate cloud build configuration, which adds sign-in, cloud services and updates. Signing or packaging a source build doesn't make it an official build.
+Hyper UI uses bundle ID `org.hyper0x.hyperui` and stores its data in `~/Library/Application Support/Hyper UI`. It has no update feed. To update, pull the repository, install dependencies again, and rebuild.
 
 ## Usage data
 
-Source builds ask before sending any usage data. Choose **Yes, share usage data** to share usage events and basic device information, or **Don’t share** to continue without sharing. Change your answer at any time in **Settings → Global → Privacy → Share usage data**. Source events are marked `build_kind: source` in the same analytics project as official events, and never include session recordings, diagnostic logs, error reports, code, file paths, or chat messages. To leave telemetry out entirely, build with `STUDIO_TELEMETRY=0 bun run build`. That build has no telemetry question, ingestion key, analytics code or replay SDK, and sends nothing even if a key is supplied at runtime.
+Telemetry is off. A build contains no telemetry question, ingestion key, analytics code or replay SDK unless you build with `STUDIO_TELEMETRY=1 bun run build`, and without it nothing is sent, even if a key is supplied at runtime.

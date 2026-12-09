@@ -486,8 +486,8 @@ describe('a sink that said no is an error result (ONL-2304)', () => {
     expect(JSON.stringify(live.content)).not.toContain('Fresh load');
   });
 
-  it('says why a fresh load stood in for a Frame Onlook was not drawing (ONL-3479)', async () => {
-    const because = "Onlook's window is minimized, so Chromium is not drawing the Frame.";
+  it('says why a fresh load stood in for a Frame Hyper UI was not drawing (ONL-3479)', async () => {
+    const because = "Hyper UI's window is minimized, so Chromium is not drawing the Frame.";
     const shot = await outcome(captureFrameTool(async () => ({ ok: true, pngBase64: 'QUJD', source: 'fresh-page', freshBecause: because })), { frame_id: 'frame-1' });
     expect(JSON.stringify(shot.content)).toContain(because);
     expect(JSON.stringify(shot.content)).toContain('not its previous live state');

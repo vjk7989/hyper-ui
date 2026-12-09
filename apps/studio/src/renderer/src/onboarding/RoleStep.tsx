@@ -1,10 +1,4 @@
 import { useState } from 'react';
-import { IconBrush } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconBrush';
-import { IconCompassRound } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconCompassRound';
-import { IconCode } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconCode';
-import { IconRocket } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconRocket';
-import { IconGraduateCap } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconGraduateCap';
-import { IconDotGrid1x3Horizontal } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconDotGrid1x3Horizontal';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/Layout';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -16,6 +10,7 @@ import { ChoiceChip, MARK_RULES } from './AboutYouStep.js';
 import { GROUP_RULES } from './FoundUsStep.js';
 import { OnboardingAccount, OnboardingFooter } from './OnboardingParts.js';
 import { OnboardingShell } from './OnboardingShell.js';
+import { Brush, Compass, Ellipsis, GraduationCap, Rocket, SquareCode, type LucideIcon } from 'lucide-react';
 
 const COLUMN_WIDTH = 528;
 
@@ -24,13 +19,13 @@ const GROUPS: readonly { label: StringKey; options: readonly RoleOption[] }[] = 
   { label: 'onboarding.role.group.else', options: ['founder', 'student', 'other'] },
 ];
 
-const OPTIONS: Record<RoleOption, { label: StringKey; Glyph: React.ComponentType<{ size?: number }> }> = {
-  designer: { label: 'onboarding.role.designer', Glyph: IconBrush },
-  pm: { label: 'onboarding.role.pm', Glyph: IconCompassRound },
-  engineer: { label: 'onboarding.role.engineer', Glyph: IconCode },
-  founder: { label: 'onboarding.role.founder', Glyph: IconRocket },
-  student: { label: 'onboarding.role.student', Glyph: IconGraduateCap },
-  other: { label: 'onboarding.role.other', Glyph: IconDotGrid1x3Horizontal },
+const OPTIONS: Record<RoleOption, { label: StringKey; Glyph: LucideIcon }> = {
+  designer: { label: 'onboarding.role.designer', Glyph: Brush },
+  pm: { label: 'onboarding.role.pm', Glyph: Compass },
+  engineer: { label: 'onboarding.role.engineer', Glyph: SquareCode },
+  founder: { label: 'onboarding.role.founder', Glyph: Rocket },
+  student: { label: 'onboarding.role.student', Glyph: GraduationCap },
+  other: { label: 'onboarding.role.other', Glyph: Ellipsis },
 };
 
 export interface RoleStepProps {
@@ -69,7 +64,7 @@ export function RoleStep({ onContinue, onBack, aside, initial }: RoleStepProps):
                     const { label, Glyph } = OPTIONS[option];
                     return (
                       <ChoiceChip key={option} label={t(label)} isSelected={role === option} onSelect={() => { setRole(role === option ? null : option); }}
-                        leading={<span aria-hidden="true" className="about-chip-mark"><Glyph size={18} /></span>} />
+                        leading={<span aria-hidden="true" className="about-chip-mark"><Glyph size={18} strokeWidth={1.5} /></span>} />
                     );
                   })}
                 </div>

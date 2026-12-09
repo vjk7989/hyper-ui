@@ -18,7 +18,7 @@ const FILE_NAME = /^[a-z0-9_][a-z0-9_-]*(\.[a-z0-9_-]+)*$/;
 type Checked = { ok: true; relative: string } | { ok: false; reason: string };
 
 const NAME_RULE =
-  "Onlook's file tools take names of ASCII letters, digits, - and _ that don't start with -, with dots only in a file's name and only between its parts, " +
+  "Hyper UI's file tools take names of ASCII letters, digits, - and _ that don't start with -, with dots only in a file's name and only between its parts, " +
   `and files of these types: ${PAGE_FILE_TYPES.join(', ')}.`;
 
 function nameRefusal(name: string, kind: 'folder' | 'file'): string | undefined {
@@ -56,7 +56,7 @@ function checkRelative(asked: string, file: boolean): Checked {
   if (file && namesFolder(asked)) return { ok: false, reason: `${asked} names a folder, not a file.` };
   const parts = partsOf(asked);
   const refused = checkParts(parts, file);
-  if (refused !== undefined) return { ok: false, reason: `Onlook refused ${JSON.stringify(asked)}. ${refused} ${NAME_RULE}` };
+  if (refused !== undefined) return { ok: false, reason: `Hyper UI refused ${JSON.stringify(asked)}. ${refused} ${NAME_RULE}` };
   return { ok: true, relative: parts.join('/') };
 }
 
@@ -106,7 +106,7 @@ function projectFilePath(project: string, asked: string, file: boolean): Project
   if (isAbsolute(asked)) {
     const absolute = resolve(asked);
     const base = inside(root, absolute) ? root : inside(project, absolute) ? project : undefined;
-    if (base === undefined) return { ok: false, reason: `${asked} is outside the Project at ${root}; Onlook's file tools reach only the Project's own files.` };
+    if (base === undefined) return { ok: false, reason: `${asked} is outside the Project at ${root}; Hyper UI's file tools reach only the Project's own files.` };
     wanted = relative(base, absolute);
   }
   const checked = checkRelative(wanted, file);
@@ -117,11 +117,11 @@ function projectFilePath(project: string, asked: string, file: boolean): Project
   try {
     real = realpathSync.native(existing);
   } catch {
-    return { ok: false, reason: `Onlook could not resolve ${asked}.` };
+    return { ok: false, reason: `Hyper UI could not resolve ${asked}.` };
   }
   if (!inside(root, real)) return { ok: false, reason: `${asked} leads through a link out of the Project.` };
   const onDisk = checkParts(partsOf(join(relative(root, real), relative(existing, target))), file);
-  if (onDisk !== undefined) return { ok: false, reason: `${asked} leads through a link to a name Onlook's file tools leave alone. ${onDisk}` };
+  if (onDisk !== undefined) return { ok: false, reason: `${asked} leads through a link to a name Hyper UI's file tools leave alone. ${onDisk}` };
   return { ok: true, path: target, relative: checked.relative === '' ? '.' : checked.relative };
 }
 
@@ -168,9 +168,9 @@ export function readFile(project: string, asked: string, offset?: number, limit?
   if (!target.ok) return { ok: false, text: target.reason };
   if (!existsSync(target.path) || !statSync(target.path).isFile()) return { ok: false, text: `${asked} is not a file in the Project.` };
   const size = statSync(target.path).size;
-  if (size > FILE_LIMIT_BYTES) return { ok: false, text: `${asked} is ${String(size)} bytes; Onlook reads files up to ${String(FILE_LIMIT_BYTES)}.` };
+  if (size > FILE_LIMIT_BYTES) return { ok: false, text: `${asked} is ${String(size)} bytes; Hyper UI reads files up to ${String(FILE_LIMIT_BYTES)}.` };
   const buffer = readFileSync(target.path);
-  if (isBinary(buffer)) return { ok: false, text: `${asked} is binary; Onlook's file tools read text.` };
+  if (isBinary(buffer)) return { ok: false, text: `${asked} is binary; Hyper UI's file tools read text.` };
   const lines = buffer.toString('utf8').split('\n');
   const first = Math.max(1, offset ?? 1);
   const shown = lines.slice(first - 1, first - 1 + Math.min(limit ?? READ_LINE_LIMIT, READ_LINE_LIMIT));
@@ -183,7 +183,7 @@ export function writeFile(project: string, asked: string, content: string): File
   const target = projectFilePath(project, asked, true);
   if (!target.ok) return { ok: false, text: target.reason };
   const bytes = Buffer.byteLength(content, 'utf8');
-  if (bytes > FILE_LIMIT_BYTES) return { ok: false, text: `The content is ${String(bytes)} bytes; Onlook writes files up to ${String(FILE_LIMIT_BYTES)}.` };
+  if (bytes > FILE_LIMIT_BYTES) return { ok: false, text: `The content is ${String(bytes)} bytes; Hyper UI writes files up to ${String(FILE_LIMIT_BYTES)}.` };
   if (existsSync(target.path) && statSync(target.path).isDirectory()) return { ok: false, text: `${asked} is a folder.` };
   writeAtomicFile(target.path, content);
   return { ok: true, text: `Wrote ${target.relative} (${String(bytes)} bytes).` };

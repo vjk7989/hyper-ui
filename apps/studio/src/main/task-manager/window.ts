@@ -11,7 +11,7 @@ import { captionButtonsOverGround, DRAWS_CAPTION_BUTTONS } from '../tabs/caption
 import { tabHost } from '../tabs/host.js';
 import { capture } from '../telemetry/index.js';
 import { appViewPreferences } from '../window/preferences.js';
-import { markAuxiliaryWindow, presentPrimaryWindow, protectAppContents } from '../window/host.js';
+import { devWindowIcon, markAuxiliaryWindow, presentPrimaryWindow, protectAppContents } from '../window/host.js';
 import { t } from '@studio/i18n';
 import { createInputReader } from './read.js';
 import { buildSnapshot, type CpuBaseline } from './snapshot.js';
@@ -113,6 +113,7 @@ export function openTaskManager(): void {
     minHeight: 360,
     show: false,
     title: t('taskManager.title'),
+    ...devWindowIcon(),
     backgroundColor: '#0a0a0a',
     autoHideMenuBar: true,
     ...TITLE_BAR,
@@ -168,7 +169,7 @@ function fromTaskManager(event: IpcMainEvent | IpcMainInvokeEvent): Session | un
 export function registerTaskManagerHandlers(): void {
   handle(IPC_INVOKE.taskManagerSnapshot, async (event) => {
     const current = fromTaskManager(event);
-    if (current === undefined) throw new Error('Onlook requires the Task Manager');
+    if (current === undefined) throw new Error('Hyper UI requires the Task Manager');
     return current.last ?? await read(current) ?? null;
   });
   on(IPC_SEND.taskManagerRefresh, (event) => {

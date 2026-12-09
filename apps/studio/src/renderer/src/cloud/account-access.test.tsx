@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { IconEmail1 } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconEmail1';
-import { IconGoogle } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/IconGoogle';
+import { Globe, Mail } from 'lucide-react';
 import type { OnlookState } from '@studio/events';
 import { t } from '@studio/i18n';
 import { accountAccessGallery } from '../dev/showroom/account-access.js';
@@ -17,8 +15,6 @@ const STATE: OnlookState = {
   me: null,
 };
 const noop = (): void => {};
-/** Every glyph in `round-outlined-radius-1-stroke-1.5` draws at this width (ONL-2821). */
-const FAMILY_STROKE = 1.5;
 /** An Astryx button's focus ring is 2px wide at its own 3px offset (ONL-2821). */
 const FOCUS_RING_EXTENT = 5;
 const settings = { state: STATE, onSignOut: noop, onRequestDelete: noop, onCancelDelete: noop, onDelete: noop };
@@ -93,22 +89,10 @@ describe('pure account access surfaces', () => {
     });
   }
 
-  it('draws both paths of the email mark at one weight, heavier than the family default', () => {
-    const marked = renderToStaticMarkup(<SignInIcon method="email" />).match(/class="([^"]+)"/)?.[1];
-    const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-    const rule = (path: string): string => new RegExp(`\\.${marked!} path\\[${path}\\]\\s*\\{[^}]*\\}`).exec(css)?.[0] ?? '';
-    const width = (path: string): number => Number(/stroke-width:\s*([\d.]+)/.exec(rule(path))?.[1]);
-    expect(marked).toBeDefined();
-    // The outline is the family's 1.5-unit fill, which its stroke adds to; the flap is stroke alone.
-    expect(rule('fill')).toContain('stroke: currentColor');
-    expect(width('fill') + FAMILY_STROKE).toBeCloseTo(width('stroke'), 5);
-    expect(width('stroke')).toBeGreaterThan(FAMILY_STROKE);
-  });
-
-  it('uses the Central Icons Google and email glyphs at the shared size', () => {
-    for (const [method, Glyph] of [['google', IconGoogle], ['email', IconEmail1]] as const) {
+  it('uses the Lucide globe and mail glyphs at the shared size', () => {
+    for (const [method, Glyph] of [['google', Globe], ['email', Mail]] as const) {
       const icon = renderToStaticMarkup(<SignInIcon method={method} />);
-      const expected = renderToStaticMarkup(<Glyph mode="raw" size={20} />);
+      const expected = renderToStaticMarkup(<Glyph size={20} strokeWidth={1.5} />);
       expect(icon.match(/<path\b[^>]*>/g)).toEqual(expected.match(/<path\b[^>]*>/g));
       expect(icon).toContain('viewBox="0 0 24 24"');
       expect(icon).toContain('width="20px"');

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { Icon, type IconType } from '@astryxdesign/core/Icon';
-import type { CentralIconBaseProps } from '@central-icons-react/round-outlined-radius-1-stroke-1.5/CentralIconBase';
+import type { LucideProps } from 'lucide-react';
 import type { GitCardStateId, GitPillGlyphs, GitPillStateId, GitStatusStrings } from '@studio/git-ui';
 import {
   BranchIcon,
@@ -99,9 +99,8 @@ const spinnerAt = (size: number): React.ReactNode => (
 const spinner = spinnerAt(16);
 const cardSpinner = spinnerAt(14);
 
-/** `mode="raw"` is required: the default `masked` hardcodes one maskId per module, so hiding one instance hides the rest. */
-const cardGlyph = (Base: ComponentType<CentralIconBaseProps>): React.ReactNode => (
-  <Base size={14} mode="raw" />
+const cardGlyph = (Base: ComponentType<LucideProps>): React.ReactNode => (
+  <Base size={14} />
 );
 
 export const GIT_PILL_GLYPHS: GitPillGlyphs = {

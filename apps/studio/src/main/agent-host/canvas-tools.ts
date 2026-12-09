@@ -226,7 +226,7 @@ const reported = (outcome: FrameOutcome, did: string, what = 'frame'): ReturnTyp
             ? ''
             : ` Placement: ${JSON.stringify(outcome.placement)}.${overlapWarning(overlapNames(outcome.placement))}`),
       )
-    : failure(`Onlook declined the request: ${outcome.reason}`);
+    : failure(`Hyper UI declined the request: ${outcome.reason}`);
 
 const frameIdArg = z
   .string()
@@ -281,7 +281,7 @@ const reportedGroup = (outcome: FramesOutcome, did: string): ReturnType<typeof t
             ? ''
             : ` Placement: ${JSON.stringify(outcome.placements)}.${overlapWarning(outcome.placements.flatMap(overlapNames))}`),
       )
-    : failure(`Onlook declined the request: ${outcome.reason}`);
+    : failure(`Hyper UI declined the request: ${outcome.reason}`);
 
 const remaining = (frames: unknown[]): string =>
   frames.length === 0
@@ -309,7 +309,7 @@ export type ListFramesTool = SdkMcpToolDefinition<typeof listFramesSchema>;
 export function listFramesTool(onListFrames: CanvasToolSinks['onListFrames']): ListFramesTool {
   return tool(
     LIST_FRAMES_TOOL_NAME,
-    'List every object on the Onlook canvas: its `kind` — "browser" for a frame, "text" for ' +
+    'List every object on the Hyper UI canvas: its `kind` — "browser" for a frame, "text" for ' +
       'words written on the canvas, "image" for a picture beside them, "artifact" for an Artifact, ' +
       '"section" for a named area that groups the objects inside it — with id, name, position ' +
       'and size, the canvas page it is on, and its stack rank within that canvas page (0 is the ' +
@@ -363,7 +363,7 @@ export function listPagesTool(onListPages: CanvasToolSinks['onListPages']): List
     async () => {
       const pages = await onListPages();
       if (pages.length === 0) {
-        return text('Onlook has no canvas open for this project.');
+        return text('Hyper UI has no canvas open for this project.');
       }
       return text(JSON.stringify(pages));
     },
@@ -381,7 +381,7 @@ export function listPagesTool(onListPages: CanvasToolSinks['onListPages']): List
 const reportedPage = (outcome: PageOutcome, did: string): ReturnType<typeof text> =>
   outcome.ok
     ? text(`${did}. The page, as the canvas now records it: ${JSON.stringify(outcome.page)}`)
-    : failure(`Onlook declined the request: ${outcome.reason}`);
+    : failure(`Hyper UI declined the request: ${outcome.reason}`);
 
 const createPageSchema = {
   name: z
@@ -401,11 +401,11 @@ export function createPageTool(onCreatePage: CanvasToolSinks['onCreatePage']): C
     CREATE_PAGE_TOOL_NAME,
     'Add a page to this project’s canvas only when the user explicitly asks for a new canvas page. ' +
       'Keep new work on the current canvas page by default. The new page goes last and the user ' +
-      'stays where they are — Onlook never moves their view for you, so name the page you used ' +
+      'stays where they are — Hyper UI never moves their view for you, so name the page you used ' +
       'when you report back. The result carries its id; pass that id to the create verbs to put ' +
       'objects on it.',
     createPageSchema,
-    async (args) => reportedPage(await onCreatePage({ name: args.name }), 'Onlook added a page'),
+    async (args) => reportedPage(await onCreatePage({ name: args.name }), 'Hyper UI added a page'),
     {
       alwaysLoad: true,
       annotations: {
@@ -440,7 +440,7 @@ export function renamePageTool(onRenamePage: CanvasToolSinks['onRenamePage']): R
     async (args) =>
       reportedPage(
         await onRenamePage({ pageId: args.page_id, name: args.name }),
-        'Onlook renamed the page',
+        'Hyper UI renamed the page',
       ),
     {
       alwaysLoad: true,
@@ -468,14 +468,14 @@ export type ReorderPageTool = SdkMcpToolDefinition<typeof reorderPageSchema>;
 export function reorderPageTool(onReorderPage: CanvasToolSinks['onReorderPage']): ReorderPageTool {
   return tool(
     REORDER_PAGE_TOOL_NAME,
-    'Change where a page sits in the Onlook page list. It moves nothing on the canvas and the ' +
+    'Change where a page sits in the Hyper UI page list. It moves nothing on the canvas and the ' +
       'user can undo it. A page you just added goes last; move it where it belongs rather than ' +
       'leaving that to the user.',
     reorderPageSchema,
     async (args) =>
       reportedPage(
         await onReorderPage({ pageId: args.page_id, position: args.position }),
-        'Onlook moved the page',
+        'Hyper UI moved the page',
       ),
     {
       alwaysLoad: true,
@@ -514,10 +514,10 @@ export function moveNodesToPageTool(
       const outcome = await onMoveNodesToPage({ nodeIds: args.object_ids, pageId: args.page_id });
       return outcome.ok
         ? text(
-            `Onlook moved those objects to the page "${outcome.page.name}" (id ${outcome.page.id}). ` +
+            `Hyper UI moved those objects to the page "${outcome.page.name}" (id ${outcome.page.id}). ` +
               `They are now, as the canvas records them: ${JSON.stringify(outcome.nodes)}`,
           )
-        : failure(`Onlook declined the request: ${outcome.reason}`);
+        : failure(`Hyper UI declined the request: ${outcome.reason}`);
     },
     {
       alwaysLoad: true,
@@ -546,11 +546,11 @@ export function deletePageTool(onDeletePage: CanvasToolSinks['onDeletePage']): D
       const outcome = await onDeletePage({ pageId: args.page_id });
       return outcome.ok
         ? text(
-            `Onlook deleted the page "${outcome.removed.name}" and the ${String(outcome.removed.objects)} ` +
+            `Hyper UI deleted the page "${outcome.removed.name}" and the ${String(outcome.removed.objects)} ` +
               `object${outcome.removed.objects === 1 ? '' : 's'} on it. The pages that remain: ` +
               `${JSON.stringify(outcome.pages)}`,
           )
-        : failure(`Onlook declined the request: ${outcome.reason}`);
+        : failure(`Hyper UI declined the request: ${outcome.reason}`);
     },
     {
       alwaysLoad: true,
@@ -584,7 +584,7 @@ const addingWordsArgs = {
 };
 
 const ADDED_FRAME_STATUS =
-  ' Once your turn ends, Onlook lists each frame you added as one line of finished work, ' +
+  ' Once your turn ends, Hyper UI lists each frame you added as one line of finished work, ' +
   '"<done> <frame name>", so give the verb here rather than marking the frame you copied from.';
 
 const createFrameSchema = {
@@ -614,7 +614,7 @@ const createFrameSchema = {
     .number()
     .optional()
     .describe(
-      'Canvas x. Not combined with beside. Omit x, y and beside to let Onlook place the frame ' +
+      'Canvas x. Not combined with beside. Omit x, y and beside to let Hyper UI place the frame ' +
         '— beside its source when copying, otherwise to the right of the rightmost frame.',
     ),
   y: z.number().optional().describe('Canvas y. Only used when x is given too.'),
@@ -632,7 +632,7 @@ const quoteArg = (liftsAtTurnEnd: boolean) => z
   .describe(
     `${quoteBriefWords('page', FRAME_QUOTE_MAX_LENGTH)} The new frame shows it ` +
       'while you build the page, so the user sees their idea taken up before anything is built, ' +
-      `and Onlook takes it down ${quoteLiftWords(liftsAtTurnEnd)}. ` +
+      `and Hyper UI takes it down ${quoteLiftWords(liftsAtTurnEnd)}. ` +
       'Give it when you start building a page whose brief is settled, not before your questions are answered.',
   );
 
@@ -659,7 +659,7 @@ export function createSectionTool(onCreateFrame: CanvasToolSinks['onCreateFrame'
   return tool(CREATE_SECTION_TOOL_NAME,
     'Add a named section behind objects on the canvas. Enclose frames and artifacts to group them. Moving a section with move_frame or move_frames also moves its enclosed objects. Resizing or removing a section leaves its objects unchanged.',
     createSectionSchema,
-    async (args) => reported(await onCreateFrame({ kind: 'section', name: args.name, x: args.x, y: args.y, width: args.width, height: args.height, pageId: args.page_id }), 'Onlook added a section', 'section'),
+    async (args) => reported(await onCreateFrame({ kind: 'section', name: args.name, x: args.x, y: args.y, width: args.width, height: args.height, pageId: args.page_id }), 'Hyper UI added a section', 'section'),
     { alwaysLoad: true, annotations: { title: 'Add a section', readOnlyHint: false, destructiveHint: false } },
   );
 }
@@ -669,7 +669,7 @@ const pendingArg = z
   .optional()
   .describe(
     'True when the app is not running yet, as while you set the project up. The frame waits under its ' +
-      'quote, and Onlook points it at the app on whatever port the setup reports, keeping the url’s path. ' +
+      'quote, and Hyper UI points it at the app on whatever port the setup reports, keeping the url’s path. ' +
       'With pending, the quote names the app that will appear here.',
   );
 
@@ -679,13 +679,13 @@ const fullCreateFrameSchema = { ...createFrameStatusSchema, quote: quoteArg(true
 export type CreateFrameTool = SdkMcpToolDefinition<typeof fullCreateFrameSchema>;
 
 const CREATE_FRAME_DESCRIPTION =
-  'Add a frame to the Onlook canvas, so the user can see another page beside the ' +
+  'Add a frame to the Hyper UI canvas, so the user can see another page beside the ' +
   'ones already there. Give a url, or copy_of to duplicate an existing frame. Call list_pages ' +
   'to find the current canvas page, including when it is empty. Keep new work there unless the user ' +
   'asks for another canvas page. Use beside only with an anchor on the destination page; ' +
   'omit beside on an empty page. Give x/y only when the arrangement ' +
   'itself is the point. The result reports whether the new frame overlaps another on the ' +
-  'same page and, when Onlook can tell, whether it is currently visible';
+  'same page and, when Hyper UI can tell, whether it is currently visible';
 
 const FRAME_LINK_WORDS = ' — refer to it by its link afterwards so the user can jump to it either way.';
 
@@ -714,16 +714,16 @@ export function createFrameTool(onCreateFrame: CanvasToolSinks['onCreateFrame'],
         ...(args.quote === undefined ? {} : { quote: args.quote }),
         ...(args.pending === true ? { pending: true } : {}),
       });
-      const reply = reported(outcome, args.copy_of === undefined ? 'Onlook added a frame' : 'Onlook copied the frame');
+      const reply = reported(outcome, args.copy_of === undefined ? 'Hyper UI added a frame' : 'Hyper UI copied the frame');
       if (!outcome.ok) return reply;
       if (args.pending === true) {
         return text(
-          `${reply.content[0]?.text ?? ''} It waits for the app, and Onlook points it at the app when run_project_setup succeeds, so add no other frame for it.`,
+          `${reply.content[0]?.text ?? ''} It waits for the app, and Hyper UI points it at the app when run_project_setup succeeds, so add no other frame for it.`,
         );
       }
       if (args.quote === undefined) return reply;
       return text(
-        `${reply.content[0]?.text ?? ''} It shows your quote, and Onlook takes it down ${quoteLiftWords(true)}. Build that page in this frame.`,
+        `${reply.content[0]?.text ?? ''} It shows your quote, and Hyper UI takes it down ${quoteLiftWords(true)}. Build that page in this frame.`,
       );
     },
     {
@@ -745,13 +745,13 @@ export function clearFrameQuoteTool(onClearFrameQuote: CanvasToolSinks['onClearF
   return tool(
     CLEAR_FRAME_QUOTE_TOOL_NAME,
     'Take down the quote a frame or an artifact shows, when what it describes will not be built ' +
-      `there after all. Onlook takes a quote down by itself ${quoteLiftWords(true, 'either')}. ` +
+      `there after all. Hyper UI takes a quote down by itself ${quoteLiftWords(true, 'either')}. ` +
       'frame_id is the canvas id of either, as list_frames reports it: for an artifact, the `id` of ' +
       'its placement, not its `artifactId`.',
     clearFrameQuoteSchema,
     async (args) => {
       const outcome = await onClearFrameQuote({ frameId: args.frame_id });
-      return outcome.ok ? text('Onlook took the quote down.') : failure(`Onlook declined the request: ${outcome.reason}`);
+      return outcome.ok ? text('Hyper UI took the quote down.') : failure(`Hyper UI declined the request: ${outcome.reason}`);
     },
     {
       alwaysLoad: true,
@@ -786,7 +786,7 @@ const existingFrameQuoteArg = (liftsAtTurnEnd: boolean) => z
   .describe(
     `${quoteBriefWords('page', FRAME_QUOTE_MAX_LENGTH)} Give it when you are about to build a page into this ` +
       'frame or artifact: the user then sees the brief over it, not the page half-built, ' +
-      `and Onlook takes it down ${quoteLiftWords(liftsAtTurnEnd)}. ` +
+      `and Hyper UI takes it down ${quoteLiftWords(liftsAtTurnEnd)}. ` +
       'Give the size the page needs in the same call. Pointing the frame at another address with ' +
       'set_frame_url takes the quote down, so do that first.',
   );
@@ -800,7 +800,7 @@ export function moveFrameTool(onMoveFrame: CanvasToolSinks['onMoveFrame'], quote
   const schema = (quotes ? { ...moveFrameSchema, quote: existingFrameQuoteArg(true) } : moveFrameSchema) as typeof quotedMoveFrameSchema;
   return tool(
     MOVE_FRAME_TOOL_NAME,
-    'Move or resize a frame on the Onlook canvas. Use it to arrange frames the user ' +
+    'Move or resize a frame on the Hyper UI canvas. Use it to arrange frames the user ' +
       'asked to compare, or to give one a phone-sized viewport. Prefer beside to land next ' +
       'to a specific frame; give x/y only when the arrangement itself is the point — x grows ' +
       'to the right and y grows downward. The result reports whether the frame now overlaps ' +
@@ -818,13 +818,13 @@ export function moveFrameTool(onMoveFrame: CanvasToolSinks['onMoveFrame'], quote
         side: args.side,
         ...(args.quote === undefined ? {} : { quote: args.quote }),
       });
-      const reply = reported(outcome, 'Onlook moved the frame');
+      const reply = reported(outcome, 'Hyper UI moved the frame');
       if (!outcome.ok || args.quote === undefined) return reply;
       const said = reply.content[0]?.text ?? '';
       return text(
         outcome.quoted === true
-          ? `${said} It shows your quote, and Onlook takes it down ${quoteLiftWords(true)}. Build that page in this frame.`
-          : `${said} Onlook put no quote on it: only a frame or an artifact shows one.`,
+          ? `${said} It shows your quote, and Hyper UI takes it down ${quoteLiftWords(true)}. Build that page in this frame.`
+          : `${said} Hyper UI put no quote on it: only a frame or an artifact shows one.`,
       );
     },
     {
@@ -858,7 +858,7 @@ export function moveFramesTool(onMoveFrames: CanvasToolSinks['onMoveFrames']): M
           deltaX: args.delta_x,
           deltaY: args.delta_y,
         }),
-        'Onlook moved the frames',
+        'Hyper UI moved the frames',
       ),
     {
       alwaysLoad: true,
@@ -877,11 +877,11 @@ const duplicateFramesSchema = {
   offset_x: z
     .number()
     .optional()
-    .describe('Canvas x offset applied to every copy. Omit both offsets to let Onlook place each copy beside its source.'),
+    .describe('Canvas x offset applied to every copy. Omit both offsets to let Hyper UI place each copy beside its source.'),
   offset_y: z
     .number()
     .optional()
-    .describe('Canvas y offset applied to every copy. Omit both offsets to let Onlook place each copy beside its source.'),
+    .describe('Canvas y offset applied to every copy. Omit both offsets to let Hyper UI place each copy beside its source.'),
 };
 
 const duplicateFramesStatusSchema = { ...duplicateFramesSchema, ...addingWordsArgs };
@@ -890,7 +890,7 @@ export type DuplicateFramesTool = SdkMcpToolDefinition<typeof duplicateFramesSta
 
 const DUPLICATE_FRAMES_DESCRIPTION =
   'Duplicate several canvas frames as one atomic action, preserving their relative geometry. ' +
-  'Omit offset_x and offset_y to let Onlook place each copy beside its own source; give ' +
+  'Omit offset_x and offset_y to let Hyper UI place each copy beside its own source; give ' +
   'both only when the arrangement itself is the point.';
 
 const DUPLICATE_FRAMES_ANNOTATIONS = {
@@ -916,7 +916,7 @@ const duplicateFrames = async (
       offsetY: args.offset_y,
       ...(words === undefined ? {} : { words }),
     }),
-    'Onlook duplicated the frames',
+    'Hyper UI duplicated the frames',
   );
 
 export function duplicateFramesTool(
@@ -944,14 +944,14 @@ export type RenameFrameTool = SdkMcpToolDefinition<typeof shortFrameNameSchema>;
 export function renameFrameTool(onRenameFrame: CanvasToolSinks['onRenameFrame']): RenameFrameTool {
   return tool(
     RENAME_FRAME_TOOL_NAME,
-    'Rename a frame on the Onlook canvas. The name is what the user sees in the frame ' +
+    'Rename a frame on the Hyper UI canvas. The name is what the user sees in the frame ' +
       'list, so name frames after what they SHOW rather than after their address. ' +
-      'Onlook also reads it inside short status lines, so keep it short.',
+      'Hyper UI also reads it inside short status lines, so keep it short.',
     shortFrameNameSchema,
     async (args) =>
       reported(
         await onRenameFrame({ frameId: args.frame_id, name: args.name }),
-        'Onlook renamed the frame',
+        'Hyper UI renamed the frame',
       ),
     {
       alwaysLoad: true,
@@ -979,13 +979,13 @@ export type ReorderFrameTool = SdkMcpToolDefinition<typeof reorderFrameSchema>;
 export function reorderFrameTool(onReorderFrame: CanvasToolSinks['onReorderFrame']): ReorderFrameTool {
   return tool(
     REORDER_FRAME_TOOL_NAME,
-    'Change which frame paints on top where frames overlap on the same page of the Onlook canvas ' +
+    'Change which frame paints on top where frames overlap on the same page of the Hyper UI canvas ' +
       '(its stacking order). It never moves or resizes the frame, and the user can undo it.',
     reorderFrameSchema,
     async (args) =>
       reported(
         await onReorderFrame({ frameId: args.frame_id, position: args.position }),
-        'Onlook restacked the frame',
+        'Hyper UI restacked the frame',
       ),
     {
       alwaysLoad: true,
@@ -1016,7 +1016,7 @@ const createTextSchema = {
   x: z
     .number()
     .optional()
-    .describe('Canvas x. Not combined with beside. Omit x, y and beside to let Onlook place it.'),
+    .describe('Canvas x. Not combined with beside. Omit x, y and beside to let Hyper UI place it.'),
   y: z.number().optional().describe('Canvas y. Only used when x is given too.'),
   beside: besideArg,
   side: sideArg,
@@ -1029,7 +1029,7 @@ export type CreateTextTool = SdkMcpToolDefinition<typeof createTextSchema>;
 export function createTextTool(onCreateText: CanvasToolSinks['onCreateText']): CreateTextTool {
   return tool(
     CREATE_TEXT_TOOL_NAME,
-    'Write words directly on the Onlook canvas, so the user can read what a frame or a set of ' +
+    'Write words directly on the Hyper UI canvas, so the user can read what a frame or a set of ' +
       'frames IS — a heading over three variants, a note beside the one you changed. It is a ' +
       'label on the canvas, not text in the page: nothing in the user’s code changes. Prefer ' +
       'beside to put it next to the frame it describes; give x/y only when the arrangement ' +
@@ -1047,7 +1047,7 @@ export function createTextTool(onCreateText: CanvasToolSinks['onCreateText']): C
           side: args.side,
           pageId: args.page_id,
         }),
-        'Onlook wrote that on the canvas',
+        'Hyper UI wrote that on the canvas',
         'text',
       ),
     {
@@ -1074,14 +1074,14 @@ export type SetTextTool = SdkMcpToolDefinition<typeof setTextSchema>;
 export function setTextTool(onSetText: CanvasToolSinks['onSetText']): SetTextTool {
   return tool(
     SET_TEXT_TOOL_NAME,
-    'Rewrite the words of a text object on the Onlook canvas. It only works on a text object — ' +
+    'Rewrite the words of a text object on the Hyper UI canvas. It only works on a text object — ' +
       'to rename a frame use rename_frame, and list_frames reports every object’s kind. The ' +
       'user can undo it.',
     setTextSchema,
     async (args) =>
       reported(
         await onSetText({ textId: args.text_id, text: args.text }),
-        'Onlook rewrote that text',
+        'Hyper UI rewrote that text',
         'text',
       ),
     {
@@ -1116,7 +1116,7 @@ const createImageSchema = {
   x: z
     .number()
     .optional()
-    .describe('Canvas x. Not combined with beside. Omit x, y and beside to let Onlook place it.'),
+    .describe('Canvas x. Not combined with beside. Omit x, y and beside to let Hyper UI place it.'),
   y: z.number().optional().describe('Canvas y. Only used when x is given too.'),
   beside: besideArg,
   side: sideArg,
@@ -1136,13 +1136,13 @@ export type CreateImageTool = SdkMcpToolDefinition<typeof createImageSchema>;
 export function createImageTool(onCreateImage: CanvasToolSinks['onCreateImage'], inProjectChat = true): CreateImageTool {
   return tool(
     CREATE_IMAGE_TOOL_NAME,
-    `Put a picture on the Onlook canvas from a file ${inProjectChat ? 'on this machine' : 'inside the Project’s folder'}, so it sits beside the ` +
+    `Put a picture on the Hyper UI canvas from a file ${inProjectChat ? 'on this machine' : 'inside the Project’s folder'}, so it sits beside the ` +
       'frames as reference — a mockup, an exported design, a screenshot you were pointed at. ' +
-      'Onlook copies the bytes into its own store; the file is left where it is and the user’s ' +
+      'Hyper UI copies the bytes into its own store; the file is left where it is and the user’s ' +
       'code is untouched. Prefer beside to put it next to the frame it refers to. ' +
       (inProjectChat
-        ? 'A file that cannot be read, or that is not an image Onlook accepts, is refused and adds nothing.'
-        : 'A file outside the Project, one that cannot be read, or one that is not an image Onlook ' +
+        ? 'A file that cannot be read, or that is not an image Hyper UI accepts, is refused and adds nothing.'
+        : 'A file outside the Project, one that cannot be read, or one that is not an image Hyper UI ' +
           'accepts is refused and adds nothing.'),
     (inProjectChat ? createImageSchema : { ...createImageSchema, path: insideProjectPathArg }) as typeof createImageSchema,
     async (args) =>
@@ -1157,7 +1157,7 @@ export function createImageTool(onCreateImage: CanvasToolSinks['onCreateImage'],
           side: args.side,
           pageId: args.page_id,
         }),
-        'Onlook put the picture on the canvas',
+        'Hyper UI put the picture on the canvas',
         'picture',
       ),
     {
@@ -1178,16 +1178,16 @@ export type RemoveFrameTool = SdkMcpToolDefinition<typeof removeFrameSchema>;
 export function removeFrameTool(onRemoveFrame: CanvasToolSinks['onRemoveFrame']): RemoveFrameTool {
   return tool(
     REMOVE_FRAME_TOOL_NAME,
-    'Remove a frame from the Onlook canvas. This only takes it off the canvas — it never deletes any of ' +
+    'Remove a frame from the Hyper UI canvas. This only takes it off the canvas — it never deletes any of ' +
       'the user’s code or files, and the user can undo it.',
     removeFrameSchema,
     async (args) => {
       const outcome = await onRemoveFrame({ frameId: args.frame_id });
       return outcome.ok
         ? text(
-            `Onlook removed the frame "${outcome.removed.name}" from the canvas. ${remaining(outcome.frames)}`,
+            `Hyper UI removed the frame "${outcome.removed.name}" from the canvas. ${remaining(outcome.frames)}`,
           )
-        : failure(`Onlook declined the request: ${outcome.reason}`);
+        : failure(`Hyper UI declined the request: ${outcome.reason}`);
     },
     {
       alwaysLoad: true,
@@ -1213,11 +1213,11 @@ export function removeFramesTool(onRemoveFrames: CanvasToolSinks['onRemoveFrames
       const outcome = await onRemoveFrames({ frameIds: args.frame_ids });
       return outcome.ok
         ? text(
-            `Onlook removed these frames from the canvas: ${outcome.removed
+            `Hyper UI removed these frames from the canvas: ${outcome.removed
               .map((node) => `"${node.name}"`)
               .join(', ')}. ${remaining(outcome.frames)}`,
           )
-        : failure(`Onlook declined the request: ${outcome.reason}`);
+        : failure(`Hyper UI declined the request: ${outcome.reason}`);
     },
     {
       alwaysLoad: true,
@@ -1238,7 +1238,7 @@ function historyResult(
   outcome: CanvasHistoryOutcome,
   verb: 'undo' | 'redo',
 ): ReturnType<typeof text> {
-  if (!outcome.ok) return failure(`Onlook declined the request: ${outcome.reason}`);
+  if (!outcome.ok) return failure(`Hyper UI declined the request: ${outcome.reason}`);
   if (!outcome.applied) {
     return text(
       `There is nothing to ${verb} on this canvas. The frames, as the canvas now records them: ${JSON.stringify(outcome.frames)}`,
@@ -1246,7 +1246,7 @@ function historyResult(
   }
   const did = verb === 'undo' ? 'undid the last canvas action' : 'redid the last canvas action';
   return text(
-    `Onlook ${did}. The frames, as the canvas now records them: ${JSON.stringify(outcome.frames)}`,
+    `Hyper UI ${did}. The frames, as the canvas now records them: ${JSON.stringify(outcome.frames)}`,
   );
 }
 
@@ -1328,7 +1328,7 @@ export function evaluateInFrameTool(
     evaluateInFrameSchema,
     async (args) => {
       const outcome = await onEvaluateInFrame({ frameId: args.frame_id, script: args.script });
-      if (!outcome.ok) return failure(`Onlook could not run that: ${outcome.reason}`);
+      if (!outcome.ok) return failure(`Hyper UI could not run that: ${outcome.reason}`);
       return text('navigatedTo' in outcome ? navigatedWords(outcome.navigatedTo) : outcome.value);
     },
     {
@@ -1367,7 +1367,7 @@ export function readFrameTool(onReadFrame: CanvasToolSinks['onReadFrame'], inPro
     readFrameSchema,
     async (args) => {
       const outcome = await onReadFrame({ frameId: args.frame_id, scope: args.scope ?? 'view' });
-      if (!outcome.ok) return failure(`Onlook could not read that frame: ${outcome.reason}`);
+      if (!outcome.ok) return failure(`Hyper UI could not read that frame: ${outcome.reason}`);
       return text(outcome.text);
     },
     {
@@ -1384,7 +1384,7 @@ const captureFrameSchema = {
     .min(1)
     .optional()
     .describe(
-      'Optional JavaScript Onlook runs in the page first, then captures, so setting up a state ' +
+      'Optional JavaScript Hyper UI runs in the page first, then captures, so setting up a state ' +
         'and seeing it is one call: pause an animation at a moment, open a menu, scroll to a ' +
         'section. Return a promise to have the capture wait for it. Runs wherever ' +
         `evaluate_in_frame runs. ${SCRIPT_SCOPE}`,
@@ -1409,12 +1409,12 @@ export function captureFrameTool(
     'Screenshot a frame, so you can SEE the result of an edit rather than inferring it from the ' +
       'code. On the Canvas Page the user is looking at, you get what the frame is rendering right ' +
       'now; a frame scrolled out of view is brought into view and the canvas put back afterwards. ' +
-      'A frame on any other Page is not loaded, so Onlook instead loads that frame’s saved ' +
+      'A frame on any other Page is not loaded, so Hyper UI instead loads that frame’s saved ' +
       'URL again, out of sight, at the frame’s saved size and screenshots that: a fresh page, not ' +
       'the state the frame was left in, with the user’s Page and canvas untouched, and ' +
-      `${inProjectChat ? 'setup_script, ' : ''}read_frame and evaluate_in_frame unavailable there. When Onlook's window ` +
+      `${inProjectChat ? 'setup_script, ' : ''}read_frame and evaluate_in_frame unavailable there. When Hyper UI's window ` +
       'is minimized, hidden or covered, or the frame’s Project tab is behind another tab, nothing there is drawn, so ' +
-      'Onlook takes the same fresh screenshot and says why. Use it for ' +
+      'Hyper UI takes the same fresh screenshot and says why. Use it for ' +
       'layout, spacing, overflow and visual regressions — things the DOM will not tell you. ' +
       'Captures whatever page the ' +
       'frame shows: your dev server, a LAN or tailnet address, or an external site. ' +
@@ -1434,7 +1434,7 @@ export function captureFrameTool(
       });
       const setup = outcome.setup;
       if (setup !== undefined && !setup.ok) {
-        return failure(`Onlook did not capture: the setup script could not run: ${setup.reason}`);
+        return failure(`Hyper UI did not capture: the setup script could not run: ${setup.reason}`);
       }
       const shown = frameShownWords(outcome.shown, inProjectChat ? CLEAR_FRAME_QUOTE_TOOL_NAME : undefined, covers);
       const withShown = (text: string): string => (shown === undefined ? text : `${text} ${shown}`);
@@ -1443,7 +1443,7 @@ export function captureFrameTool(
         : 'navigatedTo' in setup
           ? ` The setup script navigated the page, and it loaded again at ${setup.navigatedTo} before this capture.`
           : ` The setup script ran first and returned ${setup.value}.`;
-      if (!outcome.ok) return failure(withShown(`Onlook could not capture that: ${outcome.reason}${setupWords}`));
+      if (!outcome.ok) return failure(withShown(`Hyper UI could not capture that: ${outcome.reason}${setupWords}`));
       return {
         content: [
           { type: 'image' as const, data: outcome.pngBase64, mimeType: 'image/png' },

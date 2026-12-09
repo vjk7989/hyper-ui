@@ -57,7 +57,7 @@ export async function startChatGptLogin(options: {
     await transport.request(
       'initialize',
       {
-        clientInfo: { name: CODEX_CLIENT_NAME, title: 'Onlook', version: '0.0.0' },
+        clientInfo: { name: CODEX_CLIENT_NAME, title: 'Hyper UI', version: '0.0.0' },
         capabilities: { experimentalApi: true },
       },
       HANDSHAKE_TIMEOUT_MS,

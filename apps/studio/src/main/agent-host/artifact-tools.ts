@@ -20,13 +20,13 @@ const quote = (liftsAtTurnEnd: boolean) => z
   .optional()
   .describe(
     `${quoteBriefWords('artifact', FRAME_QUOTE_MAX_LENGTH)} The placed artifact shows it ` +
-      'while you build it, so the user sees their idea taken up before anything is built, and Onlook ' +
+      'while you build it, so the user sees their idea taken up before anything is built, and Hyper UI ' +
       `takes it down ${quoteLiftWords(liftsAtTurnEnd, 'artifact')}. Only for an artifact you created in ` +
       'this session without content: create it with a title alone, place it with the quote, then ' +
       'write it with set_artifact. Give it once the brief is settled, not before your questions are answered.',
   );
 const quotedPlacement = (liftsAtTurnEnd: boolean): string =>
-  `It shows your quote, and Onlook takes it down ${quoteLiftWords(liftsAtTurnEnd, 'artifact')}; build this artifact with set_artifact.`;
+  `It shows your quote, and Hyper UI takes it down ${quoteLiftWords(liftsAtTurnEnd, 'artifact')}; build this artifact with set_artifact.`;
 
 /** Without `quotes`, `place_artifact` offers no quote at all (ONL-2960). */
 export function artifactTools(report: ArtifactToolReport, quotes = false, liftsAtTurnEnd = true): SdkMcpToolDefinition<never>[] {

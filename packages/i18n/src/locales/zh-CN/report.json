@@ -18,7 +18,7 @@
   "report.refused.deliveryUnknown": "无法确认报告是否已送达。再次发送可能会产生重复的报告。",
   "report.cancel": "取消",
   "report.tryAgain": "重试",
-  "report.refused.disabled": "此版本无法发送报告。请拷贝你的消息，发送邮件至 contact@onlook.com。",
+  "report.refused.disabled": "此版本无法发送报告。请拷贝你的消息，发送邮件至 info@pavii.tech。",
   "report.refused.empty": "没有可发送的内容。写几句话后再试一次。",
   "report.refused.tooLong": "消息过长，无法发送。请删减后再试一次。",
   "report.refused.tooMany": "短时间内发送的报告过多，请过几分钟再试。",

@@ -17,10 +17,10 @@ export async function createProjectTabByAgent(
 ): Promise<CreateProjectTabOutcome> {
   const workspace = knownProject(cwd);
   if (workspace === undefined) {
-    return { ok: false, reason: 'this session is not on a workspace Onlook registered' };
+    return { ok: false, reason: 'this session is not on a workspace Hyper UI registered' };
   }
   if (isInPlaceWorkspace(workspace)) {
-    return { ok: false, reason: "this Project is the person's own folder, shown in place, so Onlook makes no second Project from it; ask the person to open one" };
+    return { ok: false, reason: "this Project is the person's own folder, shown in place, so Hyper UI makes no second Project from it; ask the person to open one" };
   }
   const planned = await plan(newProjectSource(workspace));
   if (planned.kind === 'refused') {

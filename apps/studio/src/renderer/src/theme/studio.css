@@ -168,7 +168,7 @@
     --color-background-card: #1f1f1f;
     --color-background-popover: #1f1f1f;
     --color-background-muted: #1a1a1a;
-    --color-accent: var(--color-on-dark);
+    --color-accent: var(--studio-brand);
     --color-accent-muted: var(--color-background-gray);
     --color-neutral: #FFFFFF0D;
     --color-overlay: #000000CC;
@@ -177,10 +177,10 @@
     --color-text-primary: #ffffff;
     --color-text-secondary: #acacac;
     --color-text-disabled: #606060;
-    --color-text-accent: var(--color-text-primary);
+    --color-text-accent: var(--studio-brand-light);
     --color-on-dark: #ffffff;
     --color-on-light: #000000;
-    --color-on-accent: #000000;
+    --color-on-accent: #ffffff;
     --color-on-success: light-dark(#ffffff, #171717);
     --color-on-error: light-dark(#ffffff, #171717);
     --color-on-warning: #171717;
@@ -611,8 +611,8 @@
   }
 
   .astryx-button.primary {
-    background-color: var(--color-background-inverted);
-    color: var(--color-on-light);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   /* White has no lighter step to hover to, so it dims, as New project and the sign-in buttons do (ONL-2593). */

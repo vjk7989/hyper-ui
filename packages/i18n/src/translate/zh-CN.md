@@ -13,7 +13,7 @@ Voice:
 - Everyday words: 等待, not 待机; 再试一次 in a sentence the user acts on.
 
 Words:
-- Product terms: Workspace → 工作区; Project → 项目; Canvas → 画布; Page → 页面; Frame (also "browser") → 画框; Artifact → 工件; Object → 对象; agent / Onlook Agent → 智能体 / Onlook 智能体; chat / conversation → 对话; chat panel → 对话面板; Sidebar → 侧边栏; Tab → 标签页; branch → 分支; commit → 提交; pull request → 拉取请求; repository → 仓库; sign in → 登录; sign out → 退出登录; dev server → 开发服务器; Settings → 设置.
+- Product terms: Workspace → 工作区; Project → 项目; Canvas → 画布; Page → 页面; Frame (also "browser") → 画框; Artifact → 工件; Object → 对象; agent / Hyper UI Agent → 智能体 / Hyper UI 智能体; chat / conversation → 对话; chat panel → 对话面板; Sidebar → 侧边栏; Tab → 标签页; branch → 分支; commit → 提交; pull request → 拉取请求; repository → 仓库; sign in → 登录; sign out → 退出登录; dev server → 开发服务器; Settings → 设置.
 - A page of the user's own site is a 页面 too; a Frame is never 页面 or 框架.
 - The Designs list → 设计列表; the Design mode tab → 设计, and Preview → 预览. Never use plain 设计 for the list.
 - Plan mode → 计划模式. A pricing plan is 套餐 (Max 套餐), never 计划. Accept edits mode → 自动接受编辑.

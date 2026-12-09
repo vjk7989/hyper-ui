@@ -52,7 +52,7 @@ function reportedPort(call: ToolCallView): number[] {
 }
 
 /** `server_running`'s own words for a Frame on the canvas; the tool writes them, the checklist reads them. */
-export const SERVER_RUNNING_PLACED = 'Onlook put the app on the canvas';
+export const SERVER_RUNNING_PLACED = 'Hyper UI put the app on the canvas';
 /** What builds before ONL-3169 wrote, still in transcripts on disk. */
 export const LEGACY_SERVER_RUNNING_PLACED = 'Studio put the app on the canvas';
 export const SERVER_RUNNING_ALREADY_SHOWN = 'The app is already on the canvas';

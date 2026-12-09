@@ -66,7 +66,7 @@ export function canForgetProjectState(cwd: string, spellings = pathSpellings(cwd
 }
 
 export function forgetProjectState(cwd: string, spellings = pathSpellings(cwd)): void {
-  if (!canForgetProjectState(cwd, spellings)) throw new Error('Project state belongs to a newer Onlook build or cannot be read');
+  if (!canForgetProjectState(cwd, spellings)) throw new Error('Project state belongs to a newer Hyper UI build or cannot be read');
   rememberRemovedState(spellings, () => reopenProjectState(cwd, spellings));
   const docId = knownCanvasDocId(cwd);
   forgetProjectLocation(cwd, spellings);
@@ -88,7 +88,7 @@ export function forgetProjectState(cwd: string, spellings = pathSpellings(cwd)):
     forgetCanvasDoc(spelling);
   }
   if (docId !== undefined) {
-    if (!deleteCanvasDocFiles(docId)) throw new Error('Canvas belongs to a newer Onlook build');
+    if (!deleteCanvasDocFiles(docId)) throw new Error('Canvas belongs to a newer Hyper UI build');
     forgetCanvasCamera(docId);
   }
 }

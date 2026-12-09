@@ -106,11 +106,11 @@ function frameSentence(frame: ServerRunningFrame | undefined): string {
     case 'placed':
       return ` ${SERVER_RUNNING_PLACED} in a new frame "${frame.node.name}" (id ${frame.node.id}) at ${frame.node.content.homeUrl}.`;
     case 'already-shown':
-      return ` ${SERVER_RUNNING_ALREADY_SHOWN}: frame "${frame.node.name}" (id ${frame.node.id}) shows ${frame.node.content.homeUrl}, so Onlook added none.`;
+      return ` ${SERVER_RUNNING_ALREADY_SHOWN}: frame "${frame.node.name}" (id ${frame.node.id}) shows ${frame.node.content.homeUrl}, so Hyper UI added none.`;
     case 'not-placed':
-      return ` Onlook did not put the app on the canvas: ${frame.reason}.`;
+      return ` Hyper UI did not put the app on the canvas: ${frame.reason}.`;
     default:
-      return ' Onlook did not put the app on the canvas for this report.';
+      return ' Hyper UI did not put the app on the canvas for this report.';
   }
 }
 
@@ -149,15 +149,15 @@ export type ServerRunningTool = SdkMcpToolDefinition<typeof serverRunningSchema>
 export function serverRunningTool(onServerRunning: ServerRunningReport): ServerRunningTool {
   return tool(
     SERVER_RUNNING_TOOL_NAME,
-    "Tell Onlook that this project's development server is now running, so the app " +
+    "Tell Hyper UI that this project's development server is now running, so the app " +
       'can show it as started. Call this once the server has actually bound its port — not ' +
       'when you have merely launched the command. Always pass the port it is listening on ' +
-      'when you know it; Onlook verifies the port itself and will show nothing as running ' +
+      'when you know it; Hyper UI verifies the port itself and will show nothing as running ' +
       'until something answers there. If you started it somewhere other than the project ' +
-      'root — an app directory in a monorepo — pass that directory as cwd, so Onlook can ' +
-      "tell two servers in one project apart. If Onlook's own starter page is still " +
+      'root — an app directory in a monorepo — pass that directory as cwd, so Hyper UI can ' +
+      "tell two servers in one project apart. If Hyper UI's own starter page is still " +
       'running for this project, reporting a different port retires it. The reply says ' +
-      'whether Onlook put the app on the canvas.',
+      'whether Hyper UI put the app on the canvas.',
     serverRunningSchema,
     async (args) => {
       const ack = (await onServerRunning(args.port, args.cwd)) ?? {};
@@ -174,7 +174,7 @@ export function serverRunningTool(onServerRunning: ServerRunningReport): ServerR
         content: [
           {
             type: 'text' as const,
-            text: `Onlook noted the report${retiring} and ${checking}.${frameSentence(ack.frame)}`,
+            text: `Hyper UI noted the report${retiring} and ${checking}.${frameSentence(ack.frame)}`,
           },
         ],
       };
@@ -209,7 +209,7 @@ export type SetFrameUrlTool = SdkMcpToolDefinition<typeof setFrameUrlSchema>;
 export function setFrameUrlTool(onFrameUrl: FrameUrlReport): SetFrameUrlTool {
   return tool(
     SET_FRAME_URL_TOOL_NAME,
-    'Point one frame on the Onlook canvas at a URL, so the user sees this page in it. ' +
+    'Point one frame on the Hyper UI canvas at a URL, so the user sees this page in it. ' +
       'Call this whenever the development server is running somewhere other than where a ' +
       'frame is currently pointed — most often because it bound a different port than the ' +
       'default — or when the user asks to see a particular page in a frame they already ' +
@@ -220,8 +220,8 @@ export function setFrameUrlTool(onFrameUrl: FrameUrlReport): SetFrameUrlTool {
       const outcome = await onFrameUrl(args.frame_id, args.url);
       const homeUrl = outcome.ok && isBrowserNode(outcome.node) ? outcome.node.content.homeUrl : args.url;
       const text = !outcome.ok
-        ? `Onlook declined the request: ${outcome.reason}`
-        : `Onlook set the frame's home address to ${homeUrl} and is ` +
+        ? `Hyper UI declined the request: ${outcome.reason}`
+        : `Hyper UI set the frame's home address to ${homeUrl} and is ` +
           `navigating there — whether the page answers is not yet known. The frame, as the ` +
           `canvas now records it: ${JSON.stringify(outcome.node)}`;
       // `isError` is what ends the row failed on both backends (ONL-2304).
@@ -230,7 +230,7 @@ export function setFrameUrlTool(onFrameUrl: FrameUrlReport): SetFrameUrlTool {
     {
       alwaysLoad: true,
       annotations: {
-        title: "Point Onlook's canvas at a URL",
+        title: "Point Hyper UI's canvas at a URL",
         readOnlyHint: false,
         destructiveHint: false,
       },
@@ -266,8 +266,8 @@ export type FrameStatusTool = SdkMcpToolDefinition<typeof frameStatusSchema>;
 export function frameStatusTool(onFrameWorking: FrameWorkingReport): FrameStatusTool {
   return tool(
     FRAME_WORKING_TOOL_NAME,
-    'Tell Onlook which frame you are about to change and what you are changing on it. While you work, the user ' +
-      'sees that frame marked as in progress on the canvas. Once your turn ends, Onlook lists what you finished, ' +
+    'Tell Hyper UI which frame you are about to change and what you are changing on it. While you work, the user ' +
+      'sees that frame marked as in progress on the canvas. Once your turn ends, Hyper UI lists what you finished, ' +
       'one line per frame read at a glance: "<done> <frame name>’s <what>". Call it right ' +
       'before each change to what a frame shows, not after, and again for each separate change on the same frame. ' +
       'Nothing else depends on the result.',
@@ -296,7 +296,7 @@ const waitingOnSchema = {
     .max(80)
     .describe(
       'What you need from the user, in a few words a designer reads at a glance, lowercase, e.g. "a color for ' +
-        'the signup button". Onlook shows it as "Waiting on <what>". Never a tag, selector, class, component or file name.',
+        'the signup button". Hyper UI shows it as "Waiting on <what>". Never a tag, selector, class, component or file name.',
     ),
 };
 
@@ -305,7 +305,7 @@ export type WaitingOnTool = SdkMcpToolDefinition<typeof waitingOnSchema>;
 export function waitingOnTool(onWaitingOn: WaitingOnReport): WaitingOnTool {
   return tool(
     WAITING_ON_TOOL_NAME,
-    'Tell Onlook what you need from the user, right before you ask them a question, so the status the user ' +
+    'Tell Hyper UI what you need from the user, right before you ask them a question, so the status the user ' +
       'sees says what you are waiting on while your question waits for them. Nothing else depends on the result.',
     waitingOnSchema,
     async (args) => {
@@ -345,9 +345,9 @@ export function renameProjectTool(onRenameProject: RenameProjectReport, inPlace 
   return tool(
     RENAME_PROJECT_TOOL_NAME,
     (inPlace
-      ? "Name this project in Onlook's project list and tab. It changes only the name Onlook shows: " +
+      ? "Name this project in Hyper UI's project list and tab. It changes only the name Hyper UI shows: " +
         "the folder and its git branch are the person's own and stay as they are. "
-      : "Name this project in Onlook's project list and tab, and move its git branch to match. ") +
+      : "Name this project in Hyper UI's project list and tab, and move its git branch to match. ") +
       'Call it once, when a project has no name yet and you are told to name it; a project the ' +
       'user has named, or that was named already, keeps its name and the call is skipped. ' +
       'The name is at most three words.',
@@ -385,7 +385,7 @@ export type CreateProjectTabTool = SdkMcpToolDefinition<typeof createProjectTabS
 export function createProjectTabTool(onCreateProjectTab: CreateProjectTabReport): CreateProjectTabTool {
   return tool(
     CREATE_PROJECT_TAB_TOOL_NAME,
-    'Open a second project in a new Onlook tab: another isolated copy of this repository, in ' +
+    'Open a second project in a new Hyper UI tab: another isolated copy of this repository, in ' +
       'the same workspace as this project, so work can go on in parallel without touching what ' +
       'is on screen. Takes no arguments: the repository is this project\'s own. The tab opens in ' +
       'the background and the conversation ' +
@@ -398,7 +398,7 @@ export function createProjectTabTool(onCreateProjectTab: CreateProjectTabReport)
       // `isError` is what ends the row failed on both backends (ONL-2304).
       if (!outcome.ok) {
         return {
-          content: [{ type: 'text' as const, text: `Onlook could not open a new project tab: ${outcome.reason}` }],
+          content: [{ type: 'text' as const, text: `Hyper UI could not open a new project tab: ${outcome.reason}` }],
           isError: true as const,
         };
       }
@@ -407,7 +407,7 @@ export function createProjectTabTool(onCreateProjectTab: CreateProjectTabReport)
           {
             type: 'text' as const,
             text:
-              `Onlook opened "${outcome.workspaceName}" in a background tab. ` +
+              `Hyper UI opened "${outcome.workspaceName}" in a background tab. ` +
               `Refer to it as ${outcome.link}. Its setup may still be running.`,
           },
         ],
@@ -444,7 +444,7 @@ const nextTaskPicture = z
       .string()
       .min(1)
       .optional()
-      .describe('The frame, from list_frames, showing the page this task changes or starts from, local or any other site. Onlook clips its picture for the card from it, and shows the whole frame when it cannot clip the element.'),
+      .describe('The frame, from list_frames, showing the page this task changes or starts from, local or any other site. Hyper UI clips its picture for the card from it, and shows the whole frame when it cannot clip the element.'),
     ref: z
       .string()
       .regex(/^e[1-9][0-9]*$/)
@@ -466,7 +466,7 @@ const nextTaskPicture = z
       .enum(NEXT_TASK_SKELETONS)
       .optional()
       .describe(
-        'A sketch Onlook draws when there is no frame to clip, or when the clip fails: button for a control, row for ' +
+        'A sketch Hyper UI draws when there is no frame to clip, or when the clip fails: button for a control, row for ' +
           'a set of items side by side, story for text beside an image.',
       ),
   })
@@ -503,7 +503,7 @@ const nextTaskPictureWithSketch = nextTaskPicture
         `A rough blocking of what this task adds, for a task that adds something not on the page yet, only when you are confident it reads as the idea; otherwise give no picture and the task shows as text: up to ${String(MAX_NEXT_TASK_SKETCH_SHAPES)} ` +
           `shapes on a box ${String(NEXT_TASK_SKETCH_BOX)} across and ${String(NEXT_TASK_SKETCH_BOX)} down, drawn on a tile a little wider than it is tall. ` +
           'Block out where the parts of the idea sit, not their details: a new phone screen is an outline holding a heading, ' +
-          'two text lines and a block for its button. Onlook draws the shapes in its own style, with no color or words.',
+          'two text lines and a block for its button. Hyper UI draws the shapes in its own style, with no color or words.',
       ),
   })
   .strict();
@@ -556,7 +556,7 @@ const MISS_WORDS: Record<PictureMiss, string> = {
   'internal-error': 'the frame could not be captured',
   'fresh-cancelled': 'the frame or the canvas page changed during the capture',
   'fresh-busy': 'other captures in this project were still running',
-  'not-drawing': 'Onlook is not drawing the frame right now',
+  'not-drawing': 'Hyper UI is not drawing the frame right now',
 };
 
 function targetOf(ask: PictureAsk): PictureTarget {
@@ -610,7 +610,7 @@ export async function nextTaskPictures(
 }
 
 const OFFER_SHOWN =
-  'Onlook is showing these tasks as cards directly beneath your last reply, so that reply is your lead-in ' +
+  'Hyper UI is showing these tasks as cards directly beneath your last reply, so that reply is your lead-in ' +
   'to them. If you have written nothing since your last tool, write it now: one short paragraph handing ' +
   'these options over. Otherwise end your turn; anything more becomes a second paragraph above the cards. ' +
   'A chosen task arrives as the next message.';
@@ -620,7 +620,7 @@ const SUGGEST_NEXT_TASKS_DESCRIPTION =
   'last thing in every turn that changed the page. Give two or three tasks, each a concrete next change ' +
   'that follows from what you saw while working: a short title worded as their own request, and a line ' +
   'with the detail the title leaves out. A chosen task arrives as their next message, its title as the ' +
-  'text and its line beside it. You do not see the screen: Onlook draws the cards directly beneath your ' +
+  'text and its line beside it. You do not see the screen: Hyper UI draws the cards directly beneath your ' +
   'last reply, so that reply hands them over. Write it as someone offering these options, not as someone ' +
   'who has finished with nothing left to do.';
 
@@ -643,7 +643,7 @@ const offerPictured =
 const PICTURES_WITH_SKETCHES =
   'A picture lets the user see a task’s idea at a glance before reading it. A task that starts from something ' +
   `on a frame, a part of the page it changes or a part of a reference site it builds from, names that frame and the ref ` +
-  `${READ_FRAME_TOOL_NAME} gave that part, and Onlook clips it. A task with nothing on a frame to start from, such as a new screen, ` +
+  `${READ_FRAME_TOOL_NAME} gave that part, and Hyper UI clips it. A task with nothing on a frame to start from, such as a new screen, ` +
   'section or step, carries a sketch instead: a clip could only show what exists.';
 
 export function suggestNextTasksWithSketchesTool(onSuggestNextTasks: NextTasksReport, clip: NextTaskPicturesClip): SuggestNextTasksWithSketchesTool {
@@ -728,7 +728,7 @@ function offeredTools(sinks: StudioToolSinks, inProjectChat: boolean): Record<St
     [ARTIFACT_TOOL_NAMES.set]: toolNamed(artifacts, ARTIFACT_TOOL_NAMES.set),
     [ARTIFACT_TOOL_NAMES.import]: toolNamed(artifacts, ARTIFACT_TOOL_NAMES.import),
     [ARTIFACT_TOOL_NAMES.place]: toolNamed(artifacts, ARTIFACT_TOOL_NAMES.place),
-    [SAVE_ATTACHMENT_TOOL_NAME]: sinks.onSaveAttachment ? (tool(SAVE_ATTACHMENT_TOOL_NAME, 'Save a byte-identical copy of an attached file into a new project file, only when the user asks to use or save it in the project. Never copy merely because a file was attached. The original stays in Onlook.', { attachmentId: z.string().min(1), path: z.string().min(1).max(4096) }, async (input) => {
+    [SAVE_ATTACHMENT_TOOL_NAME]: sinks.onSaveAttachment ? (tool(SAVE_ATTACHMENT_TOOL_NAME, 'Save a byte-identical copy of an attached file into a new project file, only when the user asks to use or save it in the project. Never copy merely because a file was attached. The original stays in Hyper UI.', { attachmentId: z.string().min(1), path: z.string().min(1).max(4096) }, async (input) => {
       const result = sinks.onSaveAttachment!(input.attachmentId, input.path);
       return { ...(!result.ok ? { isError: true } : {}), content: [{ type: 'text' as const, text: JSON.stringify(result) }] };
     }, { alwaysLoad: true, annotations: { title: 'Save an attached file in the project', destructiveHint: true } }) as never) : undefined,

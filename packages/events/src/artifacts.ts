@@ -152,7 +152,7 @@ export type ArtifactPreviewResult =
 export const ARTIFACT_REFUSALS = {
   badId: 'that is not an artifact id',
   unknown: 'no artifact by that id',
-  newerBuild: 'this artifact was written by a newer version of Onlook',
+  newerBuild: 'this artifact was written by a newer version of Hyper UI',
   declined: 'the delete was not confirmed',
   invalidFiles: 'the artifact contains unsupported or unsafe files',
   unavailable: 'the artifact could not be saved',

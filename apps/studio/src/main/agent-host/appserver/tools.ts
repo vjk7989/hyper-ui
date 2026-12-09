@@ -103,7 +103,7 @@ export function appServerToolRunner(
     if (definition === undefined) {
       return {
         success: false,
-        contentItems: [{ type: 'inputText', text: `Onlook has no tool called '${tool}'.` }],
+        contentItems: [{ type: 'inputText', text: `Hyper UI has no tool called '${tool}'.` }],
       };
     }
     try {
@@ -115,7 +115,7 @@ export function appServerToolRunner(
       return {
         success: false,
         contentItems: [
-          { type: 'inputText', text: `Onlook's ${tool} failed: ${(error as Error).message}` },
+          { type: 'inputText', text: `Hyper UI's ${tool} failed: ${(error as Error).message}` },
         ],
       };
     }

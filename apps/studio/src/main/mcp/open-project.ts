@@ -11,7 +11,7 @@ export interface OpenProjectPorts {
 
 export async function openProject(asked: string, ports: OpenProjectPorts, options: { hidePanels?: boolean } = {}): Promise<{ text: string; isError: boolean }> {
   const cwd = ports.resolveProject(asked);
-  if (cwd === undefined) return { text: `Onlook has no Project at ${asked}. list_projects lists the Projects it has.`, isError: true };
+  if (cwd === undefined) return { text: `Hyper UI has no Project at ${asked}. list_projects lists the Projects it has.`, isError: true };
   const open = await ports.ensureOpen(cwd);
   if (!open.ok) return { text: open.reason, isError: true };
   const held = ports.reveal(cwd);

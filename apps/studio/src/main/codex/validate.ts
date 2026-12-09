@@ -98,7 +98,7 @@ export function accountVerdict(response: AccountResponse): {
   }
   return {
     usable: false,
-    description: `the ChatGPT agent on this computer is signed in with an account Onlook does not support (${account.type ?? 'unknown'}). Onlook needs a ChatGPT subscription`,
+    description: `the ChatGPT agent on this computer is signed in with an account Hyper UI does not support (${account.type ?? 'unknown'}). Hyper UI needs a ChatGPT subscription`,
   };
 }
 
@@ -149,7 +149,7 @@ export async function validateCodex(options: ValidateOptions): Promise<Validatio
     const initialized = (await transport.request(
       'initialize',
       {
-        clientInfo: { name: CODEX_CLIENT_NAME, title: 'Onlook', version: '0.0.0' },
+        clientInfo: { name: CODEX_CLIENT_NAME, title: 'Hyper UI', version: '0.0.0' },
         capabilities: { experimentalApi: true },
       },
       requestTimeoutMs,

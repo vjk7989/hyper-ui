@@ -145,7 +145,7 @@ function writeStudioExcludes(repo: string): void {
   mkdirSync(info, { recursive: true });
   writeFileSync(
     join(info, 'exclude'),
-    `# Onlook keeps these out of the copy's history. Not committed; the worktree shares it.\n${STUDIO_EXCLUDE_RULES.join('\n')}\n`,
+    `# Hyper UI keeps these out of the copy's history. Not committed; the worktree shares it.\n${STUDIO_EXCLUDE_RULES.join('\n')}\n`,
   );
 }
 

@@ -22,19 +22,19 @@ export function decideEmote({ now, lastAt, tab, frame }: { now: number; lastAt: 
   return { play: true, seen: tab, frameIgnored: frame === 'missing' || frame === 'other-page' };
 }
 
-const UNHEARD = "Onlook couldn't show it: the Project's canvas isn't showing in its tab right now.";
+const UNHEARD = "Hyper UI couldn't show it: the Project's canvas isn't showing in its tab right now.";
 
 function replyFor(decision: EmoteDecision): string {
   if (!decision.play) {
     return decision.why === 'too-soon'
-      ? `Onlook skipped it: it shows one emote every ${String(EMOTE_GAP_MS / 1_000)} s in a Project. The next can go in ${String(Math.ceil(decision.waitMs / 1_000))} s.`
-      : "Onlook skipped it: this Project has no open tab, so the person couldn't see it. open_project opens one.";
+      ? `Hyper UI skipped it: it shows one emote every ${String(EMOTE_GAP_MS / 1_000)} s in a Project. The next can go in ${String(Math.ceil(decision.waitMs / 1_000))} s.`
+      : "Hyper UI skipped it: this Project has no open tab, so the person couldn't see it. open_project opens one.";
   }
   const seen =
     decision.seen === 'front'
-      ? 'Onlook showed it.'
-      : `Onlook is playing it in the Project's tab, which is behind another tab: the person sees it only if they switch to that tab within about ${String(EMOTE_GAP_MS / 1_000)} s.`;
-  return decision.frameIgnored ? `${seen} No Frame on the page in view has that id, so Onlook ignored frameId.` : seen;
+      ? 'Hyper UI showed it.'
+      : `Hyper UI is playing it in the Project's tab, which is behind another tab: the person sees it only if they switch to that tab within about ${String(EMOTE_GAP_MS / 1_000)} s.`;
+  return decision.frameIgnored ? `${seen} No Frame on the page in view has that id, so Hyper UI ignored frameId.` : seen;
 }
 
 export interface EmoteSeat {

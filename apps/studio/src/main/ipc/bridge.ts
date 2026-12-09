@@ -30,14 +30,14 @@ function senderRole(event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent):
     requireStudioTabSender(event, everyRenderer());
     return isStudioChromeSender(event.sender) ? 'chrome' : 'tab';
   }
-  if (event.sender.isDestroyed() || event.senderFrame !== event.sender.mainFrame) throw new Error('Onlook IPC is not available to this view');
+  if (event.sender.isDestroyed() || event.senderFrame !== event.sender.mainFrame) throw new Error('Hyper UI IPC is not available to this view');
   return 'taskManager';
 }
 
 function requireRole(role: ViewRole, channel: string): void {
   // A name the table does not hold is a Tab's alone.
   if (!(rows.get(channel)?.from ?? TAB).includes(role)) {
-    throw new Error('Onlook IPC is not available to this view');
+    throw new Error('Hyper UI IPC is not available to this view');
   }
 }
 
@@ -54,7 +54,7 @@ function projectOf(channel: string, sender: Electron.WebContents, request: unkno
 
 function requireProject(channel: string, sender: Electron.WebContents, request: unknown): void {
   if (rows.get(channel)?.scope === 'project' && projectOf(channel, sender, request) === undefined) {
-    throw new Error('Onlook IPC needs the Project this view is showing');
+    throw new Error('Hyper UI IPC needs the Project this view is showing');
   }
 }
 
@@ -161,7 +161,7 @@ function isSubframe(frame: Electron.WebFrameMain | null | undefined): boolean {
  * as after a reload, is heard: the listener heard it before this guard, and which view sent it is not in doubt.
  */
 function requireViewSender(event: Electron.IpcMainEvent, channel: string): void {
-  if (event.senderFrame !== event.sender.mainFrame && isSubframe(event.senderFrame)) throw new Error('Onlook requires a Studio Tab');
+  if (event.senderFrame !== event.sender.mainFrame && isSubframe(event.senderFrame)) throw new Error('Hyper UI requires a Studio Tab');
   requireRole(isTaskManagerSender(event.sender) ? 'taskManager' : isStudioChromeSender(event.sender) ? 'chrome' : 'tab', channel);
 }
 

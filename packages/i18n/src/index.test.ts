@@ -110,12 +110,26 @@ describe('the catalog under the Hyper UI name', () => {
     expect(entries.filter(({ value }) => value.includes('Onlook'))).toEqual([]);
   });
 
-  it('keeps onlook only as the MCP server id and the contact address', () => {
+  it('keeps onlook only as the MCP server id', () => {
     const kept = entries.filter(({ value }) => /onlook/i.test(value)).map(({ language, key }) => `${language} ${key}`).sort();
     const expected = ['en', 'ja', 'zh-CN'].flatMap((language) =>
-      ['onboarding.agentApps.status.taken', 'onboarding.agentApps.other.prompt', 'report.refused.disabled'].map((key) => `${language} ${key}`)).sort();
+      ['onboarding.agentApps.status.taken', 'onboarding.agentApps.other.prompt'].map((key) => `${language} ${key}`)).sort();
     expect(kept).toEqual(expected);
-    expect(entries.filter(({ key }) => key === 'report.refused.disabled').every(({ value }) => value.includes('contact@onlook.com'))).toBe(true);
+    expect(entries.filter(({ key }) => key === 'report.refused.disabled').every(({ value }) => value.includes('info@pavii.tech'))).toBe(true);
+  });
+
+  it('carries the contact address in every language, not only in some', () => {
+    const carrying = entries.filter(({ key }) => key === 'report.refused.disabled').map(({ language }) => language).sort();
+    expect(carrying).toEqual(readdirSync(root).sort());
+  });
+
+  it('keeps the brand names untranslated in every language', () => {
+    const brands = entries.filter(({ key }) => key.startsWith('rail.help.') && ['pavii', 'hyper0x', 'buckleson'].includes(key.slice('rail.help.'.length)));
+    expect(brands.map(({ language, key, value }) => `${language} ${key} ${value}`).sort()).toEqual(['en', 'ja', 'zh-CN'].flatMap((language) => [
+      `${language} rail.help.buckleson Buckleson`,
+      `${language} rail.help.hyper0x Hyper 0x`,
+      `${language} rail.help.pavii Pavii`,
+    ]));
   });
 
   it('writes "a Hyper UI" in English, never "an Hyper UI"', () => {

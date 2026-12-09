@@ -10,17 +10,17 @@ export interface TabDrawingFacts {
 }
 
 export const NOT_DRAWING_PREFIX = 'FRAME_NOT_DRAWING:';
-const FRESH_FAILED = " Onlook then loaded the Frame's saved URL out of sight for a fresh screenshot, and that failed too: ";
+const FRESH_FAILED = " Hyper UI then loaded the Frame's saved URL out of sight for a fresh screenshot, and that failed too: ";
 
 const WHERE: Record<NotDrawingWhy, string> = {
-  minimized: "Onlook's window is minimized",
-  'background-tab': "This Frame's Project tab is behind another tab in Onlook",
-  'off-screen': "Onlook isn't on screen",
+  minimized: "Hyper UI's window is minimized",
+  'background-tab': "This Frame's Project tab is behind another tab in Hyper UI",
+  'off-screen': "Hyper UI isn't on screen",
 };
 
 const WHYS = Object.keys(WHERE) as NotDrawingWhy[];
 
-/** A hidden, covered or other-desktop window is one state: Onlook does not tell them apart (ONL-3479). */
+/** A hidden, covered or other-desktop window is one state: Hyper UI does not tell them apart (ONL-3479). */
 export function notDrawingWhy(facts: TabDrawingFacts | undefined): NotDrawingWhy {
   if (facts?.minimized === true) return 'minimized';
   if (facts?.tabShown === false) return 'background-tab';
@@ -32,7 +32,7 @@ function notDrawingFact(why: NotDrawingWhy): string {
 }
 
 export function notDrawingReason(why: NotDrawingWhy): string {
-  return `${NOT_DRAWING_PREFIX} ${notDrawingFact(why)} Onlook cannot screenshot it as it is now.`;
+  return `${NOT_DRAWING_PREFIX} ${notDrawingFact(why)} Hyper UI cannot screenshot it as it is now.`;
 }
 
 /** The fact a not-drawing refusal names, whatever was appended to it, for the reply that a fresh page stood in. */

@@ -41,7 +41,7 @@ export interface ForbiddenRoots {
 
 export function forbiddenFolder(folder: string, roots: ForbiddenRoots): string | undefined {
   if (folder === parse(folder).root || isContainedIn(roots.home, folder)) return 'it is your home folder, a folder above it or the disk itself';
-  if (roots.onlookData.some((data) => isContainedIn(folder, data) || isContainedIn(data, folder))) return "it holds Onlook's own data";
+  if (roots.onlookData.some((data) => isContainedIn(folder, data) || isContainedIn(data, folder))) return "it holds Hyper UI's own data";
   return undefined;
 }
 
@@ -76,7 +76,7 @@ export async function prepareFolder(asked: string, roots: ForbiddenRoots = defau
   if (!isDirectory) return { ok: false, refusal: `${asked} is a file, not a folder. Call open_folder with the folder that holds it.` };
   const folder = canonicalPath(asked);
   const forbidden = forbiddenFolder(folder, roots);
-  if (forbidden !== undefined) return { ok: false, refusal: `Onlook won't open ${folder}: ${forbidden}. Call open_folder with the project folder you are working in.` };
+  if (forbidden !== undefined) return { ok: false, refusal: `Hyper UI won't open ${folder}: ${forbidden}. Call open_folder with the project folder you are working in.` };
 
   const top = await git(folder, ['rev-parse', '--show-toplevel'], { env: { LC_ALL: 'C' } });
   if (top.ok && top.out !== '') {
@@ -87,7 +87,7 @@ export async function prepareFolder(asked: string, roots: ForbiddenRoots = defau
         return {
           ok: false,
           refusal:
-            `${folder} is inside the git repository at ${topLevel}, which Onlook won't open: ${outer}. Ask the person whether ${folder} may get a git repository of its own. ` +
+            `${folder} is inside the git repository at ${topLevel}, which Hyper UI won't open: ${outer}. Ask the person whether ${folder} may get a git repository of its own. ` +
             'With their yes, run `git init` in it and call open_folder again.',
         };
       }
@@ -98,7 +98,7 @@ export async function prepareFolder(asked: string, roots: ForbiddenRoots = defau
       git(folder, ['rev-parse', '--path-format=absolute', '--git-common-dir']),
     ]);
     if (gitDir.ok && commonDir.ok && canonicalPath(gitDir.out) === canonicalPath(commonDir.out) && canonicalPath(dirname(commonDir.out)) !== folder) {
-      return { ok: false, refusal: `${folder} keeps its git folder somewhere else (it is a submodule, or was made with --separate-git-dir), so Onlook won't open it in place. Tell the person, and work in a folder that holds its own .git.` };
+      return { ok: false, refusal: `${folder} keeps its git folder somewhere else (it is a submodule, or was made with --separate-git-dir), so Hyper UI won't open it in place. Tell the person, and work in a folder that holds its own .git.` };
     }
     const head = await git(folder, ['rev-parse', '--verify', '--quiet', 'HEAD']);
     if (head.ok && head.out !== '') return { ok: true, folder, changes: [] };
@@ -114,7 +114,7 @@ export async function prepareFolder(asked: string, roots: ForbiddenRoots = defau
         return {
           ok: false,
           refusal:
-            `${folder} has a remote but no commit of its own, and nothing has been fetched from the remote, so Onlook won't make a first commit there: ` +
+            `${folder} has a remote but no commit of its own, and nothing has been fetched from the remote, so Hyper UI won't make a first commit there: ` +
             "it would either clash with the remote's history or be published as the repository's first commit on the next push. " +
             'If the remote has history, ask the person to fetch from it and check out a branch; if it is empty, ask them to make the first commit themselves, or to ask you to make it. Then call open_folder again.',
         };
@@ -122,7 +122,7 @@ export async function prepareFolder(asked: string, roots: ForbiddenRoots = defau
       return {
         ok: false,
         refusal:
-          `${folder} has a remote with history but no commit of its own yet, and a first commit from Onlook would not share that history. ` +
+          `${folder} has a remote with history but no commit of its own yet, and a first commit from Hyper UI would not share that history. ` +
           'Ask the person to fetch from the remote and check out a branch, then call open_folder again.',
       };
     }
@@ -130,15 +130,15 @@ export async function prepareFolder(asked: string, roots: ForbiddenRoots = defau
     if (!others.ok || others.out !== '') {
       return {
         ok: false,
-        refusal: `${folder} is on branch ${branch}, which has no commits yet, and the repository has other branches. Onlook won't make a commit there. Ask the person to commit on ${branch} or switch to a branch with commits, then call open_folder again.`,
+        refusal: `${folder} is on branch ${branch}, which has no commits yet, and the repository has other branches. Hyper UI won't make a commit there. Ask the person to commit on ${branch} or switch to a branch with commits, then call open_folder again.`,
       };
     }
     const started = await commitStart(folder, branchRef.out);
-    if (!started.ok) return { ok: false, refusal: `Onlook could not make the first commit in ${folder}: ${started.err}. Ask the person to make one (git commit), then call open_folder again.` };
+    if (!started.ok) return { ok: false, refusal: `Hyper UI could not make the first commit in ${folder}: ${started.err}. Ask the person to make one (git commit), then call open_folder again.` };
     return {
       ok: true,
       folder,
-      changes: [`The repository had no commits, so Onlook made one empty commit ("${START_COMMIT_MESSAGE}", by Onlook) on branch ${branch}. The commit holds no files, and every file, staged or not, was left as it was.`],
+      changes: [`The repository had no commits, so Hyper UI made one empty commit ("${START_COMMIT_MESSAGE}", by Hyper UI) on branch ${branch}. The commit holds no files, and every file, staged or not, was left as it was.`],
     };
   }
 
@@ -160,31 +160,31 @@ export async function prepareFolder(asked: string, roots: ForbiddenRoots = defau
     return {
       ok: false,
       refusal:
-        `${folder} has files but is not a git repository, and Onlook needs one to show it. Ask the person whether Onlook may ` +
-        'start a git repository there. With their yes, run `git init` in it and call open_folder again; Onlook then makes one empty commit and changes no file.',
+        `${folder} has files but is not a git repository, and Hyper UI needs one to show it. Ask the person whether Hyper UI may ` +
+        'start a git repository there. With their yes, run `git init` in it and call open_folder again; Hyper UI then makes one empty commit and changes no file.',
     };
   }
   const initialized = await initializeRepository(folder);
-  if (!initialized.ok) return { ok: false, refusal: `Onlook could not start a git repository in ${folder}: ${initialized.err}. Check that git works in a terminal, then try again.` };
+  if (!initialized.ok) return { ok: false, refusal: `Hyper UI could not start a git repository in ${folder}: ${initialized.err}. Check that git works in a terminal, then try again.` };
   const started = await commitStart(folder, 'refs/heads/main');
-  if (!started.ok) return { ok: false, refusal: `Onlook started a git repository in ${folder} (a .git folder) but could not make its first commit: ${started.err}.` };
+  if (!started.ok) return { ok: false, refusal: `Hyper UI started a git repository in ${folder} (a .git folder) but could not make its first commit: ${started.err}.` };
   return {
     ok: true,
     folder,
-    changes: [`The folder was empty, so Onlook started a git repository in it (a .git folder, branch main) and made one empty commit ("${START_COMMIT_MESSAGE}", by Onlook). No other file was added.`],
+    changes: [`The folder was empty, so Hyper UI started a git repository in it (a .git folder, branch main) and made one empty commit ("${START_COMMIT_MESSAGE}", by Hyper UI). No other file was added.`],
   };
 }
 
 const REFUSALS: Record<ProjectImportRefusalReason, (folder: string) => string> = {
   'not-a-repository': (folder) => `Git does not list ${folder} as a working copy of a repository. Call open_folder with the top folder of the repository.`,
   'repository-gone': (folder) => `${folder} is a git worktree whose repository was moved or deleted. Ask the person where the repository is now, and open that.`,
-  'is-the-repository': (folder) => `${folder} keeps its git folder somewhere else, so Onlook won't open it in place. Tell the person, and work in a folder that holds its own .git.`,
+  'is-the-repository': (folder) => `${folder} keeps its git folder somewhere else, so Hyper UI won't open it in place. Tell the person, and work in a folder that holds its own .git.`,
   'inside-a-project': (folder) => `${folder} is inside another git repository. Call open_folder with that repository's top folder.`,
-  'already-a-project': (folder) => `Onlook already shows ${folder} as a Project. Call open_project with it.`,
-  busy: (folder) => `Onlook is making or removing a Project at ${folder} right now. Wait a few seconds and call open_folder again.`,
-  'being-cleaned-up': (folder) => `${folder} is a leftover Onlook is deleting. Work in another folder.`,
-  'fields-incomplete': (folder) => `Onlook could not read which branch ${folder} is on (HEAD may be detached). Check out a branch there, then call open_folder again.`,
-  'runtime-unavailable': (folder) => `Onlook could not run git for ${folder}. Check that git works in a terminal, then try again.`,
+  'already-a-project': (folder) => `Hyper UI already shows ${folder} as a Project. Call open_project with it.`,
+  busy: (folder) => `Hyper UI is making or removing a Project at ${folder} right now. Wait a few seconds and call open_folder again.`,
+  'being-cleaned-up': (folder) => `${folder} is a leftover Hyper UI is deleting. Work in another folder.`,
+  'fields-incomplete': (folder) => `Hyper UI could not read which branch ${folder} is on (HEAD may be detached). Check out a branch there, then call open_folder again.`,
+  'runtime-unavailable': (folder) => `Hyper UI could not run git for ${folder}. Check that git works in a terminal, then try again.`,
 };
 
 export function refusalWords(reason: ProjectImportRefusalReason, folder: string): string {
@@ -203,23 +203,23 @@ export function servingWords(facts: ServingFacts): string[] {
   if (facts.kind === 'onlook') {
     return [
       facts.isStarter
-        ? 'This Project is a folder Onlook made, not one shown in place. Onlook runs its server itself, so start no other; list_frames gives the url its Frames show.'
-        : "This Project is a git worktree Onlook made from the person's repository, with a branch of its own, not a folder shown in place. The person starts its dev server with Start; list_frames gives the url its Frames show.",
-      "Onlook's own agent works in it too, through Project Chat, and its edits land on the same canvas.",
+        ? 'This Project is a folder Hyper UI made, not one shown in place. Hyper UI runs its server itself, so start no other; list_frames gives the url its Frames show.'
+        : "This Project is a git worktree Hyper UI made from the person's repository, with a branch of its own, not a folder shown in place. The person starts its dev server with Start; list_frames gives the url its Frames show.",
+      "Hyper UI's own agent works in it too, through Project Chat, and its edits land on the same canvas.",
     ];
   }
   const serving =
     facts.served !== undefined
-      ? `The folder has no package.json, so Onlook serves its files at ${facts.served.url} from outside the folder, and Frame ${facts.served.frameId} shows it` +
+      ? `The folder has no package.json, so Hyper UI serves its files at ${facts.served.url} from outside the folder, and Frame ${facts.served.frameId} shows it` +
         `${facts.served.made ? '' : ' (it was already on the canvas)'}. The Frame shows a waiting page until index.html exists, then reloads on every save.`
       : facts.isPlain
-        ? 'Onlook could not start its server for this folder. Run one yourself and show it with create_frame.'
-        : "Onlook does not run this folder's app. Start its dev server yourself, in this folder, then show it with create_frame by its url.";
+        ? 'Hyper UI could not start its server for this folder. Run one yourself and show it with create_frame.'
+        : "Hyper UI does not run this folder's app. Start its dev server yourself, in this folder, then show it with create_frame by its url.";
   const start =
     facts.served !== undefined
-      ? "The person can stop Onlook's server for this folder with Stop on the canvas and start it again with Start."
+      ? "The person can stop Hyper UI's server for this folder with Stop on the canvas and start it again with Start."
       : 'There is no Start for the person to press: do what the work needs yourself.';
-  return [serving, facts.chat === true ? `${start} The person may also ask Onlook's own agent to work here, in Project Chat.` : start];
+  return [serving, facts.chat === true ? `${start} The person may also ask Hyper UI's own agent to work here, in Project Chat.` : start];
 }
 
-export const PANELS_HIDDEN = "Onlook closed its side panels, so the person sees the canvas alone; they can open either one again from Onlook's top bar.";
+export const PANELS_HIDDEN = "Hyper UI closed its side panels, so the person sees the canvas alone; they can open either one again from Hyper UI's top bar.";

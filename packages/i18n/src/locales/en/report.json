@@ -18,7 +18,7 @@
   "report.refused.deliveryUnknown": "Delivery could not be confirmed. Sending again may create a duplicate report.",
   "report.cancel": "Cancel",
   "report.tryAgain": "Try again",
-  "report.refused.disabled": "This build cannot send reports. Copy your message and email it to contact@onlook.com.",
+  "report.refused.disabled": "This build cannot send reports. Copy your message and email it to info@pavii.tech.",
   "report.refused.empty": "There was nothing to send. Add a few words and try again.",
   "report.refused.tooLong": "The message is too long to send. Shorten it and try again.",
   "report.refused.tooMany": "Too many reports have gone out in a short time. Try again in a few minutes.",

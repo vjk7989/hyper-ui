@@ -1,6 +1,6 @@
 # astryx
 
-- From `astryx.dialog.close`: Labels built into the design system's components, which Onlook hands over in the user's language. Most are read only by screen readers; `astryx.dialog.close` is the tooltip on a dialog's X button and `astryx.banner.dismiss` the tooltip on a notice's X, so those two are seen.
+- From `astryx.dialog.close`: Labels built into the design system's components, which Hyper UI hands over in the user's language. Most are read only by screen readers; `astryx.dialog.close` is the tooltip on a dialog's X button and `astryx.banner.dismiss` the tooltip on a notice's X, so those two are seen.
 - From `astryx.toast.dismiss`: The X on a pop-up notification. `astryx.toast.viewport` names the region those notifications appear in.
 - From `astryx.codeBlock.copyCode`: The copy button on a block of code; it reads `astryx.codeBlock.copied` for a moment after a click. `astryx.codeBlock.code` names a code block whose language is unknown.
 - From `astryx.chatSendButton.send`: The button at the end of the chat box: send the message, or stop the agent's reply while it runs.

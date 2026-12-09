@@ -239,10 +239,10 @@ const AGENT_IMAGE_INGEST: AgentImageIngest = {
 
 function imageRefusal(path: string, reason: ImageRejectReason): string {
   if (reason === 'too-large') {
-    return `"${path}" is larger than the ${String(Math.round(IMAGE_MAX_BYTES / BYTES_PER_MB))}MB Onlook accepts`;
+    return `"${path}" is larger than the ${String(Math.round(IMAGE_MAX_BYTES / BYTES_PER_MB))}MB Hyper UI accepts`;
   }
   if (reason === 'unsupported-format') {
-    return `"${path}" is not an image Onlook can show — PNG, JPEG, GIF and WebP only`;
+    return `"${path}" is not an image Hyper UI can show — PNG, JPEG, GIF and WebP only`;
   }
   return `"${path}" could not be read as an image — check the path, or give an absolute one`;
 }

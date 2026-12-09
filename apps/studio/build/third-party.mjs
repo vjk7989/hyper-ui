@@ -158,8 +158,8 @@ export function assertCovered(records, inventory) {
 }
 
 export function renderNotice(inventory) {
-  return 'Third-party notices\n\nThis file preserves upstream license and attribution evidence.\n'
-    + 'It does not license Onlook or grant rights to trademarks or unverified assets.\n'
+  return 'Third-party notices\n\nHyper UI is a modified version of Onlook (https://github.com/onlook-dev/onlook), licensed under Apache-2.0. Modified 2026 by Buckleson, Hyper 0x and Pavii.\n\nThis file preserves upstream license and attribution evidence.\n'
+    + 'It does not license Hyper UI or grant rights to trademarks or unverified assets.\n'
     + 'Entries marked for review are not a statement of publication clearance.\n\n'
     + [...inventory].sort((left, right) => `${left.name}@${left.version}`.localeCompare(`${right.name}@${right.version}`, 'en'))
       .map((entry) => `${'='.repeat(72)}\n${entry.name}@${entry.version}\nLicense: ${entry.license}\nReview: ${entry.flag}\nSource: ${entry.source}\n`

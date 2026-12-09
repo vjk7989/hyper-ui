@@ -4,6 +4,7 @@ import { en } from '@studio/i18n/strings';
 import { openReport, resetReportForTesting, useReportStore } from '../report/store.js';
 import { openTipsOnKeys, resetTipsForTesting, setTipsView, useTipsStore } from '../tips/store.js';
 import { helpMenuItems } from './helpMenu.js';
+import { chooseHelp } from './helpMenuRows.js';
 
 const sent: unknown[] = [];
 
@@ -26,12 +27,12 @@ afterEach(() => {
 
 describe('what help offers', () => {
   it('offers the Help center, an issue, a feature request, the keyboard shortcuts, the tour and Settings, and nothing else', () => {
-    expect(helpMenuItems().map((item) => item.action)).toEqual(['docs', 'reportIssue', 'requestFeature', 'shortcuts', 'tour', 'settings']);
+    expect(helpMenuItems().map((item) => item.action)).toEqual(['docs', 'reportIssue', 'requestFeature', 'shortcuts', 'tour', 'settings', 'pavii', 'hyper0x', 'buckleson']);
   });
 
   it('offers neither report without a provider that takes them', () => {
     seedCapabilities();
-    expect(helpMenuItems().map((item) => item.action)).toEqual(['docs', 'shortcuts', 'tour', 'settings']);
+    expect(helpMenuItems().map((item) => item.action)).toEqual(['docs', 'shortcuts', 'tour', 'settings', 'pavii', 'hyper0x', 'buckleson']);
   });
 
   it('names a catalog key for each, never a sentence of its own', () => {
@@ -67,5 +68,31 @@ describe('sending feedback from the rail', () => {
   it('is a different door from the canvas control', () => {
     openReport('canvas', 'bug');
     expect(useReportStore.getState().entryPoint).not.toBe('rail');
+  });
+});
+
+describe('choosing a brand link', () => {
+  it('opens its site in a new window without an opener', () => {
+    const opened: unknown[][] = [];
+    (globalThis as { window: { open?: unknown } }).window.open = (...args: unknown[]) => opened.push(args);
+    chooseHelp('hyper0x');
+    expect(opened).toEqual([['https://hyper0x.org', '_blank', 'noopener']]);
+  });
+
+  it('opens Pavii and Buckleson at their own sites, from the menu door too', () => {
+    const opened: unknown[][] = [];
+    (globalThis as { window: { open?: unknown } }).window.open = (...args: unknown[]) => opened.push(args);
+    chooseHelp('pavii');
+    chooseHelp('buckleson', 'menu');
+    expect(opened).toEqual([['https://pavii.tech', '_blank', 'noopener'], ['https://buckleson.com', '_blank', 'noopener']]);
+  });
+});
+
+describe('choosing the docs', () => {
+  it('opens the Hyper UI readme in a new window without an opener', () => {
+    const opened: unknown[][] = [];
+    (globalThis as { window: { open?: unknown } }).window.open = (...args: unknown[]) => opened.push(args);
+    chooseHelp('docs');
+    expect(opened).toEqual([['https://github.com/vjk7989/hyper-ui#readme', '_blank', 'noopener']]);
   });
 });

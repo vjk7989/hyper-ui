@@ -29,7 +29,7 @@ import { TIPS_HREF, TIPS_RULES } from './styles.js';
 import { openTour } from '../tour/store.js';
 import { studio } from '../bridge.js';
 
-const DOCS_URL = 'https://docs.onlook.com';
+const DOCS_URL = 'https://github.com/vjk7989/hyper-ui#readme';
 
 
 const TIPS_TESTIDS = { dialog: 'tips-dialog', search: 'tips-search' } as const;

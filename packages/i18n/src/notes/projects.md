@@ -7,8 +7,8 @@
 - From `projects.rename.field`: The inline rename fields the two Rename items open. Accessible names only.
 - From `projects.time.justNow`: The card's subtitle: how long since the project was last opened.
 - From `projects.card.missing`: A project whose folder is gone.
-- From `projects.discover.title`: The card at the bottom of the sidebar. It also reaches people who set Onlook up long ago, so it refers to no recent step.
+- From `projects.discover.title`: The card at the bottom of the sidebar. It also reaches people who set Hyper UI up long ago, so it refers to no recent step.
 - From `projects.remove.confirm.message`: Built from parts, in this order: the folder sentence, the uncommitted-changes line, then one sentence on what is kept.
 - From `projects.remove.workspace.confirm.folder`: Built from parts, in this order: the count sentence, the uncommitted-changes line, then one sentence on what is kept.
-- From `projects.newProject.group`: The faded section for project folders on disk that Onlook has no record of, and the menu that opens the folder picker.
-- From `projects.discover.body`: One plain sentence: a star on GitHub helps more designers find Onlook. `projects.discover.star` is the button that gives the star.
+- From `projects.newProject.group`: The faded section for project folders on disk that Hyper UI has no record of, and the menu that opens the folder picker.
+- From `projects.discover.body`: One plain sentence: a star on GitHub helps more designers find Hyper UI. `projects.discover.star` is the button that gives the star.

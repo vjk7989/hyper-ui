@@ -1071,7 +1071,7 @@ export class AppServerSession implements AgentBackend {
         : await this.opts.connect(handlers, spawn);
 
     await this.transport.request('initialize', {
-      clientInfo: { name: 'onlook-studio', title: 'Onlook', version: '0.0.0' },
+      clientInfo: { name: 'onlook-studio', title: 'Hyper UI', version: '0.0.0' },
       // Required for `thread/start.dynamicTools`.
       capabilities: { experimentalApi: true },
     });
@@ -1211,7 +1211,7 @@ export class AppServerSession implements AgentBackend {
     });
     if (!handled) {
       this.log.noteUnmapped(`serverRequest:${method}`);
-      this.transport?.respondError(id, `Onlook does not know the method '${method}'`);
+      this.transport?.respondError(id, `Hyper UI does not know the method '${method}'`);
     }
   }
 
@@ -1258,14 +1258,14 @@ export class AppServerSession implements AgentBackend {
     try {
       result =
         (await this.runTool?.(call.tool, call.args)) ??
-        { success: false, contentItems: [{ type: 'inputText' as const, text: 'Onlook has no tools attached to this session.' }] };
+        { success: false, contentItems: [{ type: 'inputText' as const, text: 'Hyper UI has no tools attached to this session.' }] };
     } catch (error) {
       result = {
         success: false,
         contentItems: [
           {
             type: 'inputText' as const,
-            text: `Onlook could not run ${call.tool}: ${(error as Error).message}`,
+            text: `Hyper UI could not run ${call.tool}: ${(error as Error).message}`,
           },
         ],
       };
@@ -1313,7 +1313,7 @@ export class AppServerSession implements AgentBackend {
     if (!asksQuestion(questions)) {
       this.turn.openToolCalls.delete(ask.itemId);
       this.log.endTool(ask.itemId, 'failed', { errorMessage: 'No answerable options' });
-      this.transport?.respondError(ask.requestId, 'Onlook cannot render a question with no options');
+      this.transport?.respondError(ask.requestId, 'Hyper UI cannot render a question with no options');
       return;
     }
 

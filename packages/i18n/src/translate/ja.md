@@ -14,7 +14,7 @@ Voice:
 
 Words:
 - Katakana loanwords keep the final long vowel: ブラウザー, フォルダー, コンピューター, サーバー, ユーザー, プロバイダー, エディター, メンバー.
-- Product terms: Workspace → ワークスペース; Project → プロジェクト; Canvas → キャンバス; Page → ページ; Frame (also "browser") → フレーム; Artifact → アーティファクト (everywhere, captions included; never 成果物); Object → オブジェクト; agent / Onlook Agent → エージェント; chat / conversation → チャット; chat panel → チャットパネル; Sidebar → サイドバー; Tab → タブ; branch → ブランチ; commit → コミット; pull request → プルリクエスト; repository → リポジトリ; sign in → サインイン; dev server → 開発サーバー; Tips → ヒント, never コツ.
+- Product terms: Workspace → ワークスペース; Project → プロジェクト; Canvas → キャンバス; Page → ページ; Frame (also "browser") → フレーム; Artifact → アーティファクト (everywhere, captions included; never 成果物); Object → オブジェクト; agent / Hyper UI Agent → エージェント; chat / conversation → チャット; chat panel → チャットパネル; Sidebar → サイドバー; Tab → タブ; branch → ブランチ; commit → コミット; pull request → プルリクエスト; repository → リポジトリ; sign in → サインイン; dev server → 開発サーバー; Tips → ヒント, never コツ.
 - The Designs list → デザイン一覧; the Design mode tab → デザイン. Never use plain デザイン for the list.
 - Plan mode → プランモード, never plain プラン, which reads as a pricing plan (Max プラン). Accept edits mode → 編集を自動承認.
 - Starting and stopping the user's app → 起動 / 停止. An interrupted agent turn → 中断しました, never 停止.
@@ -28,4 +28,4 @@ Words:
 - Coming soon (a feature or provider) → 対応予定.
 - A connection that dropped → 切れました, not 切断されました.
 - Access to GitHub or a repository → アクセス権, the same word throughout a dialog; 権限 is for the agent's permission modes.
-- Remove a project → 削除, made clear by the sentence that only Onlook's copy goes.
+- Remove a project → 削除, made clear by the sentence that only Hyper UI's copy goes.

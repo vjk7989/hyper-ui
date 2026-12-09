@@ -100,7 +100,7 @@ async function waitForCanvas(cwd: string, limitMs = 20_000): Promise<boolean> {
 }
 
 const CLOSING_KEEPS =
-  "Closing a tab keeps its Project: the folder, its files and its canvas stay, it stays in list_projects, and open_project opens it again. What ran for the tab stops: Onlook's server and any Onlook Agent session for it, and, for a Project in Onlook's projects folder, every program running inside its folder, an agent started there included.";
+  "Closing a tab keeps its Project: the folder, its files and its canvas stay, it stays in list_projects, and open_project opens it again. What ran for the tab stops: Hyper UI's server and any Hyper UI Agent session for it, and, for a Project in Hyper UI's projects folder, every program running inside its folder, an agent started there included.";
 
 function projectTabs(): { name: string; project: string; front: boolean }[] {
   const tabs = tabHost()?.state();
@@ -115,7 +115,7 @@ function tabCapText(): string {
     .map((tab) => `- ${tab.name}: ${tab.project}${tab.front ? ' (front)' : ''}`)
     .join('\n');
   return (
-    `Onlook keeps at most ${String(MAX_PROJECT_TABS)} Project tabs open, and ${String(MAX_PROJECT_TABS)} are open:\n${open}\n` +
+    `Hyper UI keeps at most ${String(MAX_PROJECT_TABS)} Project tabs open, and ${String(MAX_PROJECT_TABS)} are open:\n${open}\n` +
     `close_tabs closes tabs by Project path. ${CLOSING_KEEPS}`
   );
 }
@@ -125,18 +125,18 @@ async function isWarm(cwd: string): Promise<boolean> {
   return openTabFor(cwd) !== undefined && (await canvasPagedSnapshotFor(cwd)).doc !== null;
 }
 
-const PERSON_OPENING = "The person is opening another tab in Onlook, so Onlook did not bring this Project's tab to the front. Try again once their tab has opened.";
+const PERSON_OPENING = "The person is opening another tab in Hyper UI, so Hyper UI did not bring this Project's tab to the front. Try again once their tab has opened.";
 
 async function ensureOpen(cwd: string): Promise<{ ok: true; opened: boolean } | { ok: false; reason: string }> {
   if (await isWarm(cwd)) return { ok: true, opened: false };
   const record = knownProject(cwd);
-  if (record === undefined) return { ok: false, reason: 'Onlook has no Project at that path.' };
+  if (record === undefined) return { ok: false, reason: 'Hyper UI has no Project at that path.' };
   const host = tabHost();
-  if (host === undefined) return { ok: false, reason: 'Onlook has no window.' };
+  if (host === undefined) return { ok: false, reason: 'Hyper UI has no window.' };
   if (host.tabForWorkspace(cwd) === undefined && host.isAtProjectLimit()) return { ok: false, reason: tabCapText() };
   if (host.holdsAgentReveals()) return { ok: false, reason: PERSON_OPENING };
   if (!host.revealWorkspace({ repoIdentity: record.repoIdentity, workspaceName: record.workspaceName })) {
-    return { ok: false, reason: 'Onlook could not open a tab for that Project; it may be being removed.' };
+    return { ok: false, reason: 'Hyper UI could not open a tab for that Project; it may be being removed.' };
   }
   if (!(await waitForCanvas(cwd))) return { ok: false, reason: "The Project's tab opened but its canvas did not load within 20 seconds." };
   return { ok: true, opened: true };
@@ -193,7 +193,7 @@ function sinksFor(cwd: string, made: (nodeId: string) => void): StudioToolSinks 
       if (inside === undefined) {
         return Promise.resolve({
           ok: false as const,
-          reason: `Onlook puts a picture on the canvas only from a file inside this Project (${cwd}). Copy the image into the Project's folder first, then pass that path.`,
+          reason: `Hyper UI puts a picture on the canvas only from a file inside this Project (${cwd}). Copy the image into the Project's folder first, then pass that path.`,
         });
       }
       return applyAgentCreateImage(cwd, { ...request, path: inside }).then(madeOne(made));
@@ -251,7 +251,7 @@ function counted(name: OfferedToolName, hooks: ToolHooks, handler: Handler): Han
 async function runCanvasTool(name: string, args: Record<string, unknown>, extra: unknown, agent: OutsideAgentName | null, seat: string, calledAs: string = name): Promise<AnyResult> {
   const { project, ...rest } = args as { project: string } & Record<string, unknown>;
   const cwd = resolveProject(project);
-  if (cwd === undefined) return text(`Onlook has no Project at ${project}. list_projects lists the Projects it has.`, true);
+  if (cwd === undefined) return text(`Hyper UI has no Project at ${project}. list_projects lists the Projects it has.`, true);
   if (!(await isWarm(cwd)) && !agentMayFront(seat)) return text(NOT_OPEN, true);
   const open = await ensureOpen(cwd);
   if (!open.ok) return text(open.reason, true);
@@ -264,7 +264,7 @@ async function runCanvasTool(name: string, args: Record<string, unknown>, extra:
   }).find((candidate) => candidate.name === name);
   if (tool === undefined) return text(`${name} is not available in this Project.`, true);
   const result = await withGesture(calledAs, named, gesturesFor(cwd, seat), () => tool.handler(rest, extra), () => made);
-  return open.opened ? { ...result, content: [{ type: 'text', text: "(Onlook opened this Project's tab first.)" }, ...result.content] } : result;
+  return open.opened ? { ...result, content: [{ type: 'text', text: "(Hyper UI opened this Project's tab first.)" }, ...result.content] } : result;
 }
 
 function registerCanvasTools(server: McpServer, hooks: ToolHooks, agent: OutsideAgentName | null, seat: string): void {
@@ -352,9 +352,9 @@ const HIDE_PANELS = z
   .boolean()
   .optional()
   .describe(
-    "true closes Onlook's side panels, the Sidebar of pages and the chat panel, so the person sees the canvas alone. " +
+    "true closes Hyper UI's side panels, the Sidebar of pages and the chat panel, so the person sees the canvas alone. " +
       'The person is talking with you in your own app, so the canvas alone is usually the better view. ' +
-      "They can open either panel again from Onlook's top bar. Leave it out to keep the panels as they are.",
+      "They can open either panel again from Hyper UI's top bar. Leave it out to keep the panels as they are.",
   );
 
 async function openFolderTool(asked: string, hide: boolean): Promise<ToolResult> {
@@ -387,8 +387,8 @@ async function openFolderTool(asked: string, hide: boolean): Promise<ToolResult>
 
 const LOSS_WORDS = {
   'unsaved-code': 'code the person has not saved',
-  turn: "the Onlook Agent's running turn",
-  approval: 'an approval the Onlook Agent is waiting on',
+  turn: "the Hyper UI Agent's running turn",
+  approval: 'an approval the Hyper UI Agent is waiting on',
   creation: 'a Project still being set up',
 } as const;
 
@@ -397,7 +397,7 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
     'create_project',
     {
       description:
-        "Make a new Project from a first page you write. Onlook makes a folder in its projects folder with your files, serves it, and opens it in a tab of its own with a Frame on your index.html. The reply gives the folder, the page's url and the Frame. Plain HTML, CSS and JS need no build step.",
+        "Make a new Project from a first page you write. Hyper UI makes a folder in its projects folder with your files, serves it, and opens it in a tab of its own with a Frame on your index.html. The reply gives the folder, the page's url and the Frame. Plain HTML, CSS and JS need no build step.",
       inputSchema: {
         name: z.string().min(1).max(60).describe("The Project's name, shown on its tab."),
         files: z
@@ -416,8 +416,8 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
   server.registerTool(
     'get_onlook_guide',
     {
-      description: "Onlook's guidance for working on its canvas: how Projects, tabs, Frames and pages work, and how the person watches you. Worth one call before your first canvas work.",
-      annotations: outsideAnnotations('get_onlook_guide', { title: 'Read the Onlook guide', readOnlyHint: true }),
+      description: "Hyper UI's guidance for working on its canvas: how Projects, tabs, Frames and pages work, and how the person watches you. Worth one call before your first canvas work.",
+      annotations: outsideAnnotations('get_onlook_guide', { title: 'Read the Hyper UI guide', readOnlyHint: true }),
     },
     counted('get_onlook_guide', hooks, () => Promise.resolve(text(guideText(kind)))) as never,
   );
@@ -426,13 +426,13 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
     'open_folder',
     {
       description:
-        'Show a folder on this Mac in Onlook, usually the folder you are working in, and open it in a tab. It returns the Project path the canvas tools take. ' +
-        'Onlook shows the folder itself: no copy and no new branch. It needs a git repository with a commit, so a repository with no commit gets one empty commit, ' +
+        'Show a folder on this Mac in Hyper UI, usually the folder you are working in, and open it in a tab. It returns the Project path the canvas tools take. ' +
+        'Hyper UI shows the folder itself: no copy and no new branch. It needs a git repository with a commit, so a repository with no commit gets one empty commit, ' +
         'and an empty folder gets `git init` and that commit; the reply names every change. A folder with files that is not a repository is refused, so in a new folder call open_folder before writing anything. ' +
-        'A folder with neither package.json nor server.mjs is served by Onlook, so its index.html shows in a Frame at once. ' +
+        'A folder with neither package.json nor server.mjs is served by Hyper UI, so its index.html shows in a Frame at once. ' +
         'A folder already shown just opens.',
       inputSchema: { folder: z.string().min(1).describe('An absolute path to the folder: the top of a git repository or worktree, or an empty folder.'), hide_panels: HIDE_PANELS },
-      annotations: outsideAnnotations('open_folder', { title: 'Open a folder in Onlook' }),
+      annotations: outsideAnnotations('open_folder', { title: 'Open a folder in Hyper UI' }),
     },
     counted('open_folder', hooks, (args) => openFolderTool(args['folder'] as string, args['hide_panels'] === true)) as never,
   );
@@ -440,7 +440,7 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
   server.registerTool(
     'list_projects',
     {
-      description: "List Onlook's Workspaces (one per repository) and the Projects in each. A Project's `project` path is what the canvas tools take.",
+      description: "List Hyper UI's Workspaces (one per repository) and the Projects in each. A Project's `project` path is what the canvas tools take.",
       annotations: outsideAnnotations('list_projects', { title: 'List Projects', readOnlyHint: true }),
     },
     counted('list_projects', hooks, () => Promise.resolve(text(JSON.stringify(projectList(), null, 2)))) as never,
@@ -450,7 +450,7 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
     'open_project',
     {
       description:
-        "Open an Onlook Project in a tab, or bring its tab to the front if it is already open. It changes none of the Project's files. In a blank Project Onlook still serves as a plain page, or a folder shown in place with neither package.json nor server.mjs, it also starts Onlook's server for the folder if it stopped, and puts a Frame on the page if none shows it.",
+        "Open a Hyper UI Project in a tab, or bring its tab to the front if it is already open. It changes none of the Project's files. In a blank Project Hyper UI still serves as a plain page, or a folder shown in place with neither package.json nor server.mjs, it also starts Hyper UI's server for the folder if it stopped, and puts a Frame on the page if none shows it.",
       inputSchema: { project: PROJECT_ARG, hide_panels: HIDE_PANELS },
       annotations: outsideAnnotations('open_project', { title: 'Open a Project' }),
     },
@@ -474,12 +474,12 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
   server.registerTool(
     'list_tabs',
     {
-      description: "List Onlook's open tabs: the Projects screen and each open Project, and which one is in front.",
+      description: "List Hyper UI's open tabs: the Projects screen and each open Project, and which one is in front.",
       annotations: outsideAnnotations('list_tabs', { title: 'List tabs', readOnlyHint: true }),
     },
     counted('list_tabs', hooks, () => {
       const tabs = tabHost()?.state();
-      if (tabs === undefined) return Promise.resolve(text('Onlook has no window.', true));
+      if (tabs === undefined) return Promise.resolve(text('Hyper UI has no window.', true));
       const listed = tabs.tabs.map((tab) => ({
         ...(tab.purpose === 'projects' ? { screen: 'projects' } : { project: tab.workspacePath, name: tab.name }),
         front: tab.id === tabs.activeId,
@@ -492,25 +492,25 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
     'close_tabs',
     {
       description:
-        `Close Project tabs in Onlook. ${CLOSING_KEEPS} A tab whose closing would lose something the person can see (code they have not saved, a running Onlook Agent turn, an approval it waits on, a Project still being set up) stays open, and the reply says why. ` +
-        `Onlook keeps at most ${String(MAX_PROJECT_TABS)} Project tabs open.`,
+        `Close Project tabs in Hyper UI. ${CLOSING_KEEPS} A tab whose closing would lose something the person can see (code they have not saved, a running Hyper UI Agent turn, an approval it waits on, a Project still being set up) stays open, and the reply says why. ` +
+        `Hyper UI keeps at most ${String(MAX_PROJECT_TABS)} Project tabs open.`,
       inputSchema: { projects: z.array(z.string().min(1)).min(1).max(MAX_PROJECT_TABS).describe('Paths of the Projects whose tabs to close; list_tabs gives them.') },
       annotations: outsideAnnotations('close_tabs', { title: 'Close tabs', destructiveHint: true }),
     },
     counted('close_tabs', hooks, async (args) => {
       const host = tabHost();
-      if (host === undefined) return text('Onlook has no window.', true);
+      if (host === undefined) return text('Hyper UI has no window.', true);
       const lines: string[] = [];
       for (const asked of args['projects'] as string[]) {
         const cwd = resolveProject(asked);
         const tabId = cwd === undefined ? undefined : host.tabForWorkspace(cwd);
-        if (cwd === undefined) lines.push(`${asked}: Onlook has no Project there.`);
+        if (cwd === undefined) lines.push(`${asked}: Hyper UI has no Project there.`);
         else if (tabId === undefined) lines.push(`${cwd}: had no open tab.`);
         else {
           const outcome = await host.closeQuietly(tabId, 'agent');
           if (outcome.closed) lines.push(`${cwd}: closed.`);
           else if (outcome.underway === 'asking-person') lines.push(`${cwd}: left open, because the person is already being asked whether to close it.`);
-          else if (outcome.underway === 'saving-drafts') lines.push(`${cwd}: already closing; Onlook is saving its drafts first.`);
+          else if (outcome.underway === 'saving-drafts') lines.push(`${cwd}: already closing; Hyper UI is saving its drafts first.`);
           else if (outcome.losses.length > 0) {
             lines.push(`${cwd}: left open, because closing would lose ${outcome.losses.map((loss) => LOSS_WORDS[loss]).join(' and ')}. The person can close it from its tab.`);
           } else lines.push(`${cwd}: left open.`);
@@ -523,7 +523,7 @@ function registerOnlookTools(server: McpServer, kind: ClientKind, hooks: ToolHoo
 }
 
 const FILE_TOOLS_NOTE =
-  "They work in blank Projects Onlook still serves as a plain page, such as create_project's (list_projects marks them fileTools), for when your own file tools can't reach the folder; when they can, use yours.";
+  "They work in blank Projects Hyper UI still serves as a plain page, such as create_project's (list_projects marks them fileTools), for when your own file tools can't reach the folder; when they can, use yours.";
 const PROJECT_FILE_ARG = z.string().min(1).describe('A path relative to the Project (an absolute path inside it also works).');
 
 type FileHandler<A> = (cwd: string, args: A) => Promise<ToolResult>;
@@ -532,7 +532,7 @@ function inBlankProject<A extends Record<string, unknown>>(kind: ClientKind, run
   return (args) => {
     const asked = args['project'] as string;
     const cwd = resolveProject(asked);
-    if (cwd === undefined) return Promise.resolve(text(`Onlook has no Project at ${asked}. list_projects lists the Projects it has.`, true));
+    if (cwd === undefined) return Promise.resolve(text(`Hyper UI has no Project at ${asked}. list_projects lists the Projects it has.`, true));
     return blank.withFiles(cwd, kind, () => run(cwd, args as A));
   };
 }
@@ -574,7 +574,7 @@ function registerFileTools(server: McpServer, kind: ClientKind, hooks: ToolHooks
   server.registerTool(
     'write_project_file',
     {
-      description: `Write a whole text file in a Project, making its folders. Onlook opens the Project's tab and shows the page in a Frame if it isn't already, and the Frame reloads on the save. ${FILE_TOOLS_NOTE}`,
+      description: `Write a whole text file in a Project, making its folders. Hyper UI opens the Project's tab and shows the page in a Frame if it isn't already, and the Frame reloads on the save. ${FILE_TOOLS_NOTE}`,
       inputSchema: {
         project: PROJECT_ARG,
         path: PROJECT_FILE_ARG,
@@ -589,7 +589,7 @@ function registerFileTools(server: McpServer, kind: ClientKind, hooks: ToolHooks
   server.registerTool(
     'edit_project_file',
     {
-      description: `Replace exact text in a file in a Project; old_text must match once unless replace_all is set. Onlook shows the page as write_project_file does. ${FILE_TOOLS_NOTE}`,
+      description: `Replace exact text in a file in a Project; old_text must match once unless replace_all is set. Hyper UI shows the page as write_project_file does. ${FILE_TOOLS_NOTE}`,
       inputSchema: {
         project: PROJECT_ARG,
         path: PROJECT_FILE_ARG,
@@ -620,9 +620,9 @@ function registerEmoteTool(server: McpServer, from: OutsideAgentName, hooks: Too
     {
       description:
         "React to your own work the way someone on a video call does: a burst of emoji floats up on the person's canvas and fades, marked with your name. " +
-        'It rises from your cursor when Onlook shows it, else from the Frame you name, else from the bottom of the canvas. ' +
+        'It rises from your cursor when Hyper UI shows it, else from the Frame you name, else from the bottom of the canvas. ' +
         'love when something you made came out well, thinking while you weigh a choice, underwhelmed when a result came out flat and you are about to change it, applause when a step landed, celebrate when the whole thing is done. ' +
-        'Use it now and then, when you honestly feel it about what is on screen, not on every step. Onlook shows at most one every few seconds in a Project and never opens a tab for one.',
+        'Use it now and then, when you honestly feel it about what is on screen, not on every step. Hyper UI shows at most one every few seconds in a Project and never opens a tab for one.',
       inputSchema: {
         project: PROJECT_ARG,
         feeling: z.enum(AGENT_FEELINGS).describe('How you feel about what is on screen.'),
@@ -633,7 +633,7 @@ function registerEmoteTool(server: McpServer, from: OutsideAgentName, hooks: Too
     counted('emote', hooks, async (args) => {
       const asked = args['project'] as string;
       const cwd = resolveProject(asked);
-      if (cwd === undefined) return text(`Onlook has no Project at ${asked}. list_projects lists the Projects it has.`, true);
+      if (cwd === undefined) return text(`Hyper UI has no Project at ${asked}. list_projects lists the Projects it has.`, true);
       return text(await playEmote(cwd, { feeling: args['feeling'] as AgentFeeling, from, ...(typeof args['frameId'] === 'string' ? { frameId: args['frameId'] } : {}) }));
     }) as never,
   );
@@ -641,12 +641,12 @@ function registerEmoteTool(server: McpServer, from: OutsideAgentName, hooks: Too
 
 async function openForCursor(project: string): Promise<{ ok: true; cwd: string } | { ok: false; result: ToolResult }> {
   const cwd = resolveProject(project);
-  if (cwd === undefined) return { ok: false, result: text(`Onlook has no Project at ${project}. list_projects lists the Projects it has.`, true) };
+  if (cwd === undefined) return { ok: false, result: text(`Hyper UI has no Project at ${project}. list_projects lists the Projects it has.`, true) };
   const open = await ensureOpen(cwd);
   return open.ok ? { ok: true, cwd } : { ok: false, result: text(open.reason, true) };
 }
 
-/** Brings a Project's tab to the front inside Onlook; the window stays where it is. */
+/** Brings a Project's tab to the front inside Hyper UI; the window stays where it is. */
 export function revealProject(cwd: string): void {
   const record = knownProject(cwd);
   if (record !== undefined) tabHost()?.revealWorkspace({ repoIdentity: record.repoIdentity, workspaceName: record.workspaceName });

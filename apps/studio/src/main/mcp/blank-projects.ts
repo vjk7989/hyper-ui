@@ -50,16 +50,16 @@ interface ShownPage {
 }
 
 const REFUSED: Record<FileToolsRefusal, string> = {
-  unknown: 'Onlook has no Project there',
+  unknown: 'Hyper UI has no Project there',
   'in-place': 'it is a folder shown in place',
   copy: "it is a copy of the person's own work",
   'package-json': 'it has a package.json now',
   setup: 'it has a saved setup now',
-  'not-plain': 'Onlook no longer serves it as a plain page',
+  'not-plain': 'Hyper UI no longer serves it as a plain page',
 };
 
 const NO_FRAME = 'It has no Frame yet: run its dev server and show it with create_frame by url.';
-const MADE_NOTHING = 'Onlook made nothing.';
+const MADE_NOTHING = 'Hyper UI made nothing.';
 
 const SUBTITLE_DASH = /\s+[–—]\s+/u;
 
@@ -110,14 +110,14 @@ export function blankProjects(deps: BlankProjectDeps) {
     if (port === undefined) {
       await deps.startServer(cwd, deps.previousPort(cwd)).catch(() => undefined);
       port = starter.portFor(cwd);
-      if (port === undefined) return { text: 'Onlook could not start its server for this folder.' };
+      if (port === undefined) return { text: 'Hyper UI could not start its server for this folder.' };
     }
     const url = `http://localhost:${String(port)}`;
     const shown = (await deps.frames(cwd, record.repoIdentity)).find((frame) => servesPort(frame.homeUrl, port));
-    if (shown !== undefined) return { text: `Onlook serves this folder at ${url}, and Frame ${shown.id} shows it, reloading on every save in the folder.`, frameId: shown.id };
+    if (shown !== undefined) return { text: `Hyper UI serves this folder at ${url}, and Frame ${shown.id} shows it, reloading on every save in the folder.`, frameId: shown.id };
     const made = await deps.addFrame(cwd, { url, name: record.name });
-    if (!made.ok) return { text: `Onlook serves this folder at ${url}, but no Frame shows it: ${made.reason}` };
-    return { text: `Onlook serves this folder at ${url} and put Frame ${made.id} on the canvas to show it, reloading on every save in the folder.`, frameId: made.id };
+    if (!made.ok) return { text: `Hyper UI serves this folder at ${url}, but no Frame shows it: ${made.reason}` };
+    return { text: `Hyper UI serves this folder at ${url} and put Frame ${made.id} on the canvas to show it, reloading on every save in the folder.`, frameId: made.id };
   }
 
   async function servePlain(cwd: string): Promise<Served | undefined> {
@@ -150,7 +150,7 @@ export function blankProjects(deps: BlankProjectDeps) {
       const instead = kind === 'claude-desktop'
         ? "Your own tools can't reach this Mac either, so ask the person to make the change, or to open the folder with an agent that can."
         : 'Write its files with your own tools.';
-      return Promise.resolve(text(`Onlook's file tools don't reach ${cwd}: ${REFUSED[deps.whyNoFileTools(cwd) ?? 'not-plain']}. ${instead}`, true));
+      return Promise.resolve(text(`Hyper UI's file tools don't reach ${cwd}: ${REFUSED[deps.whyNoFileTools(cwd) ?? 'not-plain']}. ${instead}`, true));
     },
 
     onOpen(cwd: string): Promise<string> {
@@ -175,9 +175,9 @@ export function blankProjects(deps: BlankProjectDeps) {
       if (!result.ok) return Promise.resolve(text(result.text, true));
       return inTurn(cwd, async () => {
         const open = await deps.ensureOpen(cwd);
-        if (!open.ok) return text(`${result.text} Onlook could not show it: ${open.reason}`);
+        if (!open.ok) return text(`${result.text} Hyper UI could not show it: ${open.reason}`);
         const page = (await show(cwd)).text;
-        return text(`${result.text}${open.opened ? " Onlook opened this Project's tab." : ''}${page === '' ? '' : ` ${page}`}`);
+        return text(`${result.text}${open.opened ? " Hyper UI opened this Project's tab." : ''}${page === '' ? '' : ` ${page}`}`);
       });
     },
 
@@ -188,16 +188,16 @@ export function blankProjects(deps: BlankProjectDeps) {
       const workspaceName = slugify(displayName);
       if (workspaceName === '') return text(`${MADE_NOTHING} Give the Project a name with letters or digits in it.`, true);
       const atLimit = deps.atProjectLimit();
-      if (atLimit === undefined) return text(`${MADE_NOTHING} Onlook has no window.`, true);
+      if (atLimit === undefined) return text(`${MADE_NOTHING} Hyper UI has no window.`, true);
       if (!deps.reachedProduct()) {
-        return text(`${MADE_NOTHING} Onlook is not set up yet: the person finishes setting it up in its window, which includes choosing where new Projects go. After that, create_project works.`, true);
+        return text(`${MADE_NOTHING} Hyper UI is not set up yet: the person finishes setting it up in its window, which includes choosing where new Projects go. After that, create_project works.`, true);
       }
       if (atLimit) return text(`${MADE_NOTHING} A new Project opens in a tab of its own. ${deps.tabCapText()}`, true);
       const created = await deps.create({ workspaceName, displayName }, page.files);
-      if ('busy' in created) return text(`${MADE_NOTHING} Onlook is already making a Project; call create_project again once it is done.`, true);
+      if ('busy' in created) return text(`${MADE_NOTHING} Hyper UI is already making a Project; call create_project again once it is done.`, true);
       if (!created.ok) {
-        const why = created.cause === 'git_not_found' ? 'Onlook needs git on this Mac to make a Project.' : (created.explanation ?? created.detail ?? 'It did not start.');
-        return text(`Onlook could not make the Project, and nothing of it is left. ${why}`, true);
+        const why = created.cause === 'git_not_found' ? 'Hyper UI needs git on this Mac to make a Project.' : (created.explanation ?? created.detail ?? 'It did not start.');
+        return text(`Hyper UI could not make the Project, and nothing of it is left. ${why}`, true);
       }
       const cwd = created.workspace.workspacePath;
       const panels = options.hidePanels === true && (await deps.hidePanels(cwd)) ? ` ${PANELS_HIDDEN}` : '';
@@ -208,8 +208,8 @@ export function blankProjects(deps: BlankProjectDeps) {
         : `${shown.text} The Frame opens ${FIRST_PAGE_ENTRY}${(await untilLive(cwd, shown.frameId)) ? ' and has painted it' : ' and is still loading it'}.`;
       return text(
         `Project: ${cwd}\n` +
-          `Onlook made this folder in its projects folder with your files (${[FIRST_PAGE_ENTRY, ...others].join(', ')}) and opened it in a tab of its own. ` +
-          `${frame} ${STARTER_SERVER_FILE} beside your files is Onlook's server for the folder; leave it as it is.${panels}\n` +
+          `Hyper UI made this folder in its projects folder with your files (${[FIRST_PAGE_ENTRY, ...others].join(', ')}) and opened it in a tab of its own. ` +
+          `${frame} ${STARTER_SERVER_FILE} beside your files is Hyper UI's server for the folder; leave it as it is.${panels}\n` +
           deps.reachFor(kind, cwd),
       );
     },

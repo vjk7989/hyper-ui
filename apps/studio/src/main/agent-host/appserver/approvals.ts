@@ -149,7 +149,7 @@ export function dispatchServerRequest(
 
     case 'item/tool/requestUserInput': {
       if (handlers.onQuestion === undefined) {
-        handlers.respondError(id, 'Onlook does not implement tool user-input requests yet');
+        handlers.respondError(id, 'Hyper UI does not implement tool user-input requests yet');
         return true;
       }
       const raw = record['questions'];
@@ -163,7 +163,7 @@ export function dispatchServerRequest(
     case 'item/tool/call': {
       const tool = str(record['tool']);
       if (tool === undefined || handlers.onHostTool === undefined) {
-        handlers.respondError(id, 'Onlook declares no host tools on this path');
+        handlers.respondError(id, 'Hyper UI declares no host tools on this path');
         return true;
       }
       handlers.onHostTool({
@@ -193,7 +193,7 @@ export function dispatchServerRequest(
         schema?.['type'] !== 'object' || properties === undefined || Object.keys(properties).length !== 0 ||
         (schema['required'] !== undefined && (!Array.isArray(schema['required']) || schema['required'].length !== 0))
       ) {
-        handlers.respondError(id, 'Onlook does not support this connector input request');
+        handlers.respondError(id, 'Hyper UI does not support this connector input request');
         return true;
       }
       handlers.onApproval({
@@ -211,14 +211,14 @@ export function dispatchServerRequest(
       return true;
     }
     case 'account/chatgptAuthTokens/refresh':
-      handlers.respondError(id, 'Onlook does not broker auth tokens; codex owns its own login');
+      handlers.respondError(id, 'Hyper UI does not broker auth tokens; codex owns its own login');
       return true;
     case 'attestation/generate':
-      handlers.respondError(id, 'Onlook does not implement attestation');
+      handlers.respondError(id, 'Hyper UI does not implement attestation');
       return true;
     case 'applyPatchApproval':
     case 'execCommandApproval':
-      handlers.respondError(id, 'Onlook answers the v2 approval methods, not the legacy pair');
+      handlers.respondError(id, 'Hyper UI answers the v2 approval methods, not the legacy pair');
       return true;
 
     default:

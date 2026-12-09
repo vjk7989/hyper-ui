@@ -8,8 +8,6 @@ The root `package.json` names every command, and this file says what each one is
 
 Run this before you open a pull request. It runs the Node version check, `check:secrets`, `check:publication`, `typecheck`, `test:unit`, `test:pty`, `check:strings`, `check:imports`, `check:unused`, `check:scratch`, `check:lint`, `check:react` and `build`, in that order, and stops at the first failure. It needs Node 24 on `PATH`.
 
-CI runs the same scripts as named steps in `.github/workflows/ci.yml`. A check added to one and not the other leaves them out of step.
-
 A pull request whose changes are only Markdown files, test files (`*.test.*`, `*_test.*`, `*.spec.*`, `*_spec.*`, `*.pty.ts`, `*.e2e.ts`, `*.live.ts`) and `__snapshots__` takes the light lane, which `ci-lane.ts` chooses from the files the PR's merge commit changes. It runs every check except `test:unit`, `test:pty`, `check:react` and `build`, then the touched test files and the unit tests that name a changed Markdown file; the Windows runtime job is skipped. Any other file, including test helpers and fixtures, a test that `test:windows` runs, or an error while reading the change, runs everything, and so does every push to `main`. A condition that skips a check tests for the light lane, never for the full one, so an unknown lane runs everything.
 
 ### `check:secrets`
@@ -26,10 +24,6 @@ A shallow checkout passes only when that commit is an ancestor of `HEAD` and eve
 `.gitleaks.toml` extends the scanner's standard rules. Its exceptions match both path and value: sequential test tokens, keyboard accelerators, the public RFC 6455 handshake nonce, and analytics ingest keys at the telemetry call site. Ingest keys can submit events but not read data or manage the account. Inline suppression comments and `.gitleaksignore` are not honoured. A key no specific rule recognises falls to the generic rule, which skips any value containing one of its stopwords (such as `dead` or `feed`), so about one random hex key in 500 passes.
 
 A passing scan doesn't make a leaked credential safe: revoke or rotate it, even after deleting the file.
-
-### `hooks:install`
-
-Sets this clone's `core.hooksPath` to `.githooks`, whose `pre-push` hook runs `check:secrets`, refuses direct pushes to `main`, and refuses to push a revision other than the checked-out `HEAD`. It refuses to replace another hook setup; add the check to that setup instead. To uninstall, run `git config --local --unset core.hooksPath`.
 
 ### `check:publication`
 
@@ -91,7 +85,7 @@ Tests that must run under Node, because Bun doesn't model some runtime behaviour
 
 ### `test:windows`
 
-The tests of code whose behaviour is Windows' own: the dev-server and update-signature tests under Node, then the GitHub import clone tests under Bun, which reach their credential over a different transport there. CI runs them on a Windows runner.
+The tests of code whose behaviour is Windows' own: the dev-server and update-signature tests under Node, then the GitHub import clone tests under Bun, which reach their credential over a different transport there.
 
 ### `test:wide`
 

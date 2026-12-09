@@ -62,11 +62,11 @@ export const studioTheme = defineTheme({
     '--color-background-popover': '#1f1f1f',
     '--color-background-inverted': '#ffffff',
 
-    '--color-accent': 'var(--color-on-dark)',
+    '--color-accent': 'var(--studio-brand)',
     /** The design's `bg/active` #333333 — the same solid ToggleButton's pressed state uses. */
     '--color-accent-muted': 'var(--color-background-gray)',
-    '--color-on-accent': '#000000',
-    '--color-text-accent': 'var(--color-text-primary)',
+    '--color-on-accent': '#ffffff',
+    '--color-text-accent': 'var(--studio-brand-light)',
     '--color-icon-accent': 'var(--color-icon-primary)',
 
     // The only status token set: `--color-error-muted` and the `-red` family keep the base theme's values (REGISTER.md §3).
@@ -347,8 +347,8 @@ export const studioTheme = defineTheme({
        * Hover and press are `background-image` gradients and survive a flat background-color.
        */
       'variant:primary': {
-        backgroundColor: 'var(--color-background-inverted)',
-        color: 'var(--color-on-light)',
+        backgroundColor: 'var(--color-accent)',
+        color: 'var(--color-on-accent)',
       },
       /**
        * The two neutral variants rest grey and go white on hover and active; `primary` and `destructive` keep their ink (REGISTER.md §28).

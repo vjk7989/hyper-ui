@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { frameLinkMarkdown, type WelcomeProject } from '@studio/events';
 import { briefing, type StarterBriefing } from '../../instructions/context.js';
@@ -98,4 +99,9 @@ describe('what a first-run Claude session is told, with every moment on', () => 
       .join('\n\n');
     expect(text).toMatchSnapshot();
   });
+});
+
+it('records no Onlook in any first-run prompt', () => {
+  const recorded = readFileSync(new URL('./__snapshots__/first-run-prompts.test.ts.snap', import.meta.url), 'utf8');
+  expect(recorded.match(/Onlook/g)).toBeNull();
 });

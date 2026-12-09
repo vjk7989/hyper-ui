@@ -81,7 +81,7 @@ for (const provider of ['figma', 'mobbin'] as const) {
         { sender: chrome, senderFrame: chrome.mainFrame },
       ]) {
         await expect(Promise.resolve().then(() => invoke(request as Electron.IpcMainInvokeEvent, payload))).rejects.toThrow(
-          request.sender === chrome ? 'Onlook IPC is not available to this view' : 'Onlook requires a Studio Tab',
+          request.sender === chrome ? 'Hyper UI IPC is not available to this view' : 'Hyper UI requires a Studio Tab',
         );
       }
       expect(command).not.toHaveBeenCalled();

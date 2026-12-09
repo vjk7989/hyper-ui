@@ -93,7 +93,7 @@ export function registerMachineHandlers(): void {
     if (!canChooseFolder()) return 'unavailable';
     const picked = await dialog.showOpenDialog({ title: t('machine.choose.title'), properties: ['openDirectory', 'createDirectory'] });
     if (picked.canceled || !picked.filePaths[0]) return 'canceled';
-    const folder = join(picked.filePaths[0], 'Onlook Projects');
+    const folder = join(picked.filePaths[0], 'Hyper UI Projects');
     if (!canChooseFolder() || !await emptyFolder(folder)) return 'unavailable';
     try {
       await checkProjectsFolder(folder);

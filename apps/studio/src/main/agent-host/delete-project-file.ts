@@ -114,7 +114,7 @@ export function deleteProjectFileTool(onDeleteProjectFile: DeleteProjectFileRepo
       `up to ${MAX_DELETE_PATHS} files. Split larger batches into separate calls. For a single file, path is also accepted. ` +
       'A multi-file call needs explicit approval of that list and no approval is remembered, including for files you created. ' +
       'Use delete_project_file for every project file removal, ' +
-      'not Bash, rm, or another shell command, so Onlook can report the deletion in the changed-files list. ' +
+      'not Bash, rm, or another shell command, so Hyper UI can report the deletion in the changed-files list. ' +
       'Directories, Git metadata, and paths outside the project are refused. ' +
       'A folder the deletion leaves empty is removed with its last file, so recreate it before writing there again. ' +
       'Normal destructive permission approval applies.',
@@ -133,7 +133,7 @@ export function deleteProjectFileTool(onDeleteProjectFile: DeleteProjectFileRepo
       } catch (error) {
         return {
           isError: true,
-          content: [{ type: 'text' as const, text: `Onlook could not delete the project file: ${error instanceof Error ? error.message : String(error)}` }],
+          content: [{ type: 'text' as const, text: `Hyper UI could not delete the project file: ${error instanceof Error ? error.message : String(error)}` }],
         };
       }
     },

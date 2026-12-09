@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { en } from '@studio/i18n/strings';
+import { ONLOOK_DOCS_URL } from '../rail/helpMenu.js';
 import { TipsDialogView } from './TipsDialog.js';
 
 it('renders concurrent Code-on and Code-off dialogs independently', () => {
@@ -35,4 +37,9 @@ it('offers no prompts in a Project shown in place (ONL-3462)', () => {
 
   expect(markup(true)).toContain(prompts);
   expect(markup(false)).not.toContain(prompts);
+});
+
+it('sends its docs link to the same readme as the rail', () => {
+  const source = readFileSync(new URL('./TipsDialog.tsx', import.meta.url), 'utf8');
+  expect(source).toContain(`const DOCS_URL = '${ONLOOK_DOCS_URL}';`);
 });

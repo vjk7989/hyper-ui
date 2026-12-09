@@ -90,7 +90,7 @@ it('says what the fresh page did instead of blaming the Frame’s server', async
   const cases: [CaptureWindowFakeOptions, string][] = [
     [{ image: { empty: true } }, 'rendered nothing to screenshot'],
     [{ image: { width: 100 } }, 'instead of the Frame’s saved'],
-    [{ url: 'about:blank' }, 'navigated somewhere Onlook will not screenshot'],
+    [{ url: 'about:blank' }, 'navigated somewhere Hyper UI will not screenshot'],
   ];
   for (const [options, expected] of cases) {
     const fake = captureWindowFake(options);

@@ -50,7 +50,7 @@ describe('open_folder (ONL-3462)', () => {
     const reply = await openFolder(FOLDER, rig.ports);
 
     expect(reply.isError).toBe(true);
-    expect(reply.text).toContain('Onlook changed nothing');
+    expect(reply.text).toContain('Hyper UI changed nothing');
     expect(rig.asked).toEqual([]);
   });
 

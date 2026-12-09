@@ -18,13 +18,13 @@ export function elementProbeScript(selector: string): string {
 }
 
 export function elementFound(result: EvaluateResult): ElementFound {
-  if (!result.ok) return { found: false, why: `Onlook could not look inside the Frame: ${result.reason}` };
-  if (!('value' in result)) return { found: false, why: 'The Frame navigated while Onlook looked for the element.' };
+  if (!result.ok) return { found: false, why: `Hyper UI could not look inside the Frame: ${result.reason}` };
+  if (!('value' in result)) return { found: false, why: 'The Frame navigated while Hyper UI looked for the element.' };
   let parsed: { invalid?: boolean; missing?: boolean; tag?: string; text?: string };
   try {
     parsed = JSON.parse(result.value) as typeof parsed;
   } catch {
-    return { found: false, why: 'Onlook could not read what the Frame answered.' };
+    return { found: false, why: 'Hyper UI could not read what the Frame answered.' };
   }
   if (parsed.invalid === true) return { found: false, why: 'That selector is not valid CSS.' };
   if (parsed.missing === true || parsed.tag === undefined) return { found: false, why: 'No element in the Frame matches that selector.' };

@@ -160,6 +160,6 @@ export function readMergeCompleted(): boolean {
 // Throws: the caller merges only after the marker is written, so an unwritable disk fails closed.
 export function markMergeCompleted(): void {
   if (!writeStateFile(mergeMarkerPath(), 1, { mergedAt: new Date().toISOString() })) {
-    throw new Error('merge marker requires a newer Onlook build');
+    throw new Error('merge marker requires a newer Hyper UI build');
   }
 }

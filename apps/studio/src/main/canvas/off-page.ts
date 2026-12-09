@@ -69,7 +69,7 @@ export function captureOffPageFrame(node: CanvasNode, worktreePath: string, sign
           if (signal.aborted || contents.isDestroyed()) throw new OffPageCaptureFailure('The fresh screenshot stopped before the Artifact’s page loaded.');
           url = new URL(artifactPageUrl(node.content.artifactId, pagePath)).href;
         }
-        if (!allowed(url)) throw new OffPageCaptureFailure('Onlook would not load the Frame’s saved URL for a fresh screenshot: another project holds that port, or the address is not HTTP or HTTPS.');
+        if (!allowed(url)) throw new OffPageCaptureFailure('Hyper UI would not load the Frame’s saved URL for a fresh screenshot: another project holds that port, or the address is not HTTP or HTTPS.');
         await contents.loadURL(url);
       },
       paint: async () => {
@@ -81,7 +81,7 @@ export function captureOffPageFrame(node: CanvasNode, worktreePath: string, sign
         const actual = image.getSize();
         if (image.isEmpty()) throw new OffPageCaptureFailure('The fresh page rendered nothing to screenshot.');
         if (actual.width !== size.width || actual.height !== size.height) throw new OffPageCaptureFailure(`The fresh page rendered at ${String(actual.width)}×${String(actual.height)} instead of the Frame’s saved ${String(size.width)}×${String(size.height)}.`);
-        if (!allowed(contents.getURL())) throw new OffPageCaptureFailure('The fresh page navigated somewhere Onlook will not screenshot — another project holds that port, or it is not HTTP or HTTPS — so the image was discarded.');
+        if (!allowed(contents.getURL())) throw new OffPageCaptureFailure('The fresh page navigated somewhere Hyper UI will not screenshot — another project holds that port, or it is not HTTP or HTTPS — so the image was discarded.');
         return image.toPNG().toString('base64');
       },
       dispose: () => {
