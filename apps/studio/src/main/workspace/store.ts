@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { app } from 'electron';
 import {
   isInPlaceWorkspace,
+  type AcpAgentId,
   type DisplayNameSource,
   type HarnessId,
   type HeldOrigin,
@@ -88,6 +89,8 @@ export interface ProjectRecord extends WorkspaceCreated {
   archivedAt?: string;
   /** Absent until the Project's agent first answers; then the Settings default no longer moves it (ONL-2914). */
   harness?: HarnessId;
+  /** Which CLI runs the Project when `harness` is `acp`. */
+  acpAgent?: AcpAgentId;
   /** Present only on a Project GitHub import cloned; it names that Project in every notification (ONL-3182). */
   githubImport?: GithubImportRecord;
 }
@@ -416,13 +419,16 @@ export function touchProject(path: string): void {
 }
 
 // An unknown path is ignored, as in `touchProject`.
-export function setProjectHarness(path: string, harness: HarnessId): void {
+export function setProjectHarness(path: string, harness: HarnessId, acpAgent?: AcpAgentId): void {
   const key = normalizePath(path);
-  if (domain.read().workspaces[key]?.harness === harness) return;
+  const agent = harness === 'acp' ? acpAgent : undefined;
+  const current = domain.read().workspaces[key];
+  if (current?.harness === harness && current.acpAgent === agent) return;
   domain.update((state) => {
     const existing = state.workspaces[key];
     if (!existing) return state;
-    return { ...state, workspaces: { ...state.workspaces, [key]: { ...existing, harness } } };
+    const { acpAgent: _previous, ...rest } = existing;
+    return { ...state, workspaces: { ...state.workspaces, [key]: { ...rest, harness, ...(agent === undefined ? {} : { acpAgent: agent }) } } };
   });
 }
 

@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 import { isBillingFailure, type AgentConnection, type AgentConnectionStatus, type AgentProbeRequest } from '@studio/events';
 import { claudeChildEnv } from '../claude/env.js';
+import { claudeKeyedEnv } from '../engines/key-env.js';
 import { claudeExecutablePath } from './cli-path.js';
 import { devSwitches } from '../env/dev-switches.js';
 
@@ -68,7 +69,7 @@ export async function probeConnection(graceMs = 2_500, signal?: AbortSignal): Pr
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
 
   // `userEnvSync()` here answers `cli_missing` under a Finder launch that beats the login-shell capture (ONL-1948).
-  const env = await claudeChildEnv();
+  const env = claudeKeyedEnv(await claudeChildEnv());
   if (signal?.aborted) return { status: 'unknown' };
 
   const abort = new AbortController();

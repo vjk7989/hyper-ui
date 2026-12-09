@@ -4,12 +4,15 @@ import { join } from 'node:path';
 import { cleanupTempFixtures, makeStateRoot } from '@studio/fixtures';
 
 const {
+  forgetProjectSessions,
   forgetSession,
   harnessKey,
   planSession,
+  rememberAcpSession,
   rememberAppServerThread,
   rememberSession,
   resetSessionsCache,
+  storedAcpSession,
   storedAppServerThread,
 } = await import('./sessions.js');
 
@@ -96,5 +99,36 @@ describe('forgetSession', () => {
     resetSessionsCache();
 
     expect(storedAppServerThread(a)).toBeUndefined();
+  });
+});
+
+describe('the stored ACP session', () => {
+  it('belongs to the agent that made it: another agent finds none', () => {
+    rememberAcpSession(a, 'opencode', 'acp-opencode');
+    expect(storedAcpSession(a, 'gemini')).toBeUndefined();
+    expect(storedAcpSession(a, 'opencode')).toBe('acp-opencode');
+  });
+
+  it('is replaced, not shared, when the Project moves to another agent', () => {
+    rememberAcpSession(a, 'gemini', 'acp-gemini');
+    rememberAcpSession(a, 'opencode', 'acp-opencode');
+    expect(storedAcpSession(a, 'gemini')).toBeUndefined();
+    expect(storedAcpSession(a, 'opencode')).toBe('acp-opencode');
+  });
+
+  it('is none for a Project that never stored one', () => {
+    rememberAcpSession(b, 'gemini', 'acp-b');
+    expect(storedAcpSession(a, 'gemini')).toBeUndefined();
+  });
+
+  it('is forgotten with the Project, on disk, and a late write cannot bring it back', () => {
+    rememberAcpSession(a, 'gemini', 'acp-gemini');
+    rememberAcpSession(b, 'gemini', 'acp-b');
+    forgetProjectSessions(a);
+    expect(storedKeys()).not.toContain(harnessKey(a, 'acp'));
+    expect(storedAcpSession(a, 'gemini')).toBeUndefined();
+    rememberAcpSession(a, 'gemini', 'late');
+    expect(storedAcpSession(a, 'gemini')).toBeUndefined();
+    expect(storedAcpSession(b, 'gemini')).toBe('acp-b');
   });
 });

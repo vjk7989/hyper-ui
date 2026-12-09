@@ -1,5 +1,6 @@
 import type { ElementEvidence } from './elements.js';
 import type { HarnessId, ModelSelection } from './models.js';
+import type { AcpAgentId } from './engines.js';
 import type { PenVerdict } from './pen.js';
 
 export type ToolKind =
@@ -236,6 +237,7 @@ export type StudioEvent =
       modelSelection?: ModelSelection;
       /** Absent means Claude: the Agent SDK withholds `system:init` until the first prompt. */
       harnessId?: HarnessId;
+      acpAgent?: AcpAgentId;
       sdkSessionId?: string;
       tools?: string[];
       permissionMode?: PermissionMode;
@@ -536,7 +538,7 @@ export type ClientCommand =
   /** Archives the conversation and forgets the stored record, so the next session is fresh (ONL-2198). */
   | { type: 'session.newChat' }
   /** Moves only this Project to the other agent, through a new chat; the old one is archived (ONL-2903). */
-  | { type: 'session.switchHarness'; harness: HarnessId; entry: AgentSwitchEntry }
+  | { type: 'session.switchHarness'; harness: HarnessId; acpAgent?: AcpAgentId; entry: AgentSwitchEntry }
   | { type: 'skills.refresh' }
   | { type: 'connectors.add'; provider: import('./connectors.js').FeaturedConnector }
   | { type: 'connectors.act'; id: string }
@@ -612,6 +614,7 @@ export interface AgentConnection {
   detail?: string;
   /** Absent reads as Claude (ONL-2108). */
   harness?: HarnessId;
+  acpAgent?: AcpAgentId;
 }
 
 export interface AgentStateEvent {
@@ -773,6 +776,7 @@ export interface SessionState {
   unknownEventTypes?: string[];
   cwd?: string;
   harnessId?: HarnessId;
+  acpAgent?: AcpAgentId;
   modelSelection: ModelSelection;
   permissionMode?: PermissionMode;
   /** What the composer may offer; empty until a backend publishes its set (ONL-2190). */

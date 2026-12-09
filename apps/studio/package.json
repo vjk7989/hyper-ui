@@ -1,7 +1,7 @@
 {
   "name": "@studio/app",
   "productName": "Hyper UI",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Hyper UI: a desktop app for designing on your own codebase with an AI agent.",
@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "@electron/fuses": "2.1.3",
+    "@agentclientprotocol/sdk": "2.12.1",
     "@astryxdesign/core": "0.1.9",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-markdown": "^6.5.2",

@@ -21,7 +21,7 @@ export interface SelectedDefaults {
 }
 
 export function selectedDefaults(defaults: SettingsDefaults, harness: HarnessId): SelectedDefaults {
-  const held = defaults[harness];
+  const held = harness === 'acp' ? undefined : defaults[harness];
   const options = held?.models ?? [];
   const model = held?.model ?? null;
   return { model, effort: held?.effort ?? null, options, levels: effortLevelsFor(options, model) };

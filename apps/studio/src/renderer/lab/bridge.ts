@@ -359,7 +359,13 @@ const answers: Omit<StudioBridge, Inert> & Partial<Pick<StudioBridge, Inert>> = 
 
   // The first-run tour shows only under `?tour`, so the lab opens on the editor otherwise.
   settingsState: async () => (new URLSearchParams(window.location.search).has('tour') ? {} : { tourSeen: true }),
-  settingsSetHarness: async ({ harness }) => ({ harness }),
+  settingsSetHarness: async ({ harness, acpAgent }) => ({ harness, ...(acpAgent === undefined ? {} : { acpAgent }) }),
+  enginesDetect: async () => [],
+  enginesTest: async () => ({ outcome: 'ok', elapsedMs: 0 }),
+  keysTest: async () => ({ outcome: 'ok', elapsedMs: 0 }),
+  keysList: async () => [],
+  keysSave: async () => ({ ok: false, reason: 'encryption-unavailable' }),
+  keysRemove: async () => [],
   settingsSetCodePanel: async (experimentalCodePanel) => ({ experimentalCodePanel }),
   settingsSetAnalytics: async (analyticsEnabled) => ({ analyticsEnabled }),
   settingsSetNotificationSound: async (notificationSound) => ({ notificationSound }),

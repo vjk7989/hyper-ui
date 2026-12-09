@@ -30,7 +30,7 @@ function AgentMenu({ state }: { state: string }): React.JSX.Element {
   return <div ref={root} style={{ width: 360, height: state === 'default' ? 100 : 430, padding: 'var(--spacing-4)' }}>
     <style>{'[data-switch-hover="true"] { background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)); }'}</style>
     <ModelEffortMenu icon={modelMarkIcon('claude')} label={controls.combinedLabel} size={18} testId="chat-model-effort" modelRows={controls.modelRows} isDisabled={controls.isDisabled}
-      agentAction={{ harness: 'codex', ready: state !== 'setup', isDisabled: state === 'busy' || state === 'switching', onClick: noop }} />
+      agentActions={[{ target: { harness: 'codex' }, ready: state !== 'setup', isCurrent: false, isDisabled: state === 'busy' || state === 'switching', onClick: noop }]} />
   </div>;
 }
 

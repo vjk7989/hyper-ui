@@ -119,9 +119,13 @@ export function findModelChoice(
   );
 }
 
-export type HarnessId = 'claude' | 'codex';
+export type HarnessId = SignInHarnessId | 'acp';
 
-export const HARNESS_IDS = ['claude', 'codex'] as const satisfies readonly HarnessId[];
+export const HARNESS_IDS = ['claude', 'codex', 'acp'] as const satisfies readonly HarnessId[];
+
+export type SignInHarnessId = 'claude' | 'codex';
+
+export const SIGN_IN_HARNESS_IDS = ['claude', 'codex'] as const satisfies readonly SignInHarnessId[];
 
 export function isHarnessId(value: unknown): value is HarnessId {
   return HARNESS_IDS.some((id) => id === value);

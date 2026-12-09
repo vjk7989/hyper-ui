@@ -1,5 +1,6 @@
 import type { EffortLevel, ModelChoice } from './events.js';
-import type { HarnessId } from './models.js';
+import type { HarnessId, SignInHarnessId } from './models.js';
+import type { AcpAgentId } from './engines.js';
 import type { NotificationSoundPreference } from './notification-sounds.js';
 import type { NotificationPreference } from './notifications.js';
 
@@ -11,6 +12,7 @@ export interface SettingsState {
   notificationSound?: NotificationSoundPreference;
   /** Absent means no default anywhere; never inferred into `claude`, so the pane can tell "chose Claude" from "never chose" (ONL-2120). */
   harness?: HarnessId;
+  acpAgent?: AcpAgentId;
   /** Absent means unresolved, so every broadcast carries it and no live view resurrects a resolved card (ONL-2443). */
   discoverCtaResolved?: boolean;
   agentSetupCardResolved?: boolean;
@@ -36,6 +38,8 @@ export function tipsBaseline(value: unknown): TipsBaseline | undefined {
 
 export interface SetHarnessRequest {
   harness: HarnessId;
+  acpAgent?: AcpAgentId;
+  source?: 'onboarding' | 'settings' | 'composer';
 }
 
 export interface HarnessDefaults {
@@ -44,7 +48,7 @@ export interface HarnessDefaults {
   models: ModelChoice[];
 }
 
-export type SettingsDefaults = Record<HarnessId, HarnessDefaults>;
+export type SettingsDefaults = Record<SignInHarnessId, HarnessDefaults>;
 
 /** Absent leaves the field alone; `null` clears it. */
 export interface DefaultPatch {

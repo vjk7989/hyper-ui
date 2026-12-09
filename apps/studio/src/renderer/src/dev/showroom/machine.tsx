@@ -1,4 +1,4 @@
-import { MACHINE_CHECK_IDS, type HarnessId, type MachineCheck, type MachineCheckId, type MachineFailureCause, type MachineSnapshot } from '@studio/events';
+import { MACHINE_CHECK_IDS, type SignInHarnessId, type MachineCheck, type MachineCheckId, type MachineFailureCause, type MachineSnapshot } from '@studio/events';
 import { MachineStepView } from '../../onboarding/MachineStep.js';
 import type { MachineRecovery } from '../../onboarding/machine-rows.js';
 import type { StringKey } from '@studio/i18n';
@@ -33,7 +33,7 @@ function Still({ cause, failures, platform = 'mac', pending = false, unanswered 
   split?: boolean;
   /** The prototype's own window, for a still that sits beside its frames. */
   proto?: boolean;
-  agents?: readonly HarnessId[];
+  agents?: readonly SignInHarnessId[];
 }): React.JSX.Element {
   const id = cause === 'workspace_not_writable' || cause === 'permission_denied' || cause === 'disk_full' ? 'workspace' : cause === 'no_free_port' ? 'port' : cause === 'helper_failed' ? 'helper' : 'git';
   const failed = failures ?? (cause === undefined ? {} : { [id]: cause });

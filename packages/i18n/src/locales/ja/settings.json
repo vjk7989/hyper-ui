@@ -40,5 +40,10 @@
   "settings.defaultEffort.label": "思考の深さ",
   "settings.defaultEffort.none": "このモデルでは利用できません。",
   "settings.agentApps.title": "エージェントアプリ",
+  "settings.engines.title": "コーディングエージェント",
+  "settings.engines.refresh": "再検出",
+  "settings.engines.keysTitle": "API キー",
+  "settings.engines.addKey": "キーを追加",
+  "settings.engines.removeKey": "削除",
   "settings.agentApps.connect": "エージェントアプリを接続"
 }

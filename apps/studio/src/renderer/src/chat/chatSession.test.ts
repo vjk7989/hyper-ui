@@ -347,6 +347,20 @@ describe('agent switch', () => {
     expect(did).toEqual(['refusedHere', 'refusedHere', 'command claude menu']);
   });
 
+  test('a manual switch to an ACP agent asks main for acp from the menu, naming the agent', () => {
+    const { chat, did } = open();
+    const command: SwitchSurfaces['command'] = (harness, source, acpAgent) => { did.push(`command ${harness} ${source} ${acpAgent}`); return new Promise(() => {}); };
+    chat.switchTo('acp', true, undefined, true, asking(did, new Promise(() => {}), { command }), 'gemini');
+    expect(did).toEqual(['command acp menu gemini']);
+  });
+
+  test('an ACP agent that is not ready opens no setup and asks main nothing', () => {
+    const { chat, now, did } = open();
+    chat.switchTo('acp', false, undefined, true, asking(did, new Promise(() => {})), 'gemini');
+    expect(did).toEqual([]);
+    expect(now().switch).toBe('idle');
+  });
+
   test('a second ask, an ask while busy, and an agent that is not ready ask main nothing', () => {
     const { chat, now, did } = open();
     chat.switchTo('codex', true, undefined, true, asking(did, new Promise(() => {}), { facts: { current: { workspacePath: '/project', busy: true } } }));

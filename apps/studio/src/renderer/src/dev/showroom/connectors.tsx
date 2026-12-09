@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { emptyState, type AgentConnector, type ConnectorInventory, type HarnessId, type PermissionMode, type TranscriptItem } from '@studio/events';
+import { emptyState, type AgentConnector, type ConnectorInventory, type SignInHarnessId, type PermissionMode, type TranscriptItem } from '@studio/events';
 import { ChatPanel, ToolCalls } from '@studio/chat-ui';
 import { CHAT_FIXTURE_STRINGS, tool } from '../ChatFixture.js';
 import { ConnectorsMenu } from '../../chat/connectors/ConnectorsMenu.js';
@@ -91,7 +91,7 @@ const FIGMA = (state: AgentConnector['state'], extra: Partial<AgentConnector> = 
 const MOBBIN = (state: AgentConnector['state'], extra: Partial<AgentConnector> = {}): AgentConnector => ({ id: 'mobbin', name: 'Mobbin', featured: 'mobbin', state, ...extra });
 
 /** The approved design's states, one story per frame of its states round, so a frame and its build can sit side by side (ONL-3193). */
-const DESIGN_STATES: { id: string; agent?: HarnessId; servers?: AgentConnector[]; expanded?: boolean }[] = [
+const DESIGN_STATES: { id: string; agent?: SignInHarnessId; servers?: AgentConnector[]; expanded?: boolean }[] = [
   { id: 'S1' },
   { id: 'S2', servers: QUIET_TOOLS },
   { id: 'S3', servers: [FIGMA('connected'), ...ACCOUNT_TOOLS] },

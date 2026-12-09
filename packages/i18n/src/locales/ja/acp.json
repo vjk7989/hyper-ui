@@ -1,0 +1,10 @@
+{
+  "acp.session.reset": "このコーディングエージェントは新しいセッションを開始したため、上の会話を覚えていません。",
+  "acp.error.failedToStart": "コーディングエージェントを起動できませんでした。",
+  "acp.error.notFound": "コーディングエージェントが見つかりませんでした。インストールされているか確認してください。",
+  "acp.error.signIn": "続行するには、コーディングエージェントにサインインしてください。",
+  "acp.error.stoppedUnexpectedly": "コーディングエージェントが予期せず終了しました。",
+  "acp.error.stopped.maxTokens": "返信の上限に達したため、コーディングエージェントが中断しました。",
+  "acp.error.stopped.maxTurnRequests": "1 回のターンで実行できる手順の上限に達したため、コーディングエージェントが中断しました。",
+  "acp.error.stopped.refusal": "コーディングエージェントが続行を断りました。"
+}

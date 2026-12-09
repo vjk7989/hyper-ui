@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { CLAUDE_LOGIN_COMMAND, type ClaudeSetupState, type ClaudeSetupVerdict, type CodexSetupState, type HarnessId } from '@studio/events';
+import { CLAUDE_LOGIN_COMMAND, type ClaudeSetupState, type ClaudeSetupVerdict, type CodexSetupState, type SignInHarnessId } from '@studio/events';
 import { CHATGPT_SETUP_STATES, CLAUDE_SETUP_STATES, type SetupState } from '@studio/onboarding-ui/state';
 import { dialogPurposeFor, disabledActionsFor, mappedSetupFor, SetupDialogController, type SetupDialogFacts } from './dialog.js';
 import type { MappedSetup } from '../agents/mapping.js';
@@ -81,7 +81,7 @@ interface Rig {
   switched: number;
 }
 
-function rig(harness: HarnessId, clipboard = '', options: { canSwitch?: boolean; terminalFails?: boolean } = {}): Rig {
+function rig(harness: SignInHarnessId, clipboard = '', options: { canSwitch?: boolean; terminalFails?: boolean } = {}): Rig {
   const h: Rig = { controller: undefined as unknown as SetupDialogController, closed: 0, clipboard, written: [], terminalOpens: 0, terminalFailures: 0, switched: 0 };
   h.controller = new SetupDialogController({
     harness,
@@ -112,8 +112,8 @@ function rig(harness: HarnessId, clipboard = '', options: { canSwitch?: boolean;
   return h;
 }
 
-const mapped = (harness: HarnessId): MappedSetup => mappedSetupFor(harness, facts(), strings);
-const state = (harness: HarnessId): SetupState => mapped(harness).state;
+const mapped = (harness: SignInHarnessId): MappedSetup => mappedSetupFor(harness, facts(), strings);
+const state = (harness: SignInHarnessId): SetupState => mapped(harness).state;
 
 const settle = async (): Promise<void> => {
   await Promise.resolve();

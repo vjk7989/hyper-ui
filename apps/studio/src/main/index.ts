@@ -51,6 +51,8 @@ import { t } from '@studio/i18n';
 import { anyUnsavedCode } from './code/dirty.js';
 import { registerCodeHandlers } from './code/index.js';
 import { flushComposerDrafts, registerDraftsHandlers } from './drafts/index.js';
+import { registerEngines } from './engines/index.js';
+import { systemCipher } from './engines/system-cipher.js';
 import { registerSettingsHandlers } from './settings/index.js';
 import { stampTipsBaseline } from './settings/state.js';
 import { projectCount, refreshWorkspaceAvailability } from './workspace/store.js';
@@ -449,6 +451,7 @@ void app.whenReady().then(() => {
   registerCodeHandlers();
   stampTipsBaseline(projectCount);
   registerSettingsHandlers();
+  registerEngines(systemCipher);
   registerReportHandlers();
   // Before the agent host, whose tools write through the canvas host (ONL-1993).
   registerCanvasHandlers();

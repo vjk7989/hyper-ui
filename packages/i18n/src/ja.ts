@@ -1,3 +1,4 @@
+import acp from './locales/ja/acp.json' with { type: 'json' };
 import agent from './locales/ja/agent.json' with { type: 'json' };
 import agentStatus from './locales/ja/agentStatus.json' with { type: 'json' };
 import app from './locales/ja/app.json' with { type: 'json' };
@@ -11,6 +12,7 @@ import cloudUpdate from './locales/ja/cloudUpdate.json' with { type: 'json' };
 import code from './locales/ja/code.json' with { type: 'json' };
 import codebase from './locales/ja/codebase.json' with { type: 'json' };
 import diag from './locales/ja/diag.json' with { type: 'json' };
+import engines from './locales/ja/engines.json' with { type: 'json' };
 import errorBoundary from './locales/ja/errorBoundary.json' with { type: 'json' };
 import firstRun from './locales/ja/firstRun.json' with { type: 'json' };
 import frame from './locales/ja/frame.json' with { type: 'json' };
@@ -42,6 +44,6 @@ import { edition } from './edition/cloud.js';
 import type { StringKey } from './strings.js';
 
 export const ja: Readonly<Partial<Record<StringKey, string>>> = {
-  ...agent, ...agentStatus, ...app, ...appRun, ...artifact, ...astryx, ...blank, ...canvas, ...chat, ...cloudUpdate, ...code, ...codebase, ...diag, ...errorBoundary, ...firstRun, ...frame, ...github, ...gitStatus, ...machine, ...menu, ...notifications, ...onboarding, ...project, ...projects, ...projectSetup, ...quit, ...rail, ...report, ...reset, ...settings, ...setup, ...sidebar, ...tabs, ...taskManager, ...telemetry, ...tips, ...topbar, ...tour, ...update, ...workspace,
+  ...acp, ...agent, ...agentStatus, ...app, ...appRun, ...artifact, ...astryx, ...blank, ...canvas, ...chat, ...cloudUpdate, ...code, ...codebase, ...diag, ...engines, ...errorBoundary, ...firstRun, ...frame, ...github, ...gitStatus, ...machine, ...menu, ...notifications, ...onboarding, ...project, ...projects, ...projectSetup, ...quit, ...rail, ...report, ...reset, ...settings, ...setup, ...sidebar, ...tabs, ...taskManager, ...telemetry, ...tips, ...topbar, ...tour, ...update, ...workspace,
   ...edition.ja,
 };

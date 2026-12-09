@@ -12,6 +12,17 @@ const strings = {
   connectionCodexUnauthedAction: 'Sign in',
 } as ChatStrings;
 
+describe('an acp connection', () => {
+  test('shows the generic error with its detail, no Claude copy and no remedy', () => {
+    const acpStrings = { ...strings, errorTitle: 'Something went wrong', connectionMissingTitle: 'Claude couldn’t start', connectionErrorTitle: 'Cannot reach Claude' } as ChatStrings;
+    const html = renderToStaticMarkup(<NoConnection connection={{ status: 'cli_missing', harness: 'acp', detail: 'gemini not found' }} strings={acpStrings} onRemedy={() => {}} />);
+    expect(html).toContain('Something went wrong');
+    expect(html).toContain('gemini not found');
+    expect(html).not.toContain('Claude');
+    expect(html).not.toContain('chat-connection-remedy');
+  });
+});
+
 describe('the connection remedy', () => {
   test('an unusable install offers setup', () => {
     const html = renderToStaticMarkup(<NoConnection connection={{ status: 'cli_missing', harness: 'codex' }} strings={strings} onRemedy={() => {}} />);

@@ -1,5 +1,5 @@
 import type { IconType } from '@astryxdesign/core/Icon';
-import type { HarnessId } from '@studio/events';
+import type { AcpAgentId, AgentCatalogId, HarnessId } from '@studio/events';
 import type { LucideIcon, LucideProps } from 'lucide-react';
 import { AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bot, BrainCircuit, BringToFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CirclePlay, CircleQuestionMark, CircleStop, Clock, CloudDownload, CloudUpload, Code, Command, Copy, Cpu, Ellipsis, FilePlus, Files, Focus, Folder, FolderPlus, GitBranch, GitFork, GitMerge, Hand, ImagePlus, Images, Info, LayoutGrid, Lightbulb, LoaderCircle, LogOut, Maximize, MessageCircleQuestionMark, Minus, Monitor, Mouse, MousePointer2, MousePointerClick, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose, PanelTop, Paperclip, Pause, Pencil, Play, Plug, Plus, Redo2, RotateCw, Ruler, Search, SendToBack, Server, Settings, Shapes, Share, Smartphone, Sparkles, SquareCode, SquareDashed, SquareMousePointer, SquarePen, SquareTerminal, Star, Tablet, Terminal, Trash2, TriangleAlert, Type, Undo2, Volume2, VolumeOff, Waypoints, X, Zap, ZoomIn, ZoomOut } from 'lucide-react';
 
@@ -98,10 +98,27 @@ export const ElementPickerIcon = glyph(MousePointerClick, 'ElementPickerIcon');
 // ONBOARDING — the agent row, in the design's own order, and the import-source row.
 export const ClaudeMarkIcon = glyph(Bot, 'ClaudeMarkIcon');
 export const OpenAiMarkIcon = glyph(BrainCircuit, 'OpenAiMarkIcon');
-export const OpenCodeMarkIcon = glyph(SquareTerminal, 'OpenCodeMarkIcon');
+const OpenCodeMarkIcon = glyph(SquareTerminal, 'OpenCodeMarkIcon');
 
-/** The mark for the runtime this session runs. Each arm returns a module-level glyph, so slot props do not see a new component per render. Absence reads as Claude, matching `SessionState.harnessId`. */
-export function modelMarkIcon(harnessId: HarnessId | undefined): IconType {
+const TerminalAgentMarkIcon = glyph(Terminal, 'TerminalAgentMarkIcon');
+
+/** The mark for a detected CLI. Claude and OpenAI keep their marks, opencode its own, every other CLI one terminal glyph. */
+export function engineMarkIcon(id: AgentCatalogId): IconType {
+  switch (id) {
+    case 'claude':
+      return ClaudeMarkIcon;
+    case 'codex':
+      return OpenAiMarkIcon;
+    case 'opencode':
+      return OpenCodeMarkIcon;
+    default:
+      return TerminalAgentMarkIcon;
+  }
+}
+
+/** The mark for the runtime this session runs. Each arm returns a module-level glyph, so slot props do not see a new component per render. Absence reads as Claude, matching `SessionState.harnessId`; acp never does. */
+export function modelMarkIcon(harnessId: HarnessId | undefined, acpAgent?: AcpAgentId): IconType {
+  if (harnessId === 'acp') return acpAgent === undefined ? TerminalAgentMarkIcon : engineMarkIcon(acpAgent);
   return harnessId === 'codex' ? OpenAiMarkIcon : ClaudeMarkIcon;
 }
 

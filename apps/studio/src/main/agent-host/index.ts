@@ -9,7 +9,11 @@ import { MAX_ARTIFACT_RASTER_PIXELS } from '../artifacts/assets.js';
 import { artifactGrantSessionId, artifactSessionGrants, rememberArtifactSessionGrant } from '../artifacts/grants.js';
 import type { ArtifactToolReport } from './artifact-tools.js';
 import { ARTIFACT_TOOL_NAMES } from './tool-names.js';
-import type { ArtifactToolResult, DebugArtifactToolRequest } from '@studio/events';
+import type { AcpAgentId, ArtifactToolResult, ConnectionTest, DebugArtifactToolRequest } from '@studio/events';
+import { settingsAcpAgent } from '../settings/state.js';
+import { probeAcp } from './acp/probe.js';
+import { createAcpSession } from './acp/index.js';
+import { engineSelection, storedKeyFor } from '../engines/key-env.js';
 import { electronImageOps } from '../canvas/thumbnail/compose.js';
 import { handle } from '../ipc/bridge.js';
 import { flagOn } from '../flags/index.js';
@@ -172,7 +176,9 @@ import {
   forgetSession,
   harnessIdOf,
   planSession,
+  rememberAcpSession,
   rememberSession,
+  storedAcpSession,
   storedAppServerThread,
   storedHarness,
   type SessionHarness,
@@ -217,7 +223,7 @@ import { IdleProcesses } from './idle-process.js';
 import { invalidateImageGc } from '../images/gc-epoch.js';
 import { liveCanvasImageIds } from '../canvas/index.js';
 import { codexRoot, createAppServerSession, selectedHarness } from './appserver/index.js';
-import { bindProjectHarness, onlyClaudeRuns, prefetchProjectHarness, projectHarness } from './project-harness.js';
+import { bindProjectHarness, onlyClaudeRuns, prefetchProjectHarness, projectAcpAgent, projectHarness } from './project-harness.js';
 import { hasAgentAnswer } from './transcript-protocol.js';
 import { hasUserMessage } from './user-message.js';
 import { devSwitches } from '../env/dev-switches.js';
@@ -276,6 +282,13 @@ function backendState(session: AgentBackend | undefined): BackendState {
       : { questionParkedSince: session.questionParkedSince }),
     turnWaitedMs: session?.turnWaitedMs ?? 0,
   };
+}
+
+async function probeAcpConnection(): Promise<AgentConnection> {
+  const acpAgent = settingsAcpAgent();
+  if (acpAgent === undefined) return { status: 'unknown', harness: 'acp' };
+  const test: ConnectionTest = await probeAcp(acpAgent);
+  return { status: test.outcome === 'ok' ? 'ok' : test.outcome === 'missing' ? 'cli_missing' : 'error', harness: 'acp', acpAgent };
 }
 
 /** Its own owner: a result or a cancel applies only while this object is still `probeRun`. */
@@ -831,6 +844,14 @@ export class AgentHost {
         this.holdCodexRefusal();
         return;
       }
+      if (harness === 'acp' && connection.status !== 'ok') {
+        // One Project's agent being absent or signed out is not the machine's verdict.
+        const key = projectKey(cwd);
+        this.own.set(key, { cwd, harness, connection });
+        if (connection.status === 'cli_missing') this.stale.add(key);
+        views.routeTo(cwd, IPC_EMIT.agentConnection, connection);
+        return;
+      }
       if (connection.status !== 'error' && connection.status !== 'ok') {
         if (harness === 'appserver' && connection.status === 'cli_missing') {
           const key = projectKey(cwd);
@@ -935,6 +956,11 @@ export class AgentHost {
       await prefetchProjectHarness(cwd);
       const harness = projectHarness(cwd);
       let connection: AgentConnection;
+      if (harness === 'acp') {
+        connection = { status: 'cli_missing', harness, acpAgent: projectAcpAgent(cwd) };
+        this.own.set(projectKey(cwd), { cwd, harness: storedHarness(harness), connection });
+        return connection;
+      }
       try {
         await checkWslTools(cwd, ['git', 'node', harness === 'codex' ? 'codex' : 'claude']);
         connection = { status: 'ok', harness };
@@ -965,7 +991,9 @@ export class AgentHost {
         const runtime = runtimeOfAsker ?? this.defaultHarness();
         const result = await (runtime === 'appserver'
           ? Promise.resolve(probeCodexConnection(codexSetupStatus(), codexRoot()))
-          : this.checkClaudeConnection(abort.signal));
+          : runtime === 'acp'
+            ? probeAcpConnection()
+            : this.checkClaudeConnection(abort.signal));
         if (this.probeRun !== run) return this.machine;
         this.probed = result;
         this.emitMachine(result, runtime);
@@ -1072,10 +1100,11 @@ export class AgentHost {
   }
 
   /** `newChat`'s order, with this Project's agent written between the stop and the start (ONL-2903). */
-  private async switchHarness(cwd: string, harness: HarnessId, entry: AgentSwitchEntry): Promise<boolean> {
+  private async switchHarness(cwd: string, harness: HarnessId, entry: AgentSwitchEntry, acpAgent?: AcpAgentId): Promise<boolean> {
     const live = this.sessions.get(cwd);
     if (live === undefined || live.isStreaming) return false;
-    if (live.harness === storedHarness(harness)) return false;
+    if (harness === 'acp' && acpAgent === undefined) return false;
+    if (live.harness === storedHarness(harness) && (harness !== 'acp' || projectAcpAgent(cwd) === acpAgent)) return false;
     // A pin outranks the Project's own agent, so the switch could only restart the same one.
     const pinned = pinnedHarness();
     if (pinned !== undefined && pinned !== harness) return false;
@@ -1096,12 +1125,13 @@ export class AgentHost {
         forgetSession(cwd, stored);
       }
       await this.stopSession(cwd, 'replaced');
-      setProjectHarness(cwd, harness);
+      setProjectHarness(cwd, harness, acpAgent);
       await this.startSession(cwd);
       started = this.sessions.get(cwd) !== undefined;
       if (started && savedAt !== undefined) this.pendingHandoff.set(key, previousChatInstruction(harnessIdOf(session.harness), savedAt));
       const record = knownProject(cwd);
       if (started && record !== undefined) recordAgentSwitched(record.repoIdentity, session.harness, harness, entry);
+      if (started && entry === 'menu') capture('engine_selected', engineSelection(harness, acpAgent, 'composer'));
     });
     return started;
   }
@@ -1213,7 +1243,7 @@ export class AgentHost {
         return { accepted: await this.newChat(cwd) };
       case 'session.switchHarness':
         if (cwd === undefined) return { accepted: false };
-        return { accepted: await this.switchHarness(cwd, command.harness, command.entry) };
+        return { accepted: await this.switchHarness(cwd, command.harness, command.entry, command.acpAgent) };
       case 'skills.refresh':
         if (session?.refreshSkills === undefined) return { accepted: false };
         await session.refreshSkills();
@@ -1438,17 +1468,27 @@ export class AgentHost {
     // Before the choice, so a Project from before the Harness field reads its history off this thread (ONL-3441).
     await prefetchProjectHarness(cwd);
     const harness = storedHarness(projectHarness(cwd));
+    const acpAgent = harness === 'acp' ? projectAcpAgent(cwd) : undefined;
+    if (harness === 'acp' && wslProject(cwd) !== undefined) {
+      this.makeEmitConnection(cwd, harness)({ status: 'cli_missing', harness: 'acp', ...(acpAgent === undefined ? {} : { acpAgent }) });
+      return;
+    }
     await checkWslTools(cwd, ['git', 'node', harness === 'appserver' ? 'codex' : 'claude']);
 
     // A resume restores the conversation into the model only; the transcript is ours (ONL-1913).
-    const plan = harness === 'appserver' ? ({ kind: 'appserver' } as const) : await planSession(cwd);
+    const plan =
+      harness === 'appserver' ? ({ kind: 'appserver' } as const) : harness === 'acp' ? ({ kind: 'acp' } as const) : await planSession(cwd);
     await holdStartForProof(cwd);
     // The tab may have closed while this planned (ONL-2264).
     if (!this.isWanted(cwd)) return;
 
     // A resume keeps its own record; a read that fails starts on defaults (ONL-2183).
     const isResume =
-      plan.kind === 'appserver' ? storedAppServerThread(cwd) !== undefined : plan.kind === 'resume';
+      plan.kind === 'appserver'
+        ? storedAppServerThread(cwd) !== undefined
+        : plan.kind === 'acp'
+          ? acpAgent !== undefined && storedAcpSession(cwd, acpAgent) !== undefined
+          : plan.kind === 'resume';
     const preference = ((): ChatPreference => {
       try {
         return (isResume ? preferenceFor(cwd, harness) : seedPreference(cwd, harness)) ?? {};
@@ -1776,6 +1816,51 @@ export class AgentHost {
     const stub = this.makeBackend?.(cwd, harness, studioSinks, onEvent, emitConnection, emitState);
     if (stub !== undefined) {
       adopt(stub);
+      return;
+    }
+
+    if (plan.kind === 'acp') {
+      if (acpAgent === undefined) {
+        emitConnection({ status: 'cli_missing', harness: 'acp' });
+        return;
+      }
+      const acpKey = storedKeyFor(acpAgent);
+      const resumeSessionId = storedAcpSession(cwd, acpAgent);
+      const restoredAcp = resumeSessionId === undefined ? [] : await restoredTranscript(cwd, 'acp');
+      if (!this.isWanted(cwd)) return;
+      const acp = createAcpSession({
+        cwd,
+        acpAgent,
+        ...(acpKey === undefined ? {} : { key: acpKey }),
+        tools: studioSinks,
+        ...(model === undefined ? {} : { model }),
+        workspace: names,
+        ...(resumeSessionId === undefined ? {} : { resumeSessionId }),
+        ...(restoredAcp.length > 0 ? { restoredEvents: restoredAcp } : {}),
+        onSessionId: (sessionId) => rememberAcpSession(cwd, acpAgent, sessionId, model),
+        onEvent,
+        onState: emitState,
+        onConnection: emitConnection,
+        onTurnEnded: (summary) => {
+          recordAgentTurnEnded(acpRef, summary);
+          recordAgentTurnSeen(acpRef, cwd, summary);
+          recordSetupStepsEnded(acpRef, summary, acp.events);
+        },
+        onTurnStarted: (turnId, origin) => recordAgentTurnStarted(acpRef, { turnId, origin }),
+        onTurnStalled: (turnId, silentMs) => recordAgentTurnStalled(acpRef, { turnId, silentMs }),
+        onEnded: (end) => {
+          recordAgentSessionEnded(acpRef, end);
+        },
+        onError: (code, apiErrorStatus) => {
+          recordAgentError(acpRef, { code, apiErrorStatus });
+        },
+        onExited: () => {
+          this.stale.add(projectKey(cwd));
+        },
+      });
+      const acpRef: AgentSessionRef = { repoIdentity: workspace.repoIdentity, sessionId: acp.id, harness };
+      recordAgentSessionStarted(acpRef, { ...(model === undefined ? {} : { model }), isAuthenticated: null });
+      adopt(acp);
       return;
     }
 
@@ -2119,6 +2204,10 @@ export async function sessionResumable(cwd: string): Promise<boolean> {
   await prefetchProjectHarness(cwd);
   const harness = storedHarness(projectHarness(cwd));
   if (harness === 'appserver') return storedAppServerThread(cwd) !== undefined;
+  if (harness === 'acp') {
+    const agent = projectAcpAgent(cwd);
+    return agent !== undefined && storedAcpSession(cwd, agent) !== undefined;
+  }
   const plan = await planSession(cwd);
   return plan.kind === 'resume';
 }

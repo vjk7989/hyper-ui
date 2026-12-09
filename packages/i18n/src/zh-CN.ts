@@ -1,3 +1,4 @@
+import acp from './locales/zh-CN/acp.json' with { type: 'json' };
 import agent from './locales/zh-CN/agent.json' with { type: 'json' };
 import agentStatus from './locales/zh-CN/agentStatus.json' with { type: 'json' };
 import app from './locales/zh-CN/app.json' with { type: 'json' };
@@ -11,6 +12,7 @@ import cloudUpdate from './locales/zh-CN/cloudUpdate.json' with { type: 'json' }
 import code from './locales/zh-CN/code.json' with { type: 'json' };
 import codebase from './locales/zh-CN/codebase.json' with { type: 'json' };
 import diag from './locales/zh-CN/diag.json' with { type: 'json' };
+import engines from './locales/zh-CN/engines.json' with { type: 'json' };
 import errorBoundary from './locales/zh-CN/errorBoundary.json' with { type: 'json' };
 import firstRun from './locales/zh-CN/firstRun.json' with { type: 'json' };
 import frame from './locales/zh-CN/frame.json' with { type: 'json' };
@@ -42,6 +44,6 @@ import { edition } from './edition/cloud.js';
 import type { StringKey } from './strings.js';
 
 export const zhCN: Readonly<Partial<Record<StringKey, string>>> = {
-  ...agent, ...agentStatus, ...app, ...appRun, ...artifact, ...astryx, ...blank, ...canvas, ...chat, ...cloudUpdate, ...code, ...codebase, ...diag, ...errorBoundary, ...firstRun, ...frame, ...github, ...gitStatus, ...machine, ...menu, ...notifications, ...onboarding, ...project, ...projects, ...projectSetup, ...quit, ...rail, ...report, ...reset, ...settings, ...setup, ...sidebar, ...tabs, ...taskManager, ...telemetry, ...tips, ...topbar, ...tour, ...update, ...workspace,
+  ...acp, ...agent, ...agentStatus, ...app, ...appRun, ...artifact, ...astryx, ...blank, ...canvas, ...chat, ...cloudUpdate, ...code, ...codebase, ...diag, ...engines, ...errorBoundary, ...firstRun, ...frame, ...github, ...gitStatus, ...machine, ...menu, ...notifications, ...onboarding, ...project, ...projects, ...projectSetup, ...quit, ...rail, ...report, ...reset, ...settings, ...setup, ...sidebar, ...tabs, ...taskManager, ...telemetry, ...tips, ...topbar, ...tour, ...update, ...workspace,
   ...edition['zh-CN'],
 };

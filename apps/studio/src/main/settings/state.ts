@@ -1,4 +1,6 @@
 import {
+  ACP_AGENT_IDS,
+  type AcpAgentId,
   HARNESS_IDS,
   isRecord,
   isNotificationSoundPreference,
@@ -37,6 +39,12 @@ export function settingsHarness(): HarnessId | undefined {
   return HARNESS_IDS.find((candidate) => candidate === value);
 }
 
+export function settingsAcpAgent(): AcpAgentId | undefined {
+  const state = domain.read() as Partial<SettingsState> | null;
+  const value: unknown = state?.acpAgent;
+  return ACP_AGENT_IDS.find((candidate) => candidate === value);
+}
+
 export function discoverCtaResolved(): boolean {
   const state = domain.read() as Partial<SettingsState> | null;
   return state?.discoverCtaResolved === true;
@@ -48,7 +56,7 @@ function fields(current: unknown): SettingsState {
 }
 
 function withoutHarness(current: unknown): SettingsState {
-  const { harness: _harness, ...rest } = fields(current);
+  const { harness: _harness, acpAgent: _acpAgent, ...rest } = fields(current);
   return rest;
 }
 
@@ -130,11 +138,12 @@ export function clearDiscoverCta(): void {
 }
 
 /** Non-throwing: `completeOnboarding` passes a raw IPC value, and a first run must not fail here (ONL-2120). */
-export function setSettingsHarness(harness: HarnessId): boolean {
+export function setSettingsHarness(harness: HarnessId, acpAgent?: AcpAgentId): boolean {
   const next = HARNESS_IDS.find((candidate) => candidate === harness);
-  if (settingsHarness() === next) return false;
+  const agent = next === 'acp' ? ACP_AGENT_IDS.find((candidate) => candidate === acpAgent) : undefined;
+  if (settingsHarness() === next && settingsAcpAgent() === agent) return false;
   domain.update((current) =>
-    next === undefined ? withoutHarness(current) : { ...withoutHarness(current), harness: next },
+    next === undefined ? withoutHarness(current) : { ...withoutHarness(current), harness: next, ...(agent === undefined ? {} : { acpAgent: agent }) },
   );
   return true;
 }

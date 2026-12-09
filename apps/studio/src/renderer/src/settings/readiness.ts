@@ -1,4 +1,4 @@
-import { type ClaudeSetupDetail, type ClaudeSetupStatus, claudeDetailNeedsSignIn, type CodexSetupStatus, type HarnessId } from '@studio/events';
+import { type ClaudeSetupDetail, type ClaudeSetupStatus, claudeDetailNeedsSignIn, type CodexSetupStatus, type SignInHarnessId } from '@studio/events';
 
 export type Readiness = 'ready' | 'not-installed' | 'not-signed-in' | 'sign-in-incomplete' | 'needs-attention' | 'checking';
 
@@ -68,7 +68,7 @@ export function readinessByHarness(
   claude: ClaudeSetupStatus,
   codex: CodexSetupStatus,
   claudeDetail?: ClaudeSetupDetail,
-): Record<HarnessId, Readiness> {
+): Record<SignInHarnessId, Readiness> {
   return { claude: claudeReadiness(claude, claudeDetail), codex: codexReadiness(codex) };
 }
 

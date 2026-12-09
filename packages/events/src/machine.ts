@@ -1,4 +1,4 @@
-import type { HarnessId } from './models.js';
+import type { SignInHarnessId } from './models.js';
 
 export const MACHINE_CHECK_IDS = ['git', 'workspace', 'port', 'helper'] as const;
 export type MachineCheckId = typeof MACHINE_CHECK_IDS[number];
@@ -23,7 +23,7 @@ export const MACHINE_HELP_IDS = ['developer-tools', 'activity-monitor', 'claude'
 export type MachineHelpId = typeof MACHINE_HELP_IDS[number];
 
 /** Where a prompt gets pasted: the agent's own app when it is installed, its site otherwise. */
-export const MACHINE_AGENT_HELP: Record<HarnessId, MachineHelpId> = { claude: 'claude', codex: 'chatgpt' };
+export const MACHINE_AGENT_HELP: Record<SignInHarnessId, MachineHelpId> = { claude: 'claude', codex: 'chatgpt' };
 
 export function machineHasFailure(checks: readonly MachineCheck[]): boolean {
   return checks.some((check) => check.status === 'failed');

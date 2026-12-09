@@ -19,9 +19,9 @@ export function connectionVerdict(connection: AgentConnection): string {
     : verdict;
 }
 
-// Codex excluded: the card drives Claude's sign-in only; codex's banner carries its own (ONL-2187, ONL-2114).
+// Claude only: the card drives Claude's sign-in; codex's banner carries its own, and acp has no card (ONL-2187, ONL-2114).
 export function isSignInShaped(connection: AgentConnection): boolean {
-  return connection.status === 'unauthenticated' && connection.harness !== 'codex';
+  return connection.status === 'unauthenticated' && (connection.harness === undefined || connection.harness === 'claude');
 }
 
 export function connectionSurface(

@@ -1,4 +1,5 @@
 import { ANY, CHROME, TAB, TASK_MANAGER, fields, ignored, none, of, one, optional, optionalOrNull, type ChannelTable } from './channel.js';
+import type { AgentCatalogId, ConnectionTest, DetectedAgent, KeySlot, KeySummary, SaveKeyRequest, SaveKeyResult } from './engines.js';
 import type { StudioFlags } from './flags.js';
 import type { NotificationSoundPreference } from './notification-sounds.js';
 import type { OnlookActionResult, OnlookSignInMethod, OnlookState, TeamCommand, TeamResult } from './onlook.js';
@@ -287,6 +288,12 @@ export const CHANNELS = {
     draftState: { name: 'drafts:state', from: TAB, scope: 'project', names: 'cwd', request: one<ComposerDraftRequest>(), response: of<ComposerDraft>(), tab: 'draftState' },
     settingsState: { name: 'settings:state', from: TAB, request: none, response: of<SettingsState>(), tab: 'settingsState' },
     settingsSetHarness: { name: 'settings:setHarness', from: TAB, request: one<SetHarnessRequest>(), response: of<SettingsState>(), tab: 'settingsSetHarness' },
+    enginesDetect: { name: 'engines:detect', from: TAB, request: optional<{ refresh?: boolean }>(), response: of<DetectedAgent[]>(), tab: 'enginesDetect' },
+    enginesTest: { name: 'engines:test', from: TAB, request: one<{ agent: AgentCatalogId }>(), response: of<ConnectionTest>(), tab: 'enginesTest' },
+    keysTest: { name: 'keys:test', from: TAB, request: one<{ slot: KeySlot }>(), response: of<ConnectionTest>(), tab: 'keysTest' },
+    keysList: { name: 'keys:list', from: TAB, request: none, response: of<KeySummary[]>(), tab: 'keysList' },
+    keysSave: { name: 'keys:save', from: TAB, request: one<SaveKeyRequest>(), response: of<SaveKeyResult>(), tab: 'keysSave' },
+    keysRemove: { name: 'keys:remove', from: TAB, request: one<{ slot: KeySlot }>(), response: of<KeySummary[]>(), tab: 'keysRemove' },
     settingsSetNotificationSound: { name: 'settings:setNotificationSound', from: TAB, request: one<NotificationSoundPreference>(), response: of<SettingsState>(), tab: 'settingsSetNotificationSound' },
     notificationAction: { name: 'notifications:action', from: TAB, request: one<NotificationAction>(), response: of<SettingsState>(), tab: 'notificationAction' },
     settingsSetCodePanel: { name: 'settings:setCodePanel', from: TAB, request: one<boolean>(), response: of<SettingsState>(), tab: 'settingsSetCodePanel' },

@@ -1,17 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import { Tooltip } from '@astryxdesign/core/Tooltip';
 import { GlyphSlot, ShimmerText } from '@studio/chat-ui';
-import type { HarnessId } from '@studio/events';
-import { isBusy, markFor, type ComingSoonId, type HarnessTileState, type TileMark } from './state.js';
+import type { SignInHarnessId } from '@studio/events';
+import { isBusy, markFor, type HarnessTileState, type TileMark } from './state.js';
 import { fill, pickCopy, type OnboardingUiStrings } from './strings.js';
 
 /** The 24px brand marks, as rendered elements — the package cannot see the app's icon registry. */
-export type TileGlyphs = Record<HarnessId | ComingSoonId, ReactNode> & {
+export type TileGlyphs = Record<SignInHarnessId, ReactNode> & {
   spinner?: ReactNode;
   star?: ReactNode;
   starFilled?: ReactNode;
@@ -75,16 +74,6 @@ function HarnessRow({ tile, strings, glyphs, onSelect, testId, hasDivider = fals
   const [isRowActive, setRowActive] = useState(false);
   const rowStyle = { width: '100%', height: ROW_HEIGHT, paddingInline: 20, position: 'relative' } as const;
   const divider = hasDivider ? <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 20, right: 20, borderTop: '0.5px solid var(--color-border)' }} /> : null;
-  if (tile.kind === 'coming-soon') {
-    return (
-      <HStack gap={3} align="center" style={rowStyle} data-testid={testId ?? 'provider-tile'} data-tile="coming-soon" data-tile-id={tile.id}>
-        {divider}
-        <Well isMuted>{glyphs[tile.id]}</Well>
-        <Text type="large" weight="medium" color="disabled" style={{ flex: 1, minWidth: 0 }}>{strings.comingSoonName[tile.id]}</Text>
-        <Button label={strings.comingSoon} variant="secondary" size="md" isDisabled />
-      </HStack>
-    );
-  }
   const mark = markFor(tile);
   const isIdle = tile.state === 'idle';
   const line = isIdle ? '' : lineFor(tile, strings);
@@ -164,25 +153,6 @@ export function HarnessTile({ tile, strings, glyphs, onSelect, testId, layout = 
     height: TILE_HEIGHT,
     style: { flex: '1 0 0', minWidth: 0 },
   } as const;
-
-  if (tile.kind === 'coming-soon') {
-    // A plain card, not a disabled clickable one: the disabled treatment double-mutes the label (measured in AgentCard). Border only: the board draws no fill.
-    return (
-      <Card variant="transparent" {...shell} style={{ ...shell.style, border: 'var(--border-width) solid var(--color-border)' }} data-testid={testId ?? 'provider-tile'} data-tile="coming-soon" data-tile-id={tile.id}>
-        <VStack height="100%" justify="between" align="start">
-          <HStack width="100%" justify="between" align="center">
-            <GlyphSlot size={24} color="var(--color-text-disabled)">{glyphs[tile.id]}</GlyphSlot>
-            <Text type="supporting" weight="medium" color="disabled">
-              {strings.comingSoon}
-            </Text>
-          </HStack>
-          <Text type="body" weight="medium" color="disabled">
-            {strings.comingSoonName[tile.id]}
-          </Text>
-        </VStack>
-      </Card>
-    );
-  }
 
   const mark = markFor(tile);
   const isIdle = tile.state === 'idle';

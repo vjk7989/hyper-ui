@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
-import type { HarnessId } from '@studio/events';
+import type { SignInHarnessId } from '@studio/events';
 import { isBusy, markFor } from '@studio/onboarding-ui';
 import type { HarnessTileState } from '@studio/onboarding-ui';
 import { ShimmerText } from '@studio/chat-ui';
@@ -111,7 +111,7 @@ export interface AboutYouStepProps {
 export function AboutYouStep({ onContinue, onBack, aside }: AboutYouStepProps): React.JSX.Element {
   const [role, setRole] = useState<StringKey | null>(null);
   const [source, setSource] = useState<StringKey | null>(null);
-  const [open, setOpen] = useState<HarnessId | null>(null);
+  const [open, setOpen] = useState<SignInHarnessId | null>(null);
   const [otherAgent, setOtherAgent] = useState(false);
   const claude = useAgentSetupStore((s) => s.claude);
   const claudeSettled = useAgentSetupStore((s) => s.claudeSettled);
@@ -121,7 +121,7 @@ export function AboutYouStep({ onContinue, onBack, aside }: AboutYouStepProps): 
   const facts = { claude, claudeSettled, codex, codexSignInAttempted, touched };
   const strings = setupStrings().ui;
 
-  const tap = useCallback((harness: HarnessId): void => {
+  const tap = useCallback((harness: SignInHarnessId): void => {
     setOpen(harness);
     const { tapClaude, tapCodex } = useAgentSetupStore.getState();
     void (harness === 'claude' ? tapClaude('onboarding') : tapCodex());

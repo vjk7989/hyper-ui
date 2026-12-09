@@ -2,14 +2,13 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { NoConnection } from '@studio/chat-ui';
-import { CLAUDE_LOGIN_COMMAND, ROLE_QUESTION, type HarnessId } from '@studio/events';
+import { CLAUDE_LOGIN_COMMAND, ROLE_QUESTION, type SignInHarnessId } from '@studio/events';
 import {
   CHAT_CARD_STATES,
   CHATGPT_SETUP_STATES,
   CHATGPT_TILE_STATES,
   CLAUDE_SETUP_STATES,
   CLAUDE_TILE_STATES,
-  COMING_SOON,
   HarnessTile,
   SetupDialog,
   SignInCard,
@@ -36,7 +35,7 @@ import { Focused, isTargeted, noop, type Category, type Gallery, type Story } fr
 
 const STRINGS = onboardingUiStrings();
 
-function TerminalFailureStill({ harness }: { harness: HarnessId }): React.JSX.Element {
+function TerminalFailureStill({ harness }: { harness: SignInHarnessId }): React.JSX.Element {
   const targeted = isTargeted(`terminal-failure-${harness}`);
   const state: SetupState = { harness, state: 'fallback', command: harness === 'claude' ? CLAUDE_LOGIN_COMMAND : 'codex login' };
   return <SetupDialog state={state} isOpen isInline={!targeted} actionError={t('onboarding.setup.terminalOpenFailed')} onOpenChange={noop} onAction={noop} strings={STRINGS} glyphs={CARD_GLYPHS} />;
@@ -133,20 +132,6 @@ const tiles: Category = {
         </>
       ),
     },
-    {
-      id: 'onboarding-gallery-tiles-coming-soon',
-      title: 'Not yet available',
-      note: 'a plain card with a chip, never a disabled button',
-      render: () => (
-        <>
-          {COMING_SOON.map((id) => (
-            <TileBox key={id}>
-              <HarnessTile tile={{ kind: 'coming-soon', id }} strings={STRINGS} glyphs={TILE_GLYPHS} testId={`onboarding-tile-coming-soon-${id}`} />
-            </TileBox>
-          ))}
-        </>
-      ),
-    },
   ],
 };
 
@@ -176,17 +161,6 @@ const rows: Category = {
         <RowStack>
           {CHATGPT_TILE_STATES.map((state) => (
             <HarnessTile key={state} tile={codexTile(state)} strings={STRINGS} glyphs={TILE_GLYPHS} onSelect={noop} layout="row" testId={`onboarding-row-codex-${state}`} />
-          ))}
-        </RowStack>
-      ),
-    },
-    {
-      id: 'onboarding-gallery-rows-coming-soon',
-      title: 'Not yet available',
-      render: () => (
-        <RowStack>
-          {COMING_SOON.map((id) => (
-            <HarnessTile key={id} tile={{ kind: 'coming-soon', id }} strings={STRINGS} glyphs={TILE_GLYPHS} layout="row" testId={`onboarding-row-coming-soon-${id}`} />
           ))}
         </RowStack>
       ),
@@ -322,7 +296,7 @@ const dialogs: Category = {
   ],
 };
 
-function chatStory(harness: HarnessId, label: string, id: string, state: SetupState): Story {
+function chatStory(harness: SignInHarnessId, label: string, id: string, state: SetupState): Story {
   return {
     id: `onboarding-gallery-chat-${harness}-${id}`,
     title: `${label} · ${id}`,
@@ -334,7 +308,7 @@ function chatStory(harness: HarnessId, label: string, id: string, state: SetupSt
   };
 }
 
-function chatStories(harness: HarnessId, label: string, fixtures: Record<string, SetupState>): Story[] {
+function chatStories(harness: SignInHarnessId, label: string, fixtures: Record<string, SetupState>): Story[] {
   return CHAT_CARD_STATES[harness].map((id) => chatStory(harness, label, id, fixtures[id]!));
 }
 

@@ -2,6 +2,8 @@ import { shell } from 'electron';
 import { handle } from '../ipc/bridge.js';
 import {
   IPC_EMIT,
+  CLAUDE_API_KEY_PLAN,
+  CLAUDE_CUSTOM_ENDPOINT_PLAN,
   IPC_INVOKE,
   IDLE_CLAUDE_SETUP_STATE,
   claudeDetailNeedsSignIn,
@@ -25,11 +27,12 @@ import type { Env } from '../env/shell-env.js';
 import { broadcastToRenderers } from '../tabs/broadcast.js';
 import { checkSetupAbandoned, recordAgentSetupStep, settleAgentSetupAttempt, type SetupStepOutcome } from '../telemetry/setup-step.js';
 import { hasCompletedAgentSetup } from '../telemetry/setup-completion.js';
+import { claudeKeyedEnv, storedClaudeKey } from '../engines/key-env.js';
 import { claudeBinary, claudeChildEnv, openExternalForClaude, type OpenExternal } from './env.js';
 import { ClaudeBrowserPreparationError, createClaudeBrowsers, type ClaudeBrowserLogin } from './browsers.js';
 import { startClaudeLogin, type ClaudeLoginHandle, type StartClaudeLoginOptions } from './login.js';
 import { ClaudeSetupMachine, type SignedInFacts } from './machine.js';
-import { claudeAuthStatus, type StatusRunner } from './status.js';
+import { claudeAuthStatus, type ClaudeStatusVerdict, type StatusRunner } from './status.js';
 import { log } from '../log/index.js';
 
 const logger = log('claude');
@@ -324,13 +327,16 @@ export class ClaudeHost {
         this.failWith('spawn');
         return this.current();
       }
-      const env = await (this.options.env ?? claudeChildEnv)();
+      const env = claudeKeyedEnv(await (this.options.env ?? claudeChildEnv)());
       if (!this.detectionIsCurrent(owner)) return this.current();
-      const verdict = await claudeAuthStatus({
+      const read = await claudeAuthStatus({
         bin,
         env,
         ...(this.options.runStatus === undefined ? {} : { run: this.options.runStatus }),
       });
+      // A stored key is the credential, so `auth status` reading signed-out does not make the person signed out.
+      const key = read.status === 'signed-out' ? storedClaudeKey() : undefined;
+      const verdict: ClaudeStatusVerdict = key === undefined ? read : { status: 'signed-in', plan: key.kind === 'anthropic' ? CLAUDE_API_KEY_PLAN : CLAUDE_CUSTOM_ENDPOINT_PLAN };
       if (!this.detectionIsCurrent(owner)) return this.current();
       if (verdict.status === 'signed-in') await this.settleCredential(verdict, env, owner);
       else if (verdict.status === 'failed') this.failWith(verdict.detail, verdict.diagnostics === undefined ? { detail: verdict.detail } : { detail: verdict.diagnostics.error_class, exitCode: verdict.diagnostics.exit_code });

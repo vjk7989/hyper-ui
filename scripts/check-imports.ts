@@ -39,6 +39,13 @@ const BOUNDARIES: readonly Boundary[] = [
     because: 'nothing downstream of the agent host may see an SDK message object',
   },
   {
+    what: 'the Agent Client Protocol SDK (`@agentclientprotocol/sdk`)',
+    matches: (s) => s === '@agentclientprotocol/sdk' || s.startsWith('@agentclientprotocol/sdk/'),
+    polarity: 'confined-to',
+    dir: 'apps/studio/src/main/agent-host',
+    because: 'nothing downstream of the agent host may see an ACP message object',
+  },
+  {
     what: "a tab view's stores from the chrome view",
     matches: (s) =>
       /(^|\/)(agent|canvas|workspace|panels|chat|projects|create|git-status)\/store(\.js)?$/.test(s),

@@ -1,5 +1,5 @@
-import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, symlinkSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { basename, join, toNamespacedPath } from 'node:path';
 import { afterAll, describe, expect, it, setDefaultTimeout, spyOn } from 'bun:test';
 import type { ProjectCreateState, WorkspaceCreated } from '@studio/events';
 import {
@@ -797,5 +797,65 @@ describe('rollback and the boot sweep', () => {
     expect(knownProject(registered.workspace.workspacePath)).toBeDefined();
     expect(bucketsIn(root)).toHaveLength(1);
     expect(sweepBlankBuckets()).toEqual([]);
+  });
+});
+
+describe('the copy — long paths and excluded folders', () => {
+  it.skipIf(process.platform !== 'win32')('copies and commits a file whose destination path passes 260 characters, with no namespace prefix in the record', async () => {
+    useOwnWorkspaceRoot('longpath');
+    const folder = makeCopySourceDir({ name: 'longpath' });
+    const deep = ['a'.repeat(50), 'b'.repeat(50), 'c'.repeat(50), 'd'.repeat(50)].join('/');
+    const rel = `${deep}/deep.txt`;
+    mkdirSync(toNamespacedPath(join(folder.path, deep)), { recursive: true });
+    writeFileSync(toNamespacedPath(join(folder.path, rel)), 'deep');
+    try {
+      const plan = await planCopy(folder.path);
+      const created = await fabricateFromPlan(plan);
+
+      if (!created.ok) throw new Error(created.detail ?? created.reason);
+      const { source } = copiedBucket(plan);
+      expect(join(source, rel).length).toBeGreaterThan(260);
+      expect(committed(source)).toContain(rel);
+      expect(created.workspace.workspacePath.startsWith('\\\\?\\')).toBe(false);
+      expect(created.workspace.sourcePath?.startsWith('\\\\?\\') ?? false).toBe(false);
+    } finally {
+      rmSync(toNamespacedPath(join(folder.path, 'a'.repeat(50))), { recursive: true, force: true });
+    }
+  });
+
+  it('does not copy a folder the studio keeps out of git, at the root or nested', async () => {
+    useOwnWorkspaceRoot('excluded');
+    const folder = makeDirWithFiles({
+      name: 'excluded',
+      files: { 'keep.js': 'x', 'build/out.js': 'x', 'sub/dist/out.js': 'x', 'sub/.next/cache': 'x', 'sub/keep.ts': 'x' },
+    });
+    const plan = await planCopy(folder);
+    const created = await fabricateFromPlan(plan);
+
+    if (!created.ok) throw new Error(created.detail ?? created.reason);
+    const { source } = copiedBucket(plan);
+    expect(existsSync(join(source, 'build'))).toBe(false);
+    expect(existsSync(join(source, 'sub', 'dist'))).toBe(false);
+    expect(existsSync(join(source, 'sub', '.next'))).toBe(false);
+    expect(committed(source).sort()).toEqual(['keep.js', 'sub/keep.ts']);
+  });
+
+  it('copies .env and a file named like an excluded folder, and turns on long paths, before git runs', async () => {
+    useOwnWorkspaceRoot('excluded-files');
+    const folder = makeDirWithFiles({ name: 'excluded-files', files: { '.env': 'A=1', dist: 'x', 'build/out.js': 'x' } });
+    const plan = await planCopy(folder);
+    const ok: workspaceGit.GitResult = { ok: true, out: '', err: '', timedOut: false, missing: false, exitCode: 0 };
+    const run = spyOn(workspaceGit, 'git').mockResolvedValue(ok);
+    const init = spyOn(workspaceGit, 'initializeRepository').mockResolvedValue(ok);
+    try {
+      expect(await initCopiedSource(plan)).toEqual({ ok: true });
+      const { source } = copiedBucket(plan);
+      expect([existsSync(join(source, '.env')), existsSync(join(source, 'dist')), existsSync(join(source, 'build'))]).toEqual([true, true, false]);
+      expect(run).toHaveBeenCalledWith(source, ['config', 'core.longpaths', 'true']);
+    } finally {
+      run.mockRestore();
+      init.mockRestore();
+      await rollbackCopied(plan);
+    }
   });
 });

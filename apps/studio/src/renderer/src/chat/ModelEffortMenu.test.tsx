@@ -29,7 +29,7 @@ it.each([true, false])('offers the other agent with an empty catalog, ready=%s',
   const root = createRoot(container);
   const onClick = mock(() => {});
   try {
-    await act(async () => root.render(<ModelEffortMenu icon={ForwardIcon} label="Model" size={18} testId="model" modelRows={[]} isDisabled agentAction={{ harness: 'codex', ready, isDisabled: false, onClick }} />));
+    await act(async () => root.render(<ModelEffortMenu icon={ForwardIcon} label="Model" size={18} testId="model" modelRows={[]} isDisabled agentActions={[{ target: { harness: 'codex' }, ready, isCurrent: false, isDisabled: false, onClick }]} />));
     const trigger = container.querySelector<HTMLButtonElement>('button');
     expect(trigger?.disabled).toBe(false);
     await act(async () => trigger?.click());
@@ -53,7 +53,7 @@ it.each([false, true])('honors focused keyboard activation, disabled=%s', async 
   const root = createRoot(container);
   const onClick = mock(() => {});
   try {
-    await act(async () => root.render(<ModelEffortMenu icon={ForwardIcon} label="Model" size={18} testId="model" modelRows={[]} isDisabled agentAction={{ harness: 'claude', ready: false, isDisabled, onClick }} />));
+    await act(async () => root.render(<ModelEffortMenu icon={ForwardIcon} label="Model" size={18} testId="model" modelRows={[]} isDisabled agentActions={[{ target: { harness: 'claude' }, ready: false, isCurrent: false, isDisabled, onClick }]} />));
     const trigger = container.querySelector<HTMLButtonElement>('button');
     expect(trigger?.disabled).toBe(false);
     for (const key of ['Enter', ' ']) {
@@ -73,6 +73,57 @@ it.each([false, true])('honors focused keyboard activation, disabled=%s', async 
       await act(async () => document.querySelector<HTMLElement>('[data-testid="chat-switch-agent"]')?.click());
       expect(onClick).not.toHaveBeenCalled();
     }
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+it('lists every engine, marks the current one, and switches only to another', async () => {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const onClaude = mock(() => {});
+  const onGemini = mock(() => {});
+  try {
+    const actions = [
+      { target: { harness: 'claude' as const }, ready: true, isCurrent: true, isDisabled: false, onClick: onClaude },
+      { target: { harness: 'acp' as const, acpAgent: 'gemini' as const }, ready: true, isCurrent: false, isDisabled: false, onClick: onGemini },
+    ];
+    await act(async () => root.render(<ModelEffortMenu icon={ForwardIcon} label="Model" size={18} testId="model" modelRows={[]} isDisabled agentActions={actions} />));
+    await act(async () => container.querySelector<HTMLButtonElement>('button')?.click());
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-testid="chat-switch-agent"]')];
+    expect(rows.map((row) => row.textContent)).toEqual([expect.stringContaining(t('agent.name.claude')), expect.stringContaining(t('chat.error.useOther', { other: t('agent.name.gemini') }))]);
+    expect(rows[0]?.textContent).not.toContain(t('chat.error.useOther', { other: t('agent.name.claude') }));
+    await act(async () => rows[0]?.click());
+    expect(onClaude).not.toHaveBeenCalled();
+    await act(async () => rows[1]?.click());
+    expect(onGemini).toHaveBeenCalledTimes(1);
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+it('marks a current ACP row, and neither it nor a locked row sends anything', async () => {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const onGemini = mock(() => {});
+  const onCodex = mock(() => {});
+  try {
+    const actions = [
+      { target: { harness: 'acp' as const, acpAgent: 'gemini' as const }, ready: true, isCurrent: true, isDisabled: false, onClick: onGemini },
+      { target: { harness: 'codex' as const }, ready: true, isCurrent: false, isDisabled: true, onClick: onCodex },
+    ];
+    await act(async () => root.render(<ModelEffortMenu icon={ForwardIcon} label="Model" size={18} testId="model" modelRows={[]} isDisabled agentActions={actions} />));
+    await act(async () => container.querySelector<HTMLButtonElement>('button')?.click());
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-testid="chat-switch-agent"]')];
+    expect(rows[0]?.getAttribute('data-selected')).toBe('true');
+    expect(rows[0]?.textContent).toBe(t('agent.name.gemini'));
+    await act(async () => rows[0]?.click());
+    await act(async () => rows[1]?.click());
+    expect([onGemini.mock.calls.length, onCodex.mock.calls.length]).toEqual([0, 0]);
   } finally {
     await act(async () => root.unmount());
     container.remove();

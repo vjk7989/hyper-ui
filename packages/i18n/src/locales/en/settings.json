@@ -40,5 +40,10 @@
   "settings.defaultEffort.label": "Thinking effort",
   "settings.defaultEffort.none": "Not available for this model.",
   "settings.agentApps.title": "Agent apps",
+  "settings.engines.title": "Coding agents",
+  "settings.engines.refresh": "Refresh",
+  "settings.engines.keysTitle": "API keys",
+  "settings.engines.addKey": "Add a key",
+  "settings.engines.removeKey": "Remove",
   "settings.agentApps.connect": "Connect an agent app"
 }

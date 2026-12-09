@@ -1,4 +1,4 @@
-// A parked `canUseTool` promise has no deadline: a leaked one wedges the session silently, so every abort route goes through `settleAll()`. No `ANTHROPIC_API_KEY`, no credential reads.
+// A parked `canUseTool` promise has no deadline: a leaked one wedges the session silently, so every abort route goes through `settleAll()`. No inherited `ANTHROPIC_API_KEY`: the child gets one only from the person's stored key, through `claudeKeyedEnv`.
 
 import { randomUUID } from 'node:crypto';
 import { wslProject } from '../env/wsl.js';
@@ -52,6 +52,7 @@ import { projectSkillBody, readProjectContext, type ProjectSkill } from './proje
 import type { AgentSkill } from '@studio/events';
 import { mergeEnv, userEnvSync, type Env } from '../env/shell-env.js';
 import { pinClaudeConfigDir } from '../claude/env.js';
+import { claudeKeyedEnv } from '../engines/key-env.js';
 import { log } from '../log/index.js';
 import { claudeExecutablePath } from './cli-path.js';
 import { classifySessionError, classifyError } from './connection.js';
@@ -152,7 +153,7 @@ export interface AgentSessionOptions extends Partial<CanvasToolSinks> {
 
 /** Before the login-shell capture settles, `process.env` stands in, pinned here all the same (ONL-3438). */
 function claudeChildSdkEnv(): Env {
-  return pinClaudeConfigDir(userEnvSync() ?? mergeEnv(process.env));
+  return claudeKeyedEnv(pinClaudeConfigDir(userEnvSync() ?? mergeEnv(process.env)));
 }
 
 /** The SDK's own, narrowed to what a host may read; set only when an `ask` rule forced the prompt. */

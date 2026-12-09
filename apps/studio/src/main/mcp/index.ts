@@ -8,6 +8,7 @@ import { capture } from '../telemetry/index.js';
 import { log } from '../log/index.js';
 import { stateRoot } from '../state/root.js';
 import type { OutsideAgentName } from '@studio/events';
+import { useStdioBridgeSource } from '../agent-host/acp/tools-server.js';
 import { reportAgentAppActivity } from './agent-app-host.js';
 import { agentNameOfSession, appOf, kindOf, kindOfSession, sessionPolicy, telemetryKind, type ClientKind } from './clients.js';
 import { mcpPortFor, startMcpServer } from './server.js';
@@ -21,6 +22,7 @@ const logger = log('mcp');
 const bridgeSources = import.meta.glob<string>('./bridge.mjs', { query: '?raw', import: 'default', eager: true });
 
 export async function startOutsideAgentServer(): Promise<void> {
+  useStdioBridgeSource(bridgeSources['./bridge.mjs']);
   const port = mcpPortFor({ enabled: flagOn('local-mcp-server'), packaged: app.isPackaged, switches: devSwitches });
   if (port === undefined) return;
   const connectionFile = join(stateRoot(), 'mcp.json');

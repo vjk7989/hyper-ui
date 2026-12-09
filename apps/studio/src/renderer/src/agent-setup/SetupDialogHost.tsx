@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@astryxdesign/core/Toast';
 import { t } from '@studio/i18n';
-import type { HarnessId, SetupEntryPoint } from '@studio/events';
+import type { SignInHarnessId, SetupEntryPoint } from '@studio/events';
 import { SetupDialog, type OnboardingUiStrings } from '@studio/onboarding-ui';
 import type { SetupAction, SetupState } from '@studio/onboarding-ui/state';
 import { onboardingUiStrings } from '../onboarding/uiStrings.js';
@@ -53,7 +53,7 @@ export function makeSetupController({ harness, entryPoint, onClose, terminalFail
 }
 
 export interface SetupDialogViewProps {
-  harness: HarnessId;
+  harness: SignInHarnessId;
   facts: SetupDialogFacts;
   strings: SetupStrings;
   onAction: (action: SetupAction, state: SetupState, browserId?: string) => void;
@@ -90,7 +90,7 @@ export function SetupDialogView({ harness, facts, strings, onAction, onCodeChang
 }
 
 export interface SetupDialogHostProps {
-  harness: HarnessId;
+  harness: SignInHarnessId;
   entryPoint: SetupEntryPoint;
   onClose: () => void;
   /** Absent where no other harness's setup can be opened; the sheet offering it is never drawn there (ONL-2496). */

@@ -1,0 +1,10 @@
+{
+  "acp.session.reset": "此编程智能体已开始新的会话，因此不记得上面的对话。",
+  "acp.error.failedToStart": "编程智能体未能启动。",
+  "acp.error.notFound": "找不到编程智能体。请确认它已安装。",
+  "acp.error.signIn": "编程智能体需要先登录才能继续。",
+  "acp.error.stoppedUnexpectedly": "编程智能体意外退出。",
+  "acp.error.stopped.maxTokens": "回复空间已用尽，编程智能体已中断。",
+  "acp.error.stopped.maxTurnRequests": "已达到单轮步骤上限，编程智能体已中断。",
+  "acp.error.stopped.refusal": "编程智能体拒绝继续。"
+}

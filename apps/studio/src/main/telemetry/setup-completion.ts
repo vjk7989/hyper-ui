@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { isHarnessId } from '@studio/events';
+import { SIGN_IN_HARNESS_IDS } from '@studio/events';
 import { readStateFile, writeStateFile } from '../state/file.js';
 import { stateRoot } from '../state/root.js';
 
@@ -14,7 +14,7 @@ function load(): NonNullable<typeof cache> {
   try {
     const file = readStateFile(path, 1);
     if (file.kind === 'data' && Array.isArray(file.data)) {
-      providers = file.data.filter(isHarnessId);
+      providers = file.data.filter((id): id is Provider => SIGN_IN_HARNESS_IDS.some((known) => known === id));
     }
   } catch {}
   cache = { path, providers: new Set(providers) };

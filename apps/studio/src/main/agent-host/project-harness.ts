@@ -1,6 +1,7 @@
-import { isInPlaceWorkspace, type HarnessId } from '@studio/events';
+import { isInPlaceWorkspace, type AcpAgentId, type HarnessId } from '@studio/events';
 import { canonicalPath } from '../lib/canonical-path.js';
 import { pinnedHarness } from '../onboarding/state.js';
+import { settingsAcpAgent } from '../settings/state.js';
 import { knownProject, setProjectHarness } from '../workspace/store.js';
 import { selectedHarness } from './appserver/index.js';
 import { readArchivedChats } from './chat-history.js';
@@ -50,6 +51,11 @@ export function projectHarness(cwd: string): HarnessId {
   return pinnedHarness() ?? boundHarness(cwd) ?? selectedHarness();
 }
 
+/** The CLI behind an `acp` Project: the one it was bound to, else the Settings pick. */
+export function projectAcpAgent(cwd: string): AcpAgentId | undefined {
+  return knownProject(cwd)?.acpAgent ?? settingsAcpAgent();
+}
+
 /** Codex runs every command unasked, so in the person's own folder only Claude, whose destructive commands Onlook stops, runs (ONL-3462). */
 export function onlyClaudeRuns(cwd: string): boolean {
   const record = knownProject(cwd);
@@ -59,7 +65,8 @@ export function onlyClaudeRuns(cwd: string): boolean {
 export function bindProjectHarness(cwd: string, harness: SessionHarness): void {
   const record = knownProject(cwd);
   if (record === undefined || record.harness !== undefined) return;
-  setProjectHarness(cwd, harnessIdOf(harness));
+  const id = harnessIdOf(harness);
+  setProjectHarness(cwd, id, id === 'acp' ? settingsAcpAgent() : undefined);
 }
 
 function boundHarness(cwd: string): HarnessId | undefined {
@@ -79,7 +86,7 @@ function boundHarness(cwd: string): HarnessId | undefined {
     neverAnswered.add(key);
     return undefined;
   }
-  setProjectHarness(cwd, ran);
+  setProjectHarness(cwd, ran, ran === 'acp' ? settingsAcpAgent() : undefined);
   return ran;
 }
 

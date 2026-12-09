@@ -12,6 +12,5 @@ describe('HarnessTile', () => {
     const render = (tile: HarnessTileState): string => renderToStaticMarkup(<HarnessTile tile={tile} strings={zz} glyphs={GLYPHS} />);
     for (const state of CLAUDE_TILE_STATES) expect(render(claude(state))).not.toMatch(/Claude|Set up|Signed|Connected/);
     for (const state of CHATGPT_TILE_STATES) expect(render(codex(state))).not.toMatch(/ChatGPT|Set up|Download|Connected/);
-    expect(render({ kind: 'coming-soon', id: 'opencode' })).not.toMatch(/Coming|OpenCode/);
   });
 });

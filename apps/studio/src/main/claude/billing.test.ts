@@ -12,3 +12,10 @@ test('billing reports safe kinds with configured transport ahead of a cached sub
   expect(configuredClaudeSource({ ANTHROPIC_BASE_URL: 'https://api.anthropic.com/private-proxy' })).toBe('custom-endpoint');
   expect(claudeBillingPlan({ subscriptionType: 'https://private.example/account' }, {})).toBeUndefined();
 });
+
+test('a configured ANTHROPIC_API_KEY reads as the API-key plan, behind a custom endpoint', () => {
+  expect(configuredClaudeSource({ ANTHROPIC_API_KEY: 'secret' })).toBe('api-key');
+  expect(configuredClaudeSource({ ANTHROPIC_API_KEY: '  ' })).toBeUndefined();
+  expect(configuredClaudeSource({ ANTHROPIC_API_KEY: 'secret', ANTHROPIC_BASE_URL: 'https://proxy.test' })).toBe('custom-endpoint');
+  expect(claudeBillingPlan({ subscriptionType: 'max' }, { ANTHROPIC_API_KEY: 'secret' })).toBe('api-key');
+});

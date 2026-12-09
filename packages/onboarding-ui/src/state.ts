@@ -1,6 +1,6 @@
-import type { HarnessId } from '@studio/events';
+import { SIGN_IN_HARNESS_IDS, type SignInHarnessId } from '@studio/events';
 
-export const HARNESSES = ['claude', 'codex'] as const satisfies readonly HarnessId[];
+export const HARNESSES = SIGN_IN_HARNESS_IDS;
 
 /** No `not-installed`: the agent kit pins Claude's binary, so it cannot occur (ONL-2176). */
 export type ClaudeSetupStateId = 'not-signed-in' | 'checking' | 'signing-in' | 'paste-code' | 'signed-in' | 'cannot-connect' | 'fallback';
@@ -54,7 +54,7 @@ export const CANNOT_CONNECT_CAUSES = [
 
 /** The other agent, offered as a choice with what it takes; `ready` once it is set up on this Mac (ONL-2903). */
 export interface OtherAgentOffer {
-  harness: HarnessId;
+  harness: SignInHarnessId;
   ready: boolean;
 }
 
@@ -101,14 +101,10 @@ export type ChatGptTileStateId = 'idle' | ChatGptSetupStateId;
 export const CLAUDE_TILE_STATES = ['idle', ...CLAUDE_SETUP_STATES] as const satisfies readonly ClaudeTileStateId[];
 export const CHATGPT_TILE_STATES = ['idle', ...CHATGPT_SETUP_STATES] as const satisfies readonly ChatGptTileStateId[];
 
-export type ComingSoonId = 'opencode' | 'other';
-export const COMING_SOON = ['opencode', 'other'] as const satisfies readonly ComingSoonId[];
-
 export type HarnessTileState =
   | { kind: 'harness'; harness: 'claude'; state: ClaudeTileStateId }
   | { kind: 'harness'; harness: 'codex'; state: Exclude<ChatGptTileStateId, 'downloading'> }
-  | { kind: 'harness'; harness: 'codex'; state: 'downloading'; percent: number }
-  | { kind: 'coming-soon'; id: ComingSoonId };
+  | { kind: 'harness'; harness: 'codex'; state: 'downloading'; percent: number };
 
 export type TileMark = 'attention' | 'connected';
 

@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import { VisuallyHidden } from '@astryxdesign/core/VisuallyHidden';
-import { machineHasFailure, MACHINE_AGENT_HELP, type HarnessId, type MachineCheckId } from '@studio/events';
+import { machineHasFailure, MACHINE_AGENT_HELP, type SignInHarnessId, type MachineCheckId } from '@studio/events';
 import { CopyBlock } from '@studio/onboarding-ui';
 import { CircleCheckIcon, CodeBracketsGlyph, ConsoleIcon, CopyIcon, FolderIcon, GlyphLoadingCircle, GlyphOpenPrompt, WindowGlyph } from '../icons/glyphs.js';
 import { t } from '@studio/i18n';
@@ -44,9 +44,9 @@ export interface MachineStepViewProps extends MachineState {
   onCloseDetail: () => void;
   onCopy: (command: string) => Promise<boolean>;
   onHelp: () => void;
-  onOpenAgent: (harness: HarnessId) => void;
+  onOpenAgent: (harness: SignInHarnessId) => void;
   /** The agents this person connected a screen ago: where the prompt is meant to be pasted. None, and the detail view offers no app to open. */
-  agents?: readonly HarnessId[];
+  agents?: readonly SignInHarnessId[];
 }
 
 function CheckRow({ row, busy, onInstall, onChoose, onFix }: {
@@ -89,10 +89,10 @@ function CheckRow({ row, busy, onInstall, onChoose, onFix }: {
 
 function CheckDetail({ state, agents, onCopy, onHelp, onOpenAgent }: {
   state: MachineState;
-  agents: readonly HarnessId[];
+  agents: readonly SignInHarnessId[];
   onCopy: (command: string) => Promise<boolean>;
   onHelp: () => void;
-  onOpenAgent: (harness: HarnessId) => void;
+  onOpenAgent: (harness: SignInHarnessId) => void;
 }): React.JSX.Element | null {
   const detail = machineDetail(state);
   if (detail === undefined) return null;

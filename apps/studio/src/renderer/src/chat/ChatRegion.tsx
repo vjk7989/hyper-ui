@@ -21,7 +21,7 @@ import { useConnectorsMenuMaxHeight } from './connectors/useConnectorsMenuMaxHei
 import { ChatComposerDrawer, type ChatComposerInputHandle } from '@astryxdesign/core/Chat';
 import { useToast } from '@astryxdesign/core/Toast';
 import { ChatPanel, isComposerConnected, isOfferingNextTasks, placeNextTasks, isSignInShaped, signInPlacement, type ChatStrings, type ComposerFacts, type ComposerSlots, type ComposerStatus, type ConnectionRemedy, type NextTaskPick, type ToolFrameLinks } from '@studio/chat-ui';
-import { askedSetupFailure, isInPlaceWorkspace, notificationInvitationAsks, frameLinkMarkdown, parseFrameLink, parseTabLink, latestSetupTurnSteps, resendOfLastPrompt, retriesAsSetupAsk, selectedModel, setupTurnCards, type SetupStepsLive, type EffortLevel, type ResumeMethod, type HarnessId, type ModelRefusal, type QuestionAnswers, type RetryPrompt } from '@studio/events';
+import { askedSetupFailure, isInPlaceWorkspace, notificationInvitationAsks, frameLinkMarkdown, parseFrameLink, parseTabLink, latestSetupTurnSteps, resendOfLastPrompt, retriesAsSetupAsk, selectedModel, setupTurnCards, type SetupStepsLive, type EffortLevel, type ResumeMethod, type HarnessId, type SignInHarnessId, type AcpAgentId, ACP_AGENT_IDS, type ModelRefusal, type QuestionAnswers, type RetryPrompt } from '@studio/events';
 import { useLatestRef } from '../useLatestRef.js';
 import { failedSetupLineKey, narrationFor, usePaintedCreateState } from '../create/projectCreate.js';
 import { hasLiveEntry, useServerStore } from '../server/store.js';
@@ -50,6 +50,7 @@ import { planLimits } from './limitCopy.js';
 import { chatStrings } from './chatStrings.js';
 import { createChatSession, INITIAL_CHAT_SESSION } from './chatSession.js';
 import { ComposerValue } from './ComposerValue.js';
+import type { ComposerAgentAction } from './ModelEffortMenu.js';
 import { chatPanelProps, modelMenuFooter, PANEL_ICONS, setupNarration } from './panelProps.js';
 import { composerStatusFor } from './composerStatus.js';
 import { connectionForChat } from './connectionForChat.js';
@@ -90,6 +91,8 @@ import { mappedSetupFor } from '../agent-setup/dialog.js';
 import { makeSetupController, SetupDialogHost, setupStrings, useTerminalFailureToast } from '../agent-setup/SetupDialogHost.js';
 import { accountLink, openAccountLink } from '../agents/accountLinks.js';
 import { isClaudeConnected, isCodexConnected } from '../agents/mapping.js';
+import { engineName } from '../agents/engineLabels.js';
+import { detectEngines, useEnginesStore } from '../agent/engines.js';
 import { useAgentSetupStore } from '../agent-setup/store.js';
 import { playChime } from './chime.js';
 import { useSettingsStore } from '../settings/store.js';
@@ -146,6 +149,11 @@ function canvasNameOf(id: string): string | undefined {
   const page = doc?.pages[id];
   if (page !== undefined) return page.name || undefined;
   return useArtifactListing.getState().records?.find((artifact) => artifact.id === id)?.title || undefined;
+}
+
+function currentEngineName(harness: HarnessId | undefined, acpAgent: AcpAgentId | undefined): string {
+  if (harness === 'acp') return acpAgent === undefined ? t('chat.agent.name.acp') : engineName(acpAgent);
+  return engineName(harness ?? 'claude');
 }
 
 export function ChatRegion(): React.JSX.Element {
@@ -473,7 +481,7 @@ export function ChatRegion(): React.JSX.Element {
   useEffect(() => model.watchNotice(noticeDueAt), [model, noticeDueAt]);
   // Once due, a once-a-second tick keeps the silence notice's count true; a healthy turn never reaches it (ONL-2903).
   const silenceTick = chat.silenceTick;
-  const noticeAgent = (session.state.harnessId ?? session.connection.harness) === 'codex' ? t('agent.name.codex') : t('agent.name.claude');
+  const noticeAgent = currentEngineName(session.state.harnessId ?? session.connection.harness, session.state.acpAgent ?? session.connection.acpAgent);
   const { isStreaming: noticeStreaming, retrying, retryingSince, silentSince, sessionId: noticeSessionId, harnessId: noticeHarnessId, turnStartedAt: noticeTurnStartedAt } = session.state;
   // `noticeClock` and the tick are re-render triggers, not arguments: the comparison reads the wall clock.
   const notice = useMemo(
@@ -493,7 +501,7 @@ export function ChatRegion(): React.JSX.Element {
   const setupClaude = useAgentSetupStore((state) => state.claude);
   const setupCodex = useAgentSetupStore((state) => state.codex);
   const connection = connectionForChat(session.connection, setupCodex);
-  const [setupOpen, setSetupOpen] = useState<HarnessId | null>(null);
+  const [setupOpen, setSetupOpen] = useState<SignInHarnessId | null>(null);
   const otherHarness = harnessId === 'codex' ? 'claude' : 'codex';
   const otherReady = otherHarness === 'codex' ? isCodexConnected(setupCodex) : isClaudeConnected(setupClaude);
   const pendingRefill = chat.pendingRefill;
@@ -504,7 +512,7 @@ export function ChatRegion(): React.JSX.Element {
   const { switchAgent: commandSwitch } = session;
   const announcedSessionId = session.announcedSessionId;
   const isInPlace = useWorkspaceStore((state) => state.workspace !== null && isInPlaceWorkspace(state.workspace));
-  const onSwitchAgent = useCallback((harness: HarnessId, ready: boolean, failed?: RetryPrompt, manual = false): void => {
+  const onSwitchAgent = useCallback((harness: HarnessId, ready: boolean, failed?: RetryPrompt, manual = false, acpAgent?: AcpAgentId): void => {
     model.switchTo(harness, ready, failed, manual, {
       facts: switchFacts,
       manualDraft,
@@ -515,8 +523,24 @@ export function ChatRegion(): React.JSX.Element {
       refused: () => showToast({ body: t('chat.agentSwitch.refused'), type: 'info' }),
       onlyClaudeHere: isInPlace,
       refusedHere: () => showToast({ body: t('chat.agentSwitch.inPlace'), type: 'info' }),
-    });
+    }, acpAgent);
   }, [model, commandSwitch, announcedSessionId, workspacePath, manualDraft, switchFacts, showToast, isInPlace]);
+  const detectedEngines = useEnginesStore((state) => state.agents);
+  const hasDetectedEngines = useEnginesStore((state) => state.hasDetected);
+  const detectOnOpen = useCallback(() => { if (!hasDetectedEngines) void detectEngines(); }, [hasDetectedEngines]);
+  const currentAcpAgent = session.state.acpAgent ?? session.connection.acpAgent;
+  const isEngineSwitchLocked = isAgentSwitchBusy || isAgentSwitching;
+  const agentActions = useMemo((): ComposerAgentAction[] => {
+    const signIn: ComposerAgentAction[] = [
+      { target: { harness: 'claude' }, ready: isClaudeConnected(setupClaude), isCurrent: harnessId !== 'codex' && harnessId !== 'acp', isDisabled: isEngineSwitchLocked, onClick: () => onSwitchAgent('claude', isClaudeConnected(setupClaude), undefined, true) },
+      { target: { harness: 'codex' }, ready: isCodexConnected(setupCodex), isCurrent: harnessId === 'codex', isDisabled: isEngineSwitchLocked, onClick: () => onSwitchAgent('codex', isCodexConnected(setupCodex), undefined, true) },
+    ];
+    const acp = detectedEngines.flatMap((engine): ComposerAgentAction[] => {
+      const acpAgent = engine.harness === 'acp' && (engine.status === 'installed' || engine.status === 'npx') ? ACP_AGENT_IDS.find((id) => id === engine.id) : undefined;
+      return acpAgent === undefined ? [] : [{ target: { harness: 'acp', acpAgent }, ready: true, isCurrent: harnessId === 'acp' && currentAcpAgent === acpAgent, isDisabled: isEngineSwitchLocked, onClick: () => onSwitchAgent('acp', true, undefined, true, acpAgent) }];
+    });
+    return [...signIn, ...acp];
+  }, [detectedEngines, setupClaude, setupCodex, harnessId, currentAcpAgent, isEngineSwitchLocked, onSwitchAgent]);
   useEffect(() => {
     if (switchPhase !== 'request') return;
     const update = (): void => model.followDraft(switchPhase, manualDraft.current);
@@ -530,11 +554,11 @@ export function ChatRegion(): React.JSX.Element {
   const newChatRefusal =
     refusal === 'busy' ? t('chat.header.newBusy') : refusal === 'empty' ? t('chat.header.newEmpty') : undefined;
 
-  const agent = harnessId === 'codex' ? t('agent.name.codex') : t('agent.name.claude');
+  const agent = currentEngineName(harnessId, session.state.acpAgent ?? session.connection.acpAgent);
   const limitClock = chat.limitClock;
   useEffect(() => model.watchLimits(session.state.limits ?? []), [model, session.state.limits, limitClock]);
   useEffect(() => {
-    model.reportLimits(transcriptStructure, harnessId === 'codex' ? 'codex' : 'claude', session.announcedSessionId, session.liveErrors);
+    model.reportLimits(transcriptStructure, harnessId ?? 'claude', session.announcedSessionId, session.liveErrors);
   }, [model, transcriptStructure, session.announcedSessionId, session.liveErrors, harnessId]);
 
   // Nothing to change yet while the canvas is empty on every page (ONL-2744).
@@ -700,9 +724,11 @@ export function ChatRegion(): React.JSX.Element {
     () => ({
       footer: modelMenuFooter({
         harness: harnessId,
+        acpAgent: currentAcpAgent,
         controls,
         permission: hasConnectors ? permissionControl : undefined,
-        agentAction: { harness: otherHarness, ready: otherReady, isDisabled: isAgentSwitchBusy || isAgentSwitching, onClick: () => onSwitchAgent(otherHarness, otherReady, undefined, true) },
+        agentActions,
+        onOpen: detectOnOpen,
       }),
       actions: (
         <HStack gap={0.5} vAlign="center" style={COMPOSER_ACTIONS_ANCHOR}>
@@ -756,6 +782,7 @@ export function ChatRegion(): React.JSX.Element {
               icon={<Icon icon={PaperclipIcon} color="inherit" style={CAP_GLYPH} />}
               // Gated on the host-announced cwd: `state.cwd` fills only at `session.started`, which the SDK withholds until the first prompt.
               isDisabled={session.sessionCwd === undefined}
+              {...(session.sessionCwd === undefined ? { description: t('chat.composer.addFilesPending') } : {})}
               onClick={recall.payload.pickImages}
               data-testid="chat-attach"
             />
@@ -775,7 +802,7 @@ export function ChatRegion(): React.JSX.Element {
               data-testid="chat-slash-commands"
             />
           </DropdownMenu>
-          {hasConnectors && connectorsMenu.render(
+          {hasConnectors && harnessId !== 'acp' && connectorsMenu.render(
             <ConnectorsMenu key={connectorsMenuGeneration} agent={harnessId ?? 'claude'} inventory={session.state.connectors} recentIds={recentConnectorIds} {...(connectorsMenuMaxHeight === undefined ? {} : { maxHeight: connectorsMenuMaxHeight })} onAdd={addConnector} onAct={actOnConnector} onDismiss={dismissConnectors} />,
             CONNECTORS_MENU_SEAT,
           )}
@@ -831,11 +858,9 @@ export function ChatRegion(): React.JSX.Element {
     // Every value the slot renders is listed; a short list is a second gate on the pickers (ONL-1866).
     [
       controls,
-      otherHarness,
-      otherReady,
-      isAgentSwitchBusy,
-      isAgentSwitching,
-      onSwitchAgent,
+      agentActions,
+      currentAcpAgent,
+      detectOnOpen,
       hasConnectors,
       permissionControl,
       connectorsMenu,
@@ -907,7 +932,7 @@ export function ChatRegion(): React.JSX.Element {
     return registerChatSubmit({ submit: submitChat });
   }, [isSwitching, submitChat]);
 
-  const unsupportedPdf = attachmentAgent === 'codex' ? attachments.state.drafts.find((draft) => draft.ref.mediaType === 'application/pdf')?.name : undefined;
+  const unsupportedPdf = attachmentAgent !== 'claude' ? attachments.state.drafts.find((draft) => draft.ref.mediaType === 'application/pdf')?.name : undefined;
   const composerStatus = useMemo<ComposerStatus | undefined>(
     () =>
       // Last: what the recall could not bring back is older than anything that happened since.
@@ -1212,7 +1237,7 @@ export function ChatRegion(): React.JSX.Element {
       harness: rowHarness,
       ...(claudePlan === undefined ? {} : { plan: claudePlan }),
       other: { ready: otherReady },
-      hasBillingLink: accountLink(rowHarness, 'billing', claudePlan) !== undefined,
+      hasBillingLink: rowHarness !== 'acp' && accountLink(rowHarness, 'billing', claudePlan) !== undefined,
       now: Date.now(),
     }),
     [rowHarness, claudePlan, otherReady, limitClock],
@@ -1224,7 +1249,7 @@ export function ChatRegion(): React.JSX.Element {
     model.settleSwitch(switchPhase, recall.isRestoring);
   }, [model, switchPhase, recall.isRestoring]);
   const openBilling = useCallback(() => {
-    const url = accountLink(rowHarness, 'billing', claudePlan);
+    const url = rowHarness === 'acp' ? undefined : accountLink(rowHarness, 'billing', claudePlan);
     if (url !== undefined) openAccountLink(url);
   }, [rowHarness, claudePlan]);
 

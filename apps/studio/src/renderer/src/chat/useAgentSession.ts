@@ -19,6 +19,7 @@ import {
   type PermissionMode,
   type StudioEvent,
   type SuggestionSend,
+  type AcpAgentId,
 } from '@studio/events';
 import { NO_LIVE_ERRORS, recordLiveError, type LiveErrors } from './limitCopy.js';
 import { log } from '../log.js';
@@ -52,7 +53,7 @@ export interface AgentSessionHandle {
   resume: (method: ResumeMethod) => Promise<AgentCommandAcceptance>;
   newChat: () => Promise<AgentCommandAcceptance>;
   /** This Project only, through a new chat (ONL-2903). */
-  switchAgent: (harness: HarnessId, entry: AgentSwitchEntry) => Promise<AgentCommandAcceptance>;
+  switchAgent: (harness: HarnessId, entry: AgentSwitchEntry, acpAgent?: AcpAgentId) => Promise<AgentCommandAcceptance>;
   respond: (
     requestId: string,
     optionId: string,
@@ -354,7 +355,7 @@ export function useAgentSession(expectedCwd?: string): AgentSessionHandle {
   const resume = useCallback((method: ResumeMethod) => command({ type: 'turn.resume', method }), [command]);
   const dismissQuestion = useCallback(() => command({ type: 'question.dismiss' }), [command]);
   const newChat = useCallback(() => command({ type: 'session.newChat' }), [command]);
-  const switchAgent = useCallback((harness: HarnessId, entry: AgentSwitchEntry) => command({ type: 'session.switchHarness', harness, entry }), [command]);
+  const switchAgent = useCallback((harness: HarnessId, entry: AgentSwitchEntry, acpAgent?: AcpAgentId) => command({ type: 'session.switchHarness', harness, entry, ...(acpAgent === undefined ? {} : { acpAgent }) }), [command]);
   // The acceptance is returned, not swallowed: a refusal the renderer drops looks like a click that did nothing (ONL-2190).
   const respond = useCallback(
     (requestId: string, optionId: string, answers?: QuestionAnswers, input?: QuestionAnswerInput, wentBack?: boolean) =>

@@ -1,4 +1,4 @@
-import type { AgentCommandAcceptance, HarnessId, RetryPrompt } from '@studio/events';
+import type { AcpAgentId, AgentCommandAcceptance, HarnessId, RetryPrompt } from '@studio/events';
 import type { ArtifactAttachment } from '@studio/events';
 import type { ElementSelection } from '../canvas/selection.js';
 
@@ -27,13 +27,14 @@ export async function switchAgent(
   failed: RetryPrompt | undefined,
   fromSessionId: string | undefined,
   deps: {
-    command: (harness: HarnessId) => Promise<AgentCommandAcceptance>;
+    command: (harness: HarnessId, acpAgent?: AcpAgentId) => Promise<AgentCommandAcceptance>;
     hold: (pending: PendingRefill) => void;
     workspacePath: string | undefined;
     captureManual?: () => ManualComposerDraft;
   },
+  acpAgent?: AcpAgentId,
 ): Promise<boolean> {
-  const { accepted } = await deps.command(harness);
+  const { accepted } = await deps.command(harness, acpAgent);
   if (accepted) {
     const refill: SwitchRefill = deps.captureManual !== undefined
       ? { kind: 'manual', draft: deps.captureManual() }

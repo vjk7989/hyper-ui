@@ -13,11 +13,12 @@ import { noteHarnessDefaultChanged } from '../agent-host/index.js';
 import { rememberDefault } from '../agent-host/preferences.js';
 import { storedHarness } from '../agent-host/sessions.js';
 import { broadcastSettingsChanged, settingsDefaults, settingsState } from './changed.js';
-import { analyticsEnabled, dismissTipsPill, markTourSeen, resetTips, resolveAgentSetupCard, resolveDiscoverCta, setAnalyticsEnabled, setExperimentalCodePanel, setSettingsHarness, setNotificationSoundSettings } from './state.js';
+import { analyticsEnabled, settingsAcpAgent, dismissTipsPill, markTourSeen, resetTips, resolveAgentSetupCard, resolveDiscoverCta, setAnalyticsEnabled, setExperimentalCodePanel, setSettingsHarness, setNotificationSoundSettings } from './state.js';
 import { dismissConnectorsNotice } from './state.js';
 import { capture, refreshTelemetryConsent } from '../telemetry/index.js';
 import { recordAgentDefaultChanged, recordExperimentalToggled } from './telemetry.js';
 import { log } from '../log/index.js';
+import { engineSelection } from '../engines/key-env.js';
 import { registerNotificationHandlers } from '../notifications/index.js';
 
 const logger = log('settings');
@@ -75,10 +76,11 @@ export function registerSettingsHandlers(): void {
 
   handle(IPC_INVOKE.settingsSetHarness, (_event, req: SetHarnessRequest): SettingsState => {
     const harness = requireHarness('settings:setHarness', req?.harness);
-    const moved = setSettingsHarness(harness);
+    const moved = setSettingsHarness(harness, req?.acpAgent);
     // Not awaited: the probe waits on its pass condition and the pane's answer must not.
     if (moved) {
       recordAgentDefaultChanged({ harness, setting: 'harness' });
+      capture('engine_selected', engineSelection(harness, settingsAcpAgent(), req?.source));
       void noteHarnessDefaultChanged().catch((err: unknown) => {
         logger.error('re-probe after a default change failed', { error: err });
       });

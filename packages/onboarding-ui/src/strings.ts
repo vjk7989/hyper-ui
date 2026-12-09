@@ -1,8 +1,7 @@
-import type { HarnessId } from '@studio/events';
+import type { SignInHarnessId } from '@studio/events';
 import type {
   ChatGptSetupStateId,
   ClaudeSetupStateId,
-  ComingSoonId,
   SetupAction,
 } from './state.js';
 
@@ -13,9 +12,9 @@ export interface PerHarnessCopy {
 
 /** `{percent}`, `{email}` and `{plan}` are templates. */
 export interface OnboardingUiStrings {
-  harnessName: Record<HarnessId, string>;
-  setUp: Record<HarnessId, string>;
-  subscription: Record<HarnessId, string>;
+  harnessName: Record<SignInHarnessId, string>;
+  setUp: Record<SignInHarnessId, string>;
+  subscription: Record<SignInHarnessId, string>;
   manage: string;
   preferred: string;
   makePreferred: string;
@@ -25,11 +24,9 @@ export interface OnboardingUiStrings {
   dialogTitle: PerHarnessCopy;
   dialogTitleNoEmail: string;
   dialogBody: PerHarnessCopy;
-  dialogHeader: Record<HarnessId, string>;
+  dialogHeader: Record<SignInHarnessId, string>;
   action: Record<SetupAction, string>;
-  comingSoon: string;
-  comingSoonName: Record<ComingSoonId, string>;
-  chatLine: Record<HarnessId, string>;
+  chatLine: Record<SignInHarnessId, string>;
   chatSignedIn: string;
   chatSignedInNoEmail: string;
   /** The sign-in notice over the composer (ONL-2973). */
@@ -42,9 +39,9 @@ export interface OnboardingUiStrings {
   mark: { attention: string; connected: string };
   /** The other agent's card on a failed sheet, keyed by the agent it offers (ONL-2903). */
   otherAgent: {
-    label: Record<HarnessId, string>;
-    needs: Record<HarnessId, string>;
-    ready: Record<HarnessId, string>;
+    label: Record<SignInHarnessId, string>;
+    needs: Record<SignInHarnessId, string>;
+    ready: Record<SignInHarnessId, string>;
     setUp: string;
     use: string;
   };

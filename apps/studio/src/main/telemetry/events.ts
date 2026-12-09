@@ -2,6 +2,11 @@
 // Renaming an event or property breaks dashboards, not the build.
 
 import type {
+  AcpAgentId,
+  AgentCatalogId,
+  ConnectionTestOutcome,
+  KeyKind,
+  KeySlot,
   AppCommand,
   AppCommandEntryPoint,
   CopyFailure,
@@ -496,21 +501,21 @@ export interface TelemetryEventMap {
   project_setup_approval_withheld: {
     project_id?: string;
     tool: 'save_project_setup' | 'run_project_setup';
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
   };
 
   /** Studio sent a setup prompt that opens the setup checklist; where it drew is the renderer's to say (ONL-2913). */
   setup_steps_shown: {
     project_id: string;
     agent_session_id: string;
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
   };
 
   /** The turn that drew the checklist ended. Step numbers and the outcome only, never the failure's text (ONL-2913). */
   setup_steps_ended: {
     project_id: string;
     agent_session_id: string;
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     outcome: 'done' | 'failed' | 'incomplete';
     failed_step?: 1 | 2 | 3 | 4;
   };
@@ -527,7 +532,7 @@ export interface TelemetryEventMap {
   preview_recovery_pressed: Forwarded<'preview_recovery_pressed'>;
   connector_action: Forwarded<'connector_action'>;
   connector_menu_opened: {
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     source: 'plug' | 'add-menu' | 'notice';
     inventory_known: boolean;
     connector_count: number;
@@ -536,7 +541,7 @@ export interface TelemetryEventMap {
     failed_count: number;
   };
   connector_inventory_observed: {
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     inventory_known: boolean;
     connector_count: number;
     needs_sign_in_count: number;
@@ -548,20 +553,20 @@ export interface TelemetryEventMap {
   };
   connector_connection_started: {
     attempt_id: string;
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     action: 'add' | 'sign-in' | 'retry' | 'manage-externally';
     connector: 'figma' | 'mobbin' | 'other';
   };
   connector_connection_finished: {
     attempt_id: string;
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     action: 'add' | 'sign-in' | 'retry' | 'manage-externally';
     connector: 'figma' | 'mobbin' | 'other';
     outcome: 'connected' | 'failed' | 'opened' | 'cancelled';
     failure_category?: 'integration' | 'server' | 'authorization' | 'timeout' | 'cancelled' | 'unknown';
   };
   connector_tool_used: {
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     connector: 'figma' | 'mobbin' | 'other';
     connection_state: import('@studio/events').ConnectorState | 'unknown';
   };
@@ -1026,10 +1031,32 @@ export interface TelemetryEventMap {
 
   /** `setting: 'harness'` is the default agent itself moving; `'model'` is that harness's own model or effort default. `model` and `effort` ride only in the enumerated-id shape. */
   agent_default_changed: {
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     setting: 'harness' | 'model';
     model?: string;
     effort?: string;
+  };
+
+  engines_detected: { found_count: number; npx_available: boolean; elapsed_ms: number };
+
+  engine_selected: {
+    harness: HarnessId;
+    agent: AcpAgentId | null;
+    source: 'onboarding' | 'settings' | 'composer';
+    via: 'subscription' | 'cli' | 'api_key';
+  };
+
+  /** The slot and kind only; the secret and base URL never ship. */
+  api_key_saved: { key_kind: KeyKind; slot: KeySlot };
+
+  api_key_removed: { slot: KeySlot };
+
+  connection_tested: {
+    target: 'cli' | 'key';
+    agent: AgentCatalogId | null;
+    key_kind: KeyKind | null;
+    outcome: ConnectionTestOutcome;
+    elapsed_ms: number;
   };
 
   /** `state` is an enumerated pill-state id (ONL-2173); a branch name, PR URL, label string or checks output does not ship. */
@@ -1067,7 +1094,7 @@ export interface TelemetryEventMap {
   /** Only a confirmed start records; a cancelled one records nothing (ONL-2198). */
   chat_new_started: {
     project_id: string;
-    harness: 'claude' | 'codex';
+    harness: HarnessId;
     /** Turns in the chat being left, never zero: an empty chat refuses before it records. */
     turn_count: number;
   };
@@ -1075,8 +1102,8 @@ export interface TelemetryEventMap {
   /** Only a switch that started the other agent records; a refused one records nothing (ONL-2903). */
   chat_agent_switched: {
     project_id: string;
-    from_harness: 'claude' | 'codex';
-    to_harness: 'claude' | 'codex';
+    from_harness: HarnessId;
+    to_harness: HarnessId;
     /** Where it was chosen: the model menu, or the action on a failed turn's row (ONL-2612). */
     entry_point: 'menu' | 'failure';
   };

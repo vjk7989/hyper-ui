@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
-import type { DefaultPatch, EffortLevel, HarnessId } from '@studio/events';
+import type { DefaultPatch, EffortLevel, SignInHarnessId } from '@studio/events';
 import { SetupDialogHost } from '../agent-setup/SetupDialogHost.js';
 import { useAgentSetupStore } from '../agent-setup/store.js';
 import { claudeBillingLabel } from '../agents/mapping.js';
@@ -15,23 +15,25 @@ import { t } from '@studio/i18n';
 import { agentAppView, openAgentSetup, refreshAgentApps, useAgentAppsStore } from '../agent/agentApps.js';
 import { actionLabel, agentAppName, runAgentAppAction, statusText } from '../agent/AgentAppsDialogHost.js';
 import { useSettingsStore } from './store.js';
+import { chooseEngine, detectEngines, removeKey, saveKey, testEngine, testKey, useEnginesStore } from '../agent/engines.js';
+import type { EnginesSectionProps } from './EnginesSection.js';
 import { ExperimentalPane, SettingsNavigation, type SettingsPaneId } from './ExperimentalPane.js';
 
-export function redetectForSetup(harness: HarnessId): void {
+export function redetectForSetup(harness: SignInHarnessId): void {
   const { claude, tapClaude, tapCodex } = useAgentSetupStore.getState();
   if (harness === 'claude' && (claude.status === 'signing-in' || claude.status === 'awaiting-code')) return;
   void (harness === 'claude' ? tapClaude('settings') : tapCodex());
 }
 
-export type SetDefault = (harness: HarnessId, patch: DefaultPatch) => void | Promise<void>;
+export type SetDefault = (harness: SignInHarnessId, patch: DefaultPatch) => void | Promise<void>;
 
 /** A model that cannot carry the stored effort clears it in the same write: the disabled effort row cannot. */
-export function pickDefaultModel(setDefault: SetDefault, harness: HarnessId, selected: SelectedDefaults, value: string | null): void {
+export function pickDefaultModel(setDefault: SetDefault, harness: SignInHarnessId, selected: SelectedDefaults, value: string | null): void {
   const carries = carriesEffort(selected.options, value, selected.effort);
   void setDefault(harness, { model: value, ...(carries ? {} : { effort: null }) });
 }
 
-function pickDefaultEffort(setDefault: SetDefault, harness: HarnessId, value: EffortLevel | null): void {
+function pickDefaultEffort(setDefault: SetDefault, harness: SignInHarnessId, value: EffortLevel | null): void {
   void setDefault(harness, { effort: value });
 }
 
@@ -47,7 +49,9 @@ export function SettingsSurface(): React.JSX.Element {
   const setCodePanel = useSettingsStore((state) => state.setCodePanel);
   const isSaving = useSettingsStore((state) => state.isCodePanelSaving);
   const saveFailed = useSettingsStore((state) => state.codePanelSaveFailed);
-  const harness = useSettingsStore((s) => s.harness);
+  const defaultHarness = useSettingsStore((s) => s.harness);
+  const harness = defaultHarness === 'acp' ? undefined : defaultHarness;
+  const acpAgent = useSettingsStore((s) => s.acpAgent);
   const setHarness = useSettingsStore((s) => s.setHarness);
   const defaults = useSettingsStore((s) => s.defaults);
   const setDefault = useSettingsStore((s) => s.setDefault);
@@ -59,8 +63,8 @@ export function SettingsSurface(): React.JSX.Element {
     () => readinessByHarness(claudeStatus, codexStatus, claudeDetail),
     [claudeStatus, codexStatus, claudeDetail],
   );
-  const selected = useMemo(() => selectedDefaults(defaults, harness), [defaults, harness]);
-  const [open, setOpen] = useState<HarnessId | null>(null);
+  const selected = useMemo(() => (harness === undefined ? undefined : selectedDefaults(defaults, harness)), [defaults, harness]);
+  const [open, setOpen] = useState<SignInHarnessId | null>(null);
   const resetTips = useSettingsStore((s) => s.resetTips);
   const isTipsResetOffered = offersTipsReset({ promptTip: useFlag('prompt-tip'), inviteTip: useFlag('invite-tip'), blankFirstMoment: useFlag('blank-first-moment') });
   const [tipsState, setTipsState] = useState<ResetTipsRowProps['state']>('idle');
@@ -70,12 +74,12 @@ export function SettingsSurface(): React.JSX.Element {
   }, [resetTips]);
 
   const onAgentChange = useCallback(
-    (agent: HarnessId): void => {
+    (agent: SignInHarnessId): void => {
       void setHarness(agent);
     },
     [setHarness],
   );
-  const onSetUp = useCallback((harness: HarnessId): void => {
+  const onSetUp = useCallback((harness: SignInHarnessId): void => {
     setOpen(harness);
     redetectForSetup(harness);
   }, []);
@@ -84,16 +88,17 @@ export function SettingsSurface(): React.JSX.Element {
   const isAgentSetupOn = useFlag('outsideAgentSetup');
   const agentApps = useAgentAppsSettings(isAgentSetupOn);
 
-  const models = {
+  const models = harness === undefined || selected === undefined ? undefined : {
     value: selected.model,
     options: selected.options,
     onChange: (value: string | null): void => pickDefaultModel(setDefault, harness, selected, value),
   };
-  const effort = {
+  const effort = harness === undefined || selected === undefined ? undefined : {
     value: selected.effort,
     levels: selected.levels,
     onChange: (value: EffortLevel | null): void => pickDefaultEffort(setDefault, harness, value),
   };
+  const engines = useEnginesSection(defaultHarness === 'acp' ? acpAgent : defaultHarness);
 
   return (
     <VStack gap={6}>
@@ -101,15 +106,16 @@ export function SettingsSurface(): React.JSX.Element {
       {pane === 'experimental' ? (
         <ExperimentalPane value={codeEnabled} onChange={(enabled) => void setCodePanel(enabled)} isSaving={isSaving} saveFailed={saveFailed} />
       ) : <SettingsSections
-        agent={harness}
+        {...(harness === undefined ? {} : { agent: harness })}
         notifications={notifications}
         analytics={{ consent: telemetryConsent, value: analyticsEnabled, onChange: (enabled) => void setAnalytics(enabled), isSaving: isAnalyticsSaving, saveFailed: analyticsSaveFailed }}
         readiness={readiness}
         billingLabel={claudePlan === undefined ? undefined : claudeBillingLabel(claudePlan, agentSetupStrings())}
         onAgentChange={onAgentChange}
         onSetUp={onSetUp}
-        models={models}
-        effort={effort}
+        {...(models === undefined ? {} : { models })}
+        {...(effort === undefined ? {} : { effort })}
+        engines={engines}
         {...(isTipsResetOffered ? { tips: { state: tipsState, onReset: onResetTips } } : {})}
         {...(agentApps === undefined ? {} : { agentApps })}
       />}
@@ -124,6 +130,31 @@ export function SettingsSurface(): React.JSX.Element {
       )}
     </VStack>
   );
+}
+
+function useEnginesSection(activeId: EnginesSectionProps['activeId']): EnginesSectionProps {
+  const agents = useEnginesStore((s) => s.agents);
+  const keys = useEnginesStore((s) => s.keys);
+  const tests = useEnginesStore((s) => s.tests);
+  const keyTests = useEnginesStore((s) => s.keyTests);
+  const isDetecting = useEnginesStore((s) => s.isDetecting);
+  useEffect(() => {
+    if (!useEnginesStore.getState().hasDetected) void detectEngines();
+  }, []);
+  return {
+    agents,
+    keys,
+    ...(activeId === undefined ? {} : { activeId }),
+    tests,
+    keyTests,
+    isDetecting,
+    onRefresh: () => void detectEngines(true),
+    onUse: (agent) => void chooseEngine(agent, 'settings'),
+    onTest: (agent) => void testEngine(agent.id),
+    onTestKey: (slot) => void testKey(slot),
+    onRemoveKey: (slot) => void removeKey(slot),
+    onSaveKey: saveKey,
+  };
 }
 
 function useAgentAppsSettings(isOn: boolean): AgentAppsRowsProps | undefined {

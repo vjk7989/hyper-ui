@@ -1,4 +1,4 @@
-import { EMPTY_COMPOSER_DRAFT, type AgentCommandAcceptance, type ElementEvidence, type HarnessId, type ProviderNotice, type RateLimitWindow, type RendererTelemetryEventMap, type RetryPrompt, type SessionState, type TranscriptItem } from '@studio/events';
+import { EMPTY_COMPOSER_DRAFT, type AcpAgentId, type AgentCommandAcceptance, type ElementEvidence, type HarnessId, type SignInHarnessId, type ProviderNotice, type RateLimitWindow, type RendererTelemetryEventMap, type RetryPrompt, type SessionState, type TranscriptItem } from '@studio/events';
 import { studio } from '../bridge.js';
 import { ignoreRefusal } from '../refusal.js';
 import { refillDue, switchAgent, type ManualComposerDraft, type PendingRefill } from './agentSwitch.js';
@@ -56,10 +56,10 @@ export interface SwitchSurfaces {
   /** This render's project and whether the chat is busy, read again when main answers. */
   facts: { readonly current: { workspacePath: string | undefined; busy: boolean } };
   manualDraft: { readonly current: ManualComposerDraft };
-  command: (harness: HarnessId, source: 'menu' | 'failure') => Promise<AgentCommandAcceptance>;
+  command: (harness: HarnessId, source: 'menu' | 'failure', acpAgent?: AcpAgentId) => Promise<AgentCommandAcceptance>;
   announcedSessionId: string | undefined;
   workspacePath: string | undefined;
-  openSetup: (harness: HarnessId) => void;
+  openSetup: (harness: SignInHarnessId) => void;
   refused: () => void;
   /** The person's own folder, shown in place, where only Claude runs (ONL-3462). */
   onlyClaudeHere?: boolean;
@@ -127,7 +127,7 @@ export interface ChatSession {
   /** One prompt at a time, and none while the agent is being switched. */
   submit: (run: (inFlight: { current: boolean }) => Promise<PromptSubmitResult>) => Promise<PromptSubmitResult>;
   /** Asks main for the other agent; a second ask, or one while the chat is busy, is dropped. An agent that is not ready opens its setup. */
-  switchTo: (harness: HarnessId, ready: boolean, failed: RetryPrompt | undefined, manual: boolean, surfaces: SwitchSurfaces) => void;
+  switchTo: (harness: HarnessId, ready: boolean, failed: RetryPrompt | undefined, manual: boolean, surfaces: SwitchSurfaces, acpAgent?: AcpAgentId) => void;
   /** While main is asked, the draft a manual switch carries is the latest one rendered. */
   followDraft: (phase: SwitchPhase, draft: ManualComposerDraft) => void;
   /** The project changed: the switch in flight is abandoned and its late answer is dropped. */
@@ -289,14 +289,14 @@ export function createChatSession(commit: (state: ChatSessionState, textOnly: bo
       attachments.dismissFailure();
     },
     submit: (run) => switching !== undefined ? Promise.resolve({ outcome: 'in-flight' }) : run(inFlight),
-    switchTo: (harness, ready, failed, manual, surfaces) => {
+    switchTo: (harness, ready, failed, manual, surfaces, acpAgent) => {
       if (switching !== undefined || surfaces.facts.current.busy) return;
       if (surfaces.onlyClaudeHere === true && harness !== 'claude') {
         surfaces.refusedHere?.();
         return;
       }
       if (!ready) {
-        surfaces.openSetup(harness);
+        if (harness !== 'acp') surfaces.openSetup(harness);
         return;
       }
       switchRun += 1;
@@ -312,13 +312,13 @@ export function createChatSession(commit: (state: ChatSessionState, textOnly: bo
         surfaces.refused();
       };
       void switchAgent(harness, failed, surfaces.announcedSessionId, {
-        command: (next) => surfaces.command(next, manual ? 'menu' : 'failure'),
+        command: (next, agent) => surfaces.command(next, manual ? 'menu' : 'failure', ...(agent === undefined ? [] : [agent])),
         workspacePath: surfaces.workspacePath,
         ...(manual ? { captureManual: () => switchingDraft ?? surfaces.manualDraft.current } : {}),
         hold: (pending) => {
           if (switching === run && surfaces.facts.current.workspacePath === surfaces.workspacePath) set({ pendingRefill: pending });
         },
-      }).then((accepted) => { if (!accepted) refuse(); }, refuse);
+      }, acpAgent).then((accepted) => { if (!accepted) refuse(); }, refuse);
     },
     followDraft: (phase, draft) => {
       if (phase === 'request' && switchingDraft !== undefined) switchingDraft = draft;

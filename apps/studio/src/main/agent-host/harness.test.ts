@@ -39,7 +39,7 @@ describe('the Harness descriptors', () => {
   });
 
   it('lists the stored names Claude first', () => {
-    expect(STORED_HARNESSES).toEqual(['claude', 'appserver']);
+    expect(STORED_HARNESSES).toEqual(['claude', 'appserver', 'acp']);
   });
 
   it('agrees with the shared attachment classifier on PDFs', () => {
@@ -57,6 +57,12 @@ describe('the Harness lookups', () => {
   it('finds a descriptor by its stored name', () => {
     expect(harnessStoredAs('claude')).toBe(HARNESSES.claude);
     expect(harnessStoredAs('appserver')).toBe(HARNESSES.codex);
+  });
+
+  it('finds the acp descriptor by its id and by its stored name, which is acp', () => {
+    expect(harnessFor('acp').stored).toBe('acp');
+    expect(harnessStoredAs('acp')).toBe(HARNESSES.acp);
+    expect(isStoredHarness('acp')).toBe(true);
   });
 
   it('reads a name no Harness answers to as Claude', () => {

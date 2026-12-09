@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '@astryxdesign/core/Icon';
 import { HStack } from '@astryxdesign/core/Layout';
 import type { ChatPanelProps } from '@studio/chat-ui';
-import type { HarnessId, PromptAttachment } from '@studio/events';
+import type { AcpAgentId, HarnessId, PromptAttachment } from '@studio/events';
 import { t, type StringKey } from '@studio/i18n';
 import { CloseSmallIcon, CopyIcon, EditIcon, FileGlyph, ForwardIcon, modelMarkIcon, PlaygroundGlyph, ReloadIcon, TextGlyph, TrashIcon } from '../icons/glyphs.js';
 import { usageMeter, type ComposerControls, type ComposerPermissionControl } from './composerControls.js';
@@ -117,12 +117,14 @@ function permissionModeSlot(control: ComposerPermissionControl, isInModelMenu: b
     : undefined;
 }
 
-/** `permission` and `agentAction` reach the menu only when the caller names them. */
-export function modelMenuFooter({ harness, controls, ...menu }: {
+/** `permission` and `agentActions` reach the menu only when the caller names them. */
+export function modelMenuFooter({ harness, acpAgent, controls, ...menu }: {
   harness: HarnessId | undefined;
+  acpAgent?: AcpAgentId | undefined;
   controls: Pick<ComposerControls, 'combinedLabel' | 'modelRows' | 'isDisabled'>;
   permission?: ComposerPermissionControl | undefined;
-  agentAction?: ComposerAgentAction;
+  agentActions?: readonly ComposerAgentAction[];
+  onOpen?: () => void;
 }): ReactNode {
   return (
     // `styles.css` finds the Astryx slot wrapper by this class; its `min-width: auto` pushed the send button out (ONL-1872).
@@ -133,7 +135,7 @@ export function modelMenuFooter({ harness, controls, ...menu }: {
       style={{ minWidth: 0 }}
     >
       <ModelEffortMenu
-        icon={modelMarkIcon(harness)}
+        icon={modelMarkIcon(harness, acpAgent)}
         label={controls.combinedLabel}
         size={18}
         testId="chat-model-effort"

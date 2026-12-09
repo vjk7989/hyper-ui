@@ -2,7 +2,7 @@ import '../testing/dom.js';
 import { afterEach, expect, test } from 'bun:test';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MACHINE_CHECK_IDS, type HarnessId } from '@studio/events';
+import { MACHINE_CHECK_IDS, type SignInHarnessId } from '@studio/events';
 import { takeComplaints } from '../testing/dom.js';
 import { MachineStepView } from './MachineStep.js';
 import type { MachineState } from './machine-rows.js';
@@ -29,9 +29,9 @@ const copy = async (): Promise<boolean> => true;
 
 interface Hooks {
   onCheckAgain?: () => void;
-  agents?: readonly HarnessId[];
+  agents?: readonly SignInHarnessId[];
   onCopy?: (command: string) => Promise<boolean>;
-  onOpenAgent?: (harness: HarnessId) => void;
+  onOpenAgent?: (harness: SignInHarnessId) => void;
 }
 
 async function render(machine: MachineState, hooks: Hooks = {}): Promise<HTMLDivElement> {
@@ -219,7 +219,7 @@ test('a Mac without developer tools and a Linux box without Git are not the same
 });
 
 test('the prompt can be taken straight to the agents the person connected', async () => {
-  const opened: HarnessId[] = [];
+  const opened: SignInHarnessId[] = [];
   let copies = 0;
   const view = await render(state({
     snapshot: { checks: [{ id: 'git', status: 'failed', cause: 'developer_tools_missing' }], platform: 'mac', canChooseFolder: true },
@@ -248,7 +248,7 @@ test('no agent connected, no app to offer, and the prompt is still there to copy
 });
 
 test('a copy that did not land keeps the agent closed', async () => {
-  const opened: HarnessId[] = [];
+  const opened: SignInHarnessId[] = [];
   const view = await render(state({
     snapshot: { checks: [{ id: 'git', status: 'failed', cause: 'developer_tools_missing' }], platform: 'mac', canChooseFolder: true },
     detail: 'git', stalled: 'git',

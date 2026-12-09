@@ -5,7 +5,7 @@ import { cleanupTempFixtures, makeStateRoot } from '@studio/fixtures';
 
 const { chosenHarness, clearOnboarded, completeOnboarding, readOnboardingState, resetOnboardingCache, saveOnboardingProgress, prepareOnboardingRecovery } =
   await import('./state.js');
-const { resetSettingsCache, settingsHarness } = await import('../settings/state.js');
+const { resetSettingsCache, settingsAcpAgent, settingsHarness, setSettingsHarness } = await import('../settings/state.js');
 const { trackRunningLaunch } = await import('../errors/crash-marker.js');
 
 const savedStateRoot = process.env['STUDIO_STATE_ROOT'];
@@ -191,6 +191,21 @@ describe('the recorded harness choice', () => {
     resetOnboardingCache();
     expect(readOnboardingState()).toEqual({ hasOnboarded: true, harness: 'codex' });
     expect(chosenHarness()).toBe('codex');
+  });
+
+  it('completing with acp keeps the agent already chosen in Settings', () => {
+    useOwnStateRoot('onboarding-harness-acp');
+    setSettingsHarness('acp', 'opencode');
+    completeOnboarding({ harness: 'acp' });
+    expect(settingsHarness()).toBe('acp');
+    expect(settingsAcpAgent()).toBe('opencode');
+  });
+
+  it('completing with another harness after acp drops the acp agent', () => {
+    useOwnStateRoot('onboarding-harness-acp-cleared');
+    setSettingsHarness('acp', 'gemini');
+    completeOnboarding({ harness: 'codex' });
+    expect(settingsAcpAgent()).toBeUndefined();
   });
 
   it('records a completion with no choice as no choice, never as claude', () => {

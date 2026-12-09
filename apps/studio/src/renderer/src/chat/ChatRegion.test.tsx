@@ -111,6 +111,7 @@ async function mountSwitchDraft() {
     return ref ? { bytes: new Uint8Array([1, 2, 3, 4, 5]), mediaType: ref.mediaType } : null;
   });
   installBridge({
+    enginesDetect: () => Promise.resolve([]), keysList: () => Promise.resolve([]),
     onDraftFlushRequested: listen,
     onAgentWorkingFrames: listen, onChatFocus: listen,
     draftState: async ({ cwd }) => cwd === '/project' ? draft : { text: 'Other project draft', images: [] },
@@ -151,7 +152,7 @@ async function mountSwitchDraft() {
     container, acceptance, command, send, source, destination, attachmentBytes, image, file, pdf, latestFile, skill, artifact, evidence, useWorkspaceStore, useCanvasStore,
     switchFromMenu: async () => {
       await act(async () => container.querySelector<HTMLButtonElement>('[data-testid="chat-model-effort"]')?.click());
-      const action = document.querySelector<HTMLElement>('[data-testid="chat-switch-agent"]');
+      const action = [...document.querySelectorAll<HTMLElement>('[data-testid="chat-switch-agent"]')].find((row) => /^(Use|Set up) /.test(row.textContent ?? ''));
       expect(action).not.toBeNull();
       await act(async () => action?.click());
     },
@@ -929,6 +930,52 @@ describe('ChatRegion', () => {
       await act(async () => { root.unmount(); });
       container.remove();
       seedFlags();
+    }
+  });
+
+  it('marks Add files or photos as pending only while the session has no folder', async () => {
+    const { ChatRegion } = await import('./ChatRegion.js');
+    const { t } = await import('@studio/i18n');
+    const { sessionCwd: _cwd, ...noFolder } = session;
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const attachRow = async (): Promise<Element | null> => {
+      const addMenu = container.querySelector<HTMLButtonElement>('[data-testid="chat-add-menu"]');
+      expect(addMenu).not.toBeNull();
+      await act(async () => { addMenu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
+      expect(addMenu?.getAttribute('aria-expanded')).toBe('true');
+      return [...document.querySelectorAll('[role="menuitem"]')].find((row) => row.textContent?.includes(t('chat.composer.addFiles'))) ?? null;
+    };
+    const closeMenu = async (): Promise<void> => {
+      await act(async () => { document.querySelector('[role="menu"]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+      expect(container.querySelector('[data-testid="chat-add-menu"]')?.getAttribute('aria-expanded')).toBe('false');
+    };
+    try {
+      await act(async () => { root.render(<ChatRegion />); });
+      await act(async () => { updateSession(noFolder); });
+      const pending = await attachRow();
+      expect(pending).not.toBeNull();
+      expect(pending?.textContent).toContain(t('chat.composer.addFiles'));
+      expect(pending?.textContent).toContain(t('chat.composer.addFilesPending'));
+      await closeMenu();
+      await act(async () => { updateSession({ ...session, sessionCwd: '/project' }); });
+      const ready = await attachRow();
+      expect(ready).not.toBeNull();
+      expect(ready?.textContent).toContain(t('chat.composer.addFiles'));
+      expect(ready?.textContent).not.toContain(t('chat.composer.addFilesPending'));
+      await closeMenu();
+      await act(async () => { updateSession({ ...session, sessionCwd: '' }); });
+      const emptyCwd = await attachRow();
+      expect(emptyCwd?.textContent).not.toContain(t('chat.composer.addFilesPending'));
+      await closeMenu();
+      await act(async () => { updateSession(noFolder); });
+      const pendingAgain = await attachRow();
+      expect(pendingAgain?.textContent).toContain(t('chat.composer.addFilesPending'));
+      await closeMenu();
+    } finally {
+      await act(async () => { root.unmount(); });
+      container.remove();
     }
   });
 });

@@ -1,3 +1,4 @@
+import acp from './locales/en/acp.json' with { type: 'json' };
 import agent from './locales/en/agent.json' with { type: 'json' };
 import agentStatus from './locales/en/agentStatus.json' with { type: 'json' };
 import app from './locales/en/app.json' with { type: 'json' };
@@ -11,6 +12,7 @@ import cloudUpdate from './locales/en/cloudUpdate.json' with { type: 'json' };
 import code from './locales/en/code.json' with { type: 'json' };
 import codebase from './locales/en/codebase.json' with { type: 'json' };
 import diag from './locales/en/diag.json' with { type: 'json' };
+import engines from './locales/en/engines.json' with { type: 'json' };
 import errorBoundary from './locales/en/errorBoundary.json' with { type: 'json' };
 import firstRun from './locales/en/firstRun.json' with { type: 'json' };
 import frame from './locales/en/frame.json' with { type: 'json' };
@@ -40,7 +42,7 @@ import update from './locales/en/update.json' with { type: 'json' };
 import workspace from './locales/en/workspace.json' with { type: 'json' };
 import { edition, type EditionKey } from './edition/cloud.js';
 
-const shared = { ...agent, ...agentStatus, ...app, ...appRun, ...artifact, ...astryx, ...blank, ...canvas, ...chat, ...cloudUpdate, ...code, ...codebase, ...diag, ...errorBoundary, ...firstRun, ...frame, ...github, ...gitStatus, ...machine, ...menu, ...notifications, ...onboarding, ...project, ...projects, ...projectSetup, ...quit, ...rail, ...report, ...reset, ...settings, ...setup, ...sidebar, ...tabs, ...taskManager, ...telemetry, ...tips, ...topbar, ...tour, ...update, ...workspace };
+const shared = { ...acp, ...agent, ...agentStatus, ...app, ...appRun, ...artifact, ...astryx, ...blank, ...canvas, ...chat, ...cloudUpdate, ...code, ...codebase, ...diag, ...engines, ...errorBoundary, ...firstRun, ...frame, ...github, ...gitStatus, ...machine, ...menu, ...notifications, ...onboarding, ...project, ...projects, ...projectSetup, ...quit, ...rail, ...report, ...reset, ...settings, ...setup, ...sidebar, ...tabs, ...taskManager, ...telemetry, ...tips, ...topbar, ...tour, ...update, ...workspace };
 
 export type StringKey = keyof typeof shared | EditionKey;
 

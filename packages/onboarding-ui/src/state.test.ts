@@ -17,7 +17,6 @@ describe('markFor', () => {
     for (const state of ['idle', 'not-set-up', 'downloading', 'checking', 'not-signed-in', 'signing-in', 'out-of-date'] as const) {
       expect(markFor(codexTile(state))).toBeUndefined();
     }
-    expect(markFor({ kind: 'coming-soon', id: 'opencode' })).toBeUndefined();
   });
 });
 

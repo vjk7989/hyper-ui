@@ -1,9 +1,10 @@
 import { Heading } from '@astryxdesign/core/Heading';
 import { VStack } from '@astryxdesign/core/VStack';
-import type { HarnessId } from '@studio/events';
+import type { SignInHarnessId } from '@studio/events';
 import { GithubSettings } from '../github-import/GithubImport.js';
 import { t } from '@studio/i18n';
 import type { Readiness } from './readiness.js';
+import { EnginesSection, type EnginesSectionProps } from './EnginesSection.js';
 import { NotificationSettingsRow, type NotificationControls } from '../notifications/NotificationSurfaces.js';
 import {
   DefaultAgentRow,
@@ -31,16 +32,18 @@ export interface SettingsSectionsProps {
   analytics?: AnalyticsRowProps;
   notifications?: NotificationControls;
   billingLabel?: string;
-  agent: HarnessId;
-  readiness: Record<HarnessId, Readiness>;
-  onAgentChange: (agent: HarnessId) => void;
-  onSetUp: (agent: HarnessId) => void;
+  /** Absent when another engine is the default: no sign-in agent is then the one in use. */
+  agent?: SignInHarnessId;
+  readiness: Record<SignInHarnessId, Readiness>;
+  onAgentChange: (agent: SignInHarnessId) => void;
+  onSetUp: (agent: SignInHarnessId) => void;
   /** The Model row, under Agent. */
   models?: DefaultModelRowProps;
   /** The Thinking effort row, under Model. */
   effort?: DefaultEffortRowProps;
   tips?: ResetTipsRowProps;
   agentApps?: AgentAppsRowsProps;
+  engines?: EnginesSectionProps;
 }
 
 /** The sections alone, for a column whose header already carries the title (the projects view). */
@@ -56,14 +59,16 @@ export function SettingsSections({
   analytics,
   tips,
   agentApps,
+  engines,
 }: SettingsSectionsProps): React.JSX.Element {
   return (
     <VStack className="settings-pane" gap={8} style={{ ...COLUMN, ...PANE_LEADING }} data-testid={SETTINGS_TESTIDS.pane}>
       <SettingsSection label={t('settings.section.defaults')} testId="settings-section-defaults">
-        <DefaultAgentRow value={agent} readiness={readiness} onChange={onAgentChange} onSetUp={onSetUp} billingLabel={billingLabel} />
-        {models !== undefined && <DefaultModelRow {...models} />}
-        {effort !== undefined && <DefaultEffortRow {...effort} />}
+        {agent !== undefined && <DefaultAgentRow value={agent} readiness={readiness} onChange={onAgentChange} onSetUp={onSetUp} billingLabel={billingLabel} />}
+        {agent !== undefined && models !== undefined && <DefaultModelRow {...models} />}
+        {agent !== undefined && effort !== undefined && <DefaultEffortRow {...effort} />}
       </SettingsSection>
+      {engines !== undefined && <SettingsSection label={t('settings.engines.title')} testId="settings-section-engines"><EnginesSection {...engines} /></SettingsSection>}
       {agentApps !== undefined && <SettingsSection label={t('settings.agentApps.title')} testId="settings-section-agent-apps">{agentAppsRows(agentApps)}</SettingsSection>}
       {notifications !== undefined && <SettingsSection label={t('notifications.title')} testId="settings-section-notifications"><NotificationSettingsRow {...notifications} /></SettingsSection>}
       {analytics !== undefined && <SettingsSection label={t(analytics.consent === undefined ? 'settings.analytics.title' : 'telemetry.settings.section')} testId="settings-section-analytics"><AnalyticsRow {...analytics} /></SettingsSection>}

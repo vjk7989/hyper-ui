@@ -14,7 +14,7 @@ import {
   DEFAULT_NOTIFICATIONS,
   IDLE_CODEX_SETUP_STATE,
   type EffortLevel,
-  type HarnessId,
+  type SignInHarnessId,
   type ModelChoice,
   type ProjectSetupSnapshot,
 } from '@studio/events';
@@ -96,8 +96,8 @@ function ExperimentalStill({ value, state }: { value: boolean; state: 'hover' | 
 
 /** A commit renames in local state, so the field shows the round trip the connected pane gets from the broadcast. */
 interface LiveProps {
-  initial: HarnessId;
-  readiness: Record<HarnessId, Readiness>;
+  initial: SignInHarnessId;
+  readiness: Record<SignInHarnessId, Readiness>;
 }
 
 /** The row owns its pick so the selector moves — the one live control in the still life. */
@@ -153,7 +153,7 @@ function LivePane({ initial, readiness, full = false }: LiveProps & { full?: boo
   const [model, setModel] = useState<string | null>(null);
   const [effort, setEffort] = useState<EffortLevel | null>(null);
   const options = MODEL_CATALOGS[agent];
-  const pickAgent = (next: HarnessId): void => {
+  const pickAgent = (next: SignInHarnessId): void => {
     setAgent(next);
     setModel(null);
     setEffort(null);

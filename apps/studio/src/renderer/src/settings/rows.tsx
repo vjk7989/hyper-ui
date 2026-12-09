@@ -7,7 +7,7 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { HARNESS_IDS, findModelChoice, modelLabel, type EffortLevel, type HarnessId, type ModelChoice, type SettingsState } from '@studio/events';
+import { SIGN_IN_HARNESS_IDS, findModelChoice, modelLabel, type EffortLevel, type SignInHarnessId, type ModelChoice, type SettingsState } from '@studio/events';
 import { effortLabel } from '../chat/composerControls.js';
 import { t } from '@studio/i18n';
 import { ClaudeMarkIcon, OpenAiMarkIcon, modelMarkIcon } from '../icons/glyphs.js';
@@ -200,11 +200,11 @@ export function SettingsRow({ label, description, control, testId, facts = {} }:
   );
 }
 
-function isHarnessId(value: string): value is HarnessId {
-  return (HARNESS_IDS as readonly string[]).includes(value);
+function isHarnessId(value: string): value is SignInHarnessId {
+  return (SIGN_IN_HARNESS_IDS as readonly string[]).includes(value);
 }
 
-function agentName(harness: HarnessId): string {
+function agentName(harness: SignInHarnessId): string {
   switch (harness) {
     case 'claude':
       return t('agent.name.claude');
@@ -232,15 +232,15 @@ function readinessLabel(readiness: Readiness): string {
 
 export interface DefaultAgentRowProps {
   billingLabel?: string;
-  value: HarnessId;
-  readiness: Record<HarnessId, Readiness>;
-  onChange: (agent: HarnessId) => void;
-  onSetUp: (agent: HarnessId) => void;
+  value: SignInHarnessId;
+  readiness: Record<SignInHarnessId, Readiness>;
+  onChange: (agent: SignInHarnessId) => void;
+  onSetUp: (agent: SignInHarnessId) => void;
 }
 
 export function DefaultAgentRow({ value, readiness, onChange, onSetUp, billingLabel }: DefaultAgentRowProps): React.JSX.Element {
   const current = readiness[value];
-  const options = HARNESS_IDS.map((harness) => ({
+  const options = SIGN_IN_HARNESS_IDS.map((harness) => ({
     value: harness,
     label: agentName(harness),
     icon: harness === 'codex' ? OpenAiMarkIcon : ClaudeMarkIcon,

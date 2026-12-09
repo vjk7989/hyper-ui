@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { DefaultPatch, HarnessId, SettingsDefaults, SettingsState, NotificationAction, NotificationPreference, TipsPillDismissSource } from '@studio/events';
+import type { AcpAgentId, SetHarnessRequest, DefaultPatch, HarnessId, SettingsDefaults, SettingsState, NotificationAction, NotificationPreference, TipsPillDismissSource } from '@studio/events';
 import { DEFAULT_NOTIFICATIONS, notificationPreference } from '@studio/events';
 import { DEFAULT_NOTIFICATION_SOUND, notificationSoundPreference, type NotificationSoundPreference } from '@studio/events';
 import { telemetryProjectFields } from '../workspace/store.js';
@@ -27,6 +27,7 @@ interface SettingsStore {
   notificationSound: NotificationSoundPreference;
   setNotificationSound: (preference: NotificationSoundPreference) => Promise<void>;
   harness: HarnessId;
+  acpAgent: AcpAgentId | undefined;
   defaults: SettingsDefaults;
   /** False until a payload from main has landed, so a false `discoverCtaResolved` is not read as an answer (ONL-2443). */
   isPrimed: boolean;
@@ -42,7 +43,7 @@ interface SettingsStore {
   apply: (state: SettingsState) => void;
   applyDefaults: (defaults: SettingsDefaults) => void;
   /** Holds main's answer, never the request: under a `STUDIO_HARNESS` pin the two differ. */
-  setHarness: (harness: HarnessId) => Promise<void>;
+  setHarness: (harness: HarnessId, source?: SetHarnessRequest['source']) => Promise<void>;
   setDefault: (harness: HarnessId, patch: DefaultPatch) => Promise<void>;
   resolveDiscoverCta: () => Promise<void>;
   resolveAgentSetupCard: () => Promise<void>;
@@ -109,6 +110,7 @@ const useSettingsStore = create<SettingsStore>()((set) => ({
   },
   notificationSound: { ...DEFAULT_NOTIFICATION_SOUND },
   harness: DISPLAY_DEFAULT_HARNESS,
+  acpAgent: undefined,
   defaults: NO_DEFAULTS,
   isPrimed: false,
   discoverCtaResolved: false,
@@ -129,6 +131,7 @@ const useSettingsStore = create<SettingsStore>()((set) => ({
       notifications: notificationPreference(state.notifications),
       isPrimed: true,
       harness: state.harness ?? DISPLAY_DEFAULT_HARNESS,
+      acpAgent: state.acpAgent,
       discoverCtaResolved: state.discoverCtaResolved === true,
       agentSetupCardResolved: state.agentSetupCardResolved === true,
       tipsPillDismissed: state.tipsPillDismissed === true,
@@ -141,8 +144,8 @@ const useSettingsStore = create<SettingsStore>()((set) => ({
     if (JSON.stringify(useSettingsStore.getState().defaults) === JSON.stringify(defaults)) return;
     set({ defaults });
   },
-  setHarness: async (harness) => {
-    const answer = await studio().settingsSetHarness({ harness }).catch(ignoreRefusal('settings', 'set harness'));
+  setHarness: async (harness, source = 'settings') => {
+    const answer = await studio().settingsSetHarness({ harness, source }).catch(ignoreRefusal('settings', 'set harness'));
     if (answer !== undefined) useSettingsStore.getState().apply(answer);
   },
   setNotificationSound: async (preference) => {

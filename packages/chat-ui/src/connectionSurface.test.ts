@@ -70,3 +70,12 @@ describe('where the card sits (ONL-2187)', () => {
     expect(signInPlacement({ failedTurn: { turnId: 't1', code: 'unknown' } })).toBe('band');
   });
 });
+
+describe('an acp connection never reads as Claude', () => {
+  test('signed out is not sign-in shaped, so the Claude card stays away and the banner answers', () => {
+    const connection = { status: 'unauthenticated', harness: 'acp' } as const;
+    expect(isSignInShaped(connection)).toBe(false);
+    expect(connectionSurface(connection, true, undefined)).toBe('banner');
+    expect(connectionVerdict(connection)).toBe('acp:unauthenticated');
+  });
+});

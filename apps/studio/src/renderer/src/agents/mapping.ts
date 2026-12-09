@@ -11,7 +11,7 @@ import {
   type ClaudeVerificationDetail,
   type CodexSetupState,
   type CodexSetupStatus,
-  type HarnessId,
+  type SignInHarnessId,
 } from '@studio/events';
 import { fill } from '@studio/chat-ui';
 import {
@@ -352,10 +352,10 @@ export interface SetupFacts {
   claudeSettled?: ClaudeSetupState | undefined;
   codex: CodexSetupState;
   codexSignInAttempted?: boolean;
-  touched: Record<HarnessId, boolean>;
+  touched: Record<SignInHarnessId, boolean>;
 }
 
-export function isConnected(facts: Pick<SetupFacts, 'claude' | 'codex'>, harness: HarnessId): boolean {
+export function isConnected(facts: Pick<SetupFacts, 'claude' | 'codex'>, harness: SignInHarnessId): boolean {
   return harness === 'claude' ? isClaudeConnected(facts.claude) : isCodexConnected(facts.codex);
 }
 

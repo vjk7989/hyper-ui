@@ -2,7 +2,7 @@
 
 import { type Dirent, mkdirSync, writeFileSync } from 'node:fs';
 import { chmod, copyFile, lstat, mkdir, readdir, readlink, symlink } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, join, resolve, toNamespacedPath } from 'node:path';
 import type { CopyFailure, WorkspaceCreated, WorkspacePlan } from '@studio/events';
 import { canonicalPath } from '../lib/canonical-path.js';
 import { systemAuthorArgs } from '../starter/retire.js';
@@ -111,8 +111,11 @@ export async function initCopiedSource(plan: ReadyWorkspacePlan): Promise<CopyIn
     const init = await initializeRepository(source);
     if (!init.ok) return { ok: false, claimed: true, detail: gitFailureDetail('init', init), copyFailure: copyGitFailure(step, init) };
     step = 'git_config';
-    const bytes = await git(source, ['config', 'core.autocrlf', 'false']);
-    if (!bytes.ok) return { ok: false, claimed: true, detail: gitFailureDetail('config', bytes), copyFailure: copyGitFailure(step, bytes) };
+    for (const setting of ['core.autocrlf=false', 'core.longpaths=true']) {
+      const [key, value] = setting.split('=');
+      const configured = await git(source, ['config', key!, value!]);
+      if (!configured.ok) return { ok: false, claimed: true, detail: gitFailureDetail('config', configured), copyFailure: copyGitFailure(step, configured) };
+    }
     writeStudioExcludes(source);
     // Excludes ride `add` as pathspecs: `info/exclude` alone loses to a user `.gitignore` that negates them, and a secret is committed.
     const steps: { step: CopyFailure['step']; command: string; args: string[]; timeoutMs?: number }[] = [
@@ -149,30 +152,35 @@ function writeStudioExcludes(repo: string): void {
   );
 }
 
+// Windows refuses paths past MAX_PATH unless they carry the \? namespace prefix; the prefixed form never leaves this file (ONL-3500).
+function fsPath(path: string): string {
+  return process.platform === 'win32' ? toNamespacedPath(resolve(path)) : path;
+}
+
 async function copyTree(from: string, to: string): Promise<void> {
-  for (const entry of await readdir(from, { withFileTypes: true })) {
-    if (NEVER_COPIED.has(entry.name)) continue;
+  for (const entry of await readdir(fsPath(from), { withFileTypes: true })) {
+    if (NEVER_COPIED.has(entry.name) || (entry.isDirectory() && isStudioExcludedDir(entry.name))) continue;
     const src = join(from, entry.name);
     const dest = join(to, entry.name);
     if (entry.isSymbolicLink()) {
       // Stored as its target string, never followed: a link out of the folder dangles in the copy, as git records it.
-      await symlink(await readlink(src), dest);
+      await symlink(await readlink(fsPath(src)), fsPath(dest));
     } else if (entry.isDirectory()) {
       // The owner keeps write and search on the copy, whatever the source allowed: a folder nobody can write is a copy nobody can roll back (ONL-3285).
-      const mode = ((await lstat(src)).mode & 0o7777) | 0o700;
-      await mkdir(dest, { mode });
+      const mode = ((await lstat(fsPath(src))).mode & 0o7777) | 0o700;
+      await mkdir(fsPath(dest), { mode });
       await copyTree(src, dest);
       // chmod, not mkdir's mode, carries the exact bits: the process umask masks what mkdir is given.
-      await chmod(dest, mode);
+      await chmod(fsPath(dest), mode);
     } else if (entry.isFile()) {
-      await copyFile(src, dest);
+      await copyFile(fsPath(src), fsPath(dest));
       await copyMode(src, dest);
     }
   }
 }
 
 async function copyMode(src: string, dest: string): Promise<void> {
-  await chmod(dest, (await lstat(src)).mode & 0o777);
+  await chmod(fsPath(dest), (await lstat(fsPath(src))).mode & 0o777);
 }
 
 export function completeCopiedRegistration(

@@ -1,5 +1,11 @@
 {
   "agent.card.comingSoon": "即将推出",
   "agent.name.claude": "Claude",
-  "agent.name.codex": "ChatGPT"
+  "agent.name.codex": "ChatGPT",
+  "agent.name.gemini": "Gemini CLI",
+  "agent.name.qwen": "Qwen Code",
+  "agent.name.kimi": "Kimi CLI",
+  "agent.name.opencode": "OpenCode",
+  "agent.name.copilot": "GitHub Copilot",
+  "agent.name.pi": "Pi"
 }

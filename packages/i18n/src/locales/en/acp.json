@@ -1,0 +1,10 @@
+{
+  "acp.session.reset": "This coding agent started a new session, so it does not remember the conversation above.",
+  "acp.error.failedToStart": "The coding agent failed to start.",
+  "acp.error.notFound": "The coding agent could not be found. Check that it is installed.",
+  "acp.error.signIn": "The coding agent needs you to sign in before it can continue.",
+  "acp.error.stoppedUnexpectedly": "The coding agent stopped unexpectedly.",
+  "acp.error.stopped.maxTokens": "The coding agent was interrupted because its reply ran out of room.",
+  "acp.error.stopped.maxTurnRequests": "The coding agent was interrupted after reaching its limit of steps for one turn.",
+  "acp.error.stopped.refusal": "The coding agent declined to continue."
+}

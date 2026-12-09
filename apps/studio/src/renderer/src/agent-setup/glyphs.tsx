@@ -8,7 +8,6 @@ import {
   ConsoleIcon,
   GlyphLoadingCircle,
   OpenAiMarkIcon,
-  OpenCodeMarkIcon,
   SubscriptionTickIcon,
   WarningTriangleIcon,
   WindowGlyph,
@@ -19,10 +18,9 @@ const glyph = (icon: IconType, size: 'sm' | 'md' = 'md'): React.ReactNode => <Ic
 // The icon's ring is static; the keyframe in styles.css turns it.
 const SPIN = { display: 'flex', animation: 'frame-reload-turn 900ms linear infinite' } as const;
 
-export const TILE_GLYPHS: TileGlyphs = {
+export const TILE_GLYPHS: TileGlyphs & { other: React.ReactNode } = {
   claude: glyph(ClaudeMarkIcon),
   codex: glyph(OpenAiMarkIcon),
-  opencode: glyph(OpenCodeMarkIcon),
   other: glyph(AiProvidersIcon),
   star: <Star size={16} strokeWidth={1.5} />,
   starFilled: <Star size={16} strokeWidth={1.5} fill="currentColor" />,

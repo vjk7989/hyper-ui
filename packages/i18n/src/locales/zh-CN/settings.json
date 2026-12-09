@@ -40,5 +40,10 @@
   "settings.defaultEffort.label": "思考强度",
   "settings.defaultEffort.none": "此模型不支持。",
   "settings.agentApps.title": "智能体应用",
+  "settings.engines.title": "编程智能体",
+  "settings.engines.refresh": "重新检测",
+  "settings.engines.keysTitle": "API 密钥",
+  "settings.engines.addKey": "添加密钥",
+  "settings.engines.removeKey": "删除",
   "settings.agentApps.connect": "连接智能体应用"
 }

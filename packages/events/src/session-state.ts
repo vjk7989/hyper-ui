@@ -211,6 +211,7 @@ export function createSessionProjection(): SessionProjection {
         if (e.modelSelection !== undefined) state.modelSelection = e.modelSelection;
         // Guarded: a re-announced session that omits these must not blank a value a prior event set.
         if (e.harnessId !== undefined) state.harnessId = e.harnessId;
+        if (e.acpAgent !== undefined) state.acpAgent = e.acpAgent;
         if (e.permissionMode !== undefined) state.permissionMode = e.permissionMode;
         break;
 

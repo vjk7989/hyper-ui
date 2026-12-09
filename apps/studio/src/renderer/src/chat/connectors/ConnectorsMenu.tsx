@@ -7,7 +7,7 @@ import { CheckIcon, ForwardIcon, OpenExternalIcon } from '../../icons/glyphs.js'
 import { Tooltip } from '@astryxdesign/core/Tooltip';
 import { useListFocus } from '@astryxdesign/core/hooks';
 import { ShimmerText } from '@studio/chat-ui';
-import { connectorRowAction, type AgentConnector, type ConnectorInventory, type ConnectorState, type FeaturedConnector, type HarnessId } from '@studio/events';
+import { connectorRowAction, type AgentConnector, type ConnectorInventory, type ConnectorState, type FeaturedConnector, type SignInHarnessId } from '@studio/events';
 import { t, type StringKey } from '@studio/i18n';
 import { MENU_PANEL } from '../../menu/surface.js';
 import { MenuHeading } from '../../menu/composerMenuRow.js';
@@ -21,7 +21,7 @@ const STATE_KEYS: Record<ConnectorState, StringKey> = {
   adding: 'chat.connectors.state.adding', 'awaiting-sign-in': 'chat.connectors.state.awaitingSignIn', 'sign-in-failed': 'chat.connectors.state.failed',
 };
 
-const AGENT_KEYS: Record<HarnessId, StringKey> = { claude: 'agent.name.claude', codex: 'agent.name.codex' };
+const AGENT_KEYS: Record<SignInHarnessId, StringKey> = { claude: 'agent.name.claude', codex: 'agent.name.codex' };
 
 /** Every right-hand label and action in this menu reads at one size, so a new one cannot ship microscopic (ONL-3181). */
 const DETAIL_TEXT: React.CSSProperties = { fontSize: 'var(--text-supporting-size)', lineHeight: 'var(--text-supporting-leading)' };
@@ -74,7 +74,7 @@ function Handoff({ server }: { server?: AgentConnector }): React.JSX.Element | n
   return <div role="status" data-testid="chat-connectors-handoff" style={{ ...DETAIL_TEXT, margin: '0 var(--spacing-2) var(--spacing-1-5)', color: GRAY }}>{t('chat.connectors.handoff', { connector: rowName(server) })}</div>;
 }
 
-export function ConnectorsMenu({ agent, inventory, recentIds, onAdd, onAct, onDismiss, maxHeight, defaultExpanded = false }: { agent: HarnessId; inventory?: ConnectorInventory; recentIds?: ReadonlySet<string>; onAdd: (featured: FeaturedConnector) => void; onAct: (id: string) => void; onDismiss?: () => void; maxHeight?: number; defaultExpanded?: boolean }): React.JSX.Element {
+export function ConnectorsMenu({ agent, inventory, recentIds, onAdd, onAct, onDismiss, maxHeight, defaultExpanded = false }: { agent: SignInHarnessId; inventory?: ConnectorInventory; recentIds?: ReadonlySet<string>; onAdd: (featured: FeaturedConnector) => void; onAct: (id: string) => void; onDismiss?: () => void; maxHeight?: number; defaultExpanded?: boolean }): React.JSX.Element {
   const [expanded, setExpanded] = useState(defaultExpanded);
   /* The list grows the menu upward, so rows slide under a pointer that never moved; they take no hover until it does. */
   const [shifted, setShifted] = useState(false);

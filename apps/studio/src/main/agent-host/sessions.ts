@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { getSessionInfo } from '@anthropic-ai/claude-agent-sdk';
-import type { HarnessId } from '@studio/events';
+import type { AcpAgentId, HarnessId } from '@studio/events';
 import { canonicalPath } from '../lib/canonical-path.js';
 import { wslProject } from '../env/wsl.js';
 import { wslClaudeSessionExists } from './wsl.js';
@@ -24,6 +24,8 @@ interface StoredSession {
   sdkSessionId: string;
   harness?: SessionHarness;
   threadId?: string;
+  /** The CLI the stored ACP session belongs to: another one cannot load it. */
+  acpAgent?: AcpAgentId;
   /** For diagnosis; never passed back on a resume, the SDK restores it. */
   model?: string;
   updatedAt: string;
@@ -107,6 +109,28 @@ export function rememberAppServerThread(cwd: string, threadId: string, model?: s
   }));
 }
 
+export function rememberAcpSession(cwd: string, acpAgent: AcpAgentId, sessionId: string, model?: string): void {
+  if (removedProjects.has(canonicalPath(cwd))) return;
+  domain.update((state) => ({
+    byWorkspace: {
+      ...state.byWorkspace,
+      [harnessKey(cwd, 'acp')]: {
+        sdkSessionId: sessionId,
+        harness: 'acp',
+        acpAgent,
+        ...(model === undefined ? {} : { model }),
+        updatedAt: new Date().toISOString(),
+      },
+    },
+  }));
+}
+
+/** Unvalidated: the agent may no longer hold it, and the session falls back to a fresh one. */
+export function storedAcpSession(cwd: string, acpAgent: AcpAgentId): string | undefined {
+  const stored = domain.read().byWorkspace[harnessKey(cwd, 'acp')];
+  return stored?.harness === 'acp' && stored.acpAgent === acpAgent ? stored.sdkSessionId : undefined;
+}
+
 /** Undebounced, so a failed write throws rather than resuming the chat the user was told was forgotten (ONL-2198). */
 export function forgetSession(cwd: string, harness: SessionHarness): void {
   const key = harnessKey(cwd, harness);
@@ -134,6 +158,7 @@ export function forgetProjectSessions(cwd: string): void {
   removedProjects.add(canonicalPath(cwd));
   forgetSession(cwd, 'claude');
   forgetSession(cwd, 'appserver');
+  forgetSession(cwd, 'acp');
 }
 
 export function storedClaudeSession(cwd: string): string | undefined {

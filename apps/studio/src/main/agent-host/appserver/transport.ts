@@ -77,6 +77,11 @@ export function stripInheritedCredentials(env: NodeJS.ProcessEnv): NodeJS.Proces
   return env;
 }
 
+/** The key goes through the protocol, never env: codex persists it as its account, where `account/read` then reports `apiKey`. Call after `initialized`, before any thread. */
+export async function loginWithApiKey(transport: Pick<AppServerTransport, 'request'>, apiKey: string, timeoutMs?: number): Promise<void> {
+  await transport.request('account/login/start', { type: 'apiKey', apiKey }, timeoutMs);
+}
+
 export class AppServerTransport {
   private readonly child: ChildProcessWithoutNullStreams;
   private readonly pending = new Map<string, Pending>();

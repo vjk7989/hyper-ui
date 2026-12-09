@@ -6,7 +6,7 @@ apps/studio/electron.vite.config.cloud-edition.test.ts → workos 1
 apps/studio/electron.vite.config.test.ts → convex 4
 apps/studio/electron.vite.config.test.ts → workos 7
 apps/studio/package.json → posthog 1
-apps/studio/src/main/agent-host/index.test.ts → posthog 4
+apps/studio/src/main/agent-host/index.test.ts → posthog 8
 apps/studio/src/main/agent-host/pen-host.test.ts → posthog 4
 apps/studio/src/main/agent-host/project-opened.test.ts → posthog 11
 apps/studio/src/main/agent-host/session-telemetry.test.ts → posthog 4

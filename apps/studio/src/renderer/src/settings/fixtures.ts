@@ -1,4 +1,4 @@
-import type { ClaudeSetupStatus, CodexSetupStatus, HarnessId, ModelChoice } from '@studio/events';
+import type { ClaudeSetupStatus, CodexSetupStatus, SignInHarnessId, ModelChoice } from '@studio/events';
 import { readinessByHarness, type Readiness } from './readiness.js';
 
 export type ReadinessFixtureId = 'ready' | 'not-signed-in' | 'not-installed' | 'unsupported' | 'checking';
@@ -6,13 +6,13 @@ export type ReadinessFixtureId = 'ready' | 'not-signed-in' | 'not-installed' | '
 export const READINESS_FIXTURE_IDS = ['ready', 'not-signed-in', 'not-installed', 'unsupported', 'checking'] as const satisfies readonly ReadinessFixtureId[];
 
 export interface ReadinessFixture {
-  agent: HarnessId;
-  readiness: Record<HarnessId, Readiness>;
+  agent: SignInHarnessId;
+  readiness: Record<SignInHarnessId, Readiness>;
   claude: ClaudeSetupStatus;
   codex: CodexSetupStatus;
 }
 
-function fixture(agent: HarnessId, claude: ClaudeSetupStatus, codex: CodexSetupStatus): ReadinessFixture {
+function fixture(agent: SignInHarnessId, claude: ClaudeSetupStatus, codex: CodexSetupStatus): ReadinessFixture {
   return { agent, readiness: readinessByHarness(claude, codex), claude, codex };
 }
 
@@ -26,7 +26,7 @@ export const READINESS_FIXTURES: Record<ReadinessFixtureId, ReadinessFixture> = 
   checking: fixture('codex', 'signed-in', 'validating'),
 };
 
-export const MODEL_CATALOGS: Record<HarnessId, readonly ModelChoice[]> = {
+export const MODEL_CATALOGS: Record<SignInHarnessId, readonly ModelChoice[]> = {
   claude: [
     { value: 'opus', resolvedModel: 'claude-opus-4-1', displayName: 'Claude Opus 4.1', supportedEffortLevels: ['low', 'medium', 'high', 'max'] },
     { value: 'sonnet', resolvedModel: 'claude-sonnet-4-5', displayName: 'Claude Sonnet 4.5', supportedEffortLevels: ['low', 'medium', 'high'] },

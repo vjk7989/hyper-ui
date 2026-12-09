@@ -11,6 +11,7 @@ const {
   resolveDiscoverCta,
   setSettingsHarness,
   settingsHarness,
+  settingsAcpAgent,
   notificationSoundSettings,
   setNotificationSoundSettings,
   experimentalCodePanel,
@@ -457,6 +458,38 @@ describe('a settings write keeps its siblings (ONL-2443)', () => {
     resetSettingsCache();
     expect(settingsHarness()).toBeUndefined();
     expect(storedSettings(root)).toEqual({ discoverCta: 'dismissed' });
+  });
+
+  it('stores the acp agent with the acp harness and clears it on any other harness', () => {
+    const root = useOwnStateRoot('settings-acp-agent');
+    expect(setSettingsHarness('acp', 'gemini')).toBe(true);
+    resetSettingsCache();
+    expect(storedSettings(root)).toEqual({ harness: 'acp', acpAgent: 'gemini' });
+    expect(settingsAcpAgent()).toBe('gemini');
+    expect(setSettingsHarness('acp', 'gemini')).toBe(false);
+    expect(setSettingsHarness('acp', 'opencode')).toBe(true);
+    expect(settingsAcpAgent()).toBe('opencode');
+    expect(setSettingsHarness('claude', 'gemini')).toBe(true);
+    resetSettingsCache();
+    expect(storedSettings(root)).toEqual({ harness: 'claude' });
+    expect(settingsAcpAgent()).toBeUndefined();
+  });
+
+  it('shows the acp agent in the settings state only while the harness is acp', () => {
+    useOwnStateRoot('settings-acp-state');
+    setSettingsHarness('acp', 'kimi');
+    expect(settingsState()).toMatchObject({ harness: 'acp', acpAgent: 'kimi' });
+    setSettingsHarness('codex');
+    expect(settingsState().acpAgent).toBeUndefined();
+  });
+
+  it('ignores an unknown acp agent and clears the agent with the harness', () => {
+    const root = useOwnStateRoot('settings-acp-agent-bad');
+    setSettingsHarness('acp', 'nope' as never);
+    expect(storedSettings(root)).toEqual({ harness: 'acp' });
+    setSettingsHarness('acp', 'pi');
+    clearSettingsHarness();
+    expect(storedSettings(root)).toEqual({});
   });
 
   it('setting the stored harness again reports no change and writes nothing', () => {

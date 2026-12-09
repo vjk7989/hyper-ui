@@ -79,7 +79,8 @@ import type { AppServerTurnState } from './translate.js';
 import { rememberAppServerThread, storedAppServerThread } from '../sessions.js';
 import { clearTranscript } from '../transcript.js';
 import { scheduleGc } from '../../images/store.js';
-import { AppServerTransport } from './transport.js';
+import { AppServerTransport, loginWithApiKey } from './transport.js';
+import { prepareCodexKeyMode } from '../../engines/key-env.js';
 import type { SpawnOptions, TransportHandlers } from './transport.js';
 
 const logger = log('agent-host');
@@ -1063,8 +1064,9 @@ export class AppServerSession implements AgentBackend {
         this.opts.onExited?.();
       },
     };
-    // No `codexHome`: a scratch one strips the user's auth, config.toml, MCP servers and skills.
-    const spawn = async (): Promise<SpawnOptions> => ({ bin: resolved.bin, cwd: this.cwd, config, env: await userEnv() });
+    // No `codexHome` without a stored key: a scratch one strips the user's auth, config.toml, MCP servers and skills.
+    const keyMode = prepareCodexKeyMode();
+    const spawn = async (): Promise<SpawnOptions> => ({ bin: resolved.bin, cwd: this.cwd, config, env: await userEnv(), ...(keyMode === undefined ? {} : { codexHome: keyMode.codexHome }) });
     this.transport =
       this.opts.connect === undefined
         ? new AppServerTransport(await spawn(), handlers)
@@ -1077,6 +1079,8 @@ export class AppServerSession implements AgentBackend {
     });
     if (this.abandoned()) return;
     this.transport.notify('initialized');
+    if (keyMode !== undefined) await loginWithApiKey(this.transport, keyMode.apiKey);
+    if (this.abandoned()) return;
 
     try {
       const snapshot = await this.transport.request('account/rateLimits/read', {}, 5000);

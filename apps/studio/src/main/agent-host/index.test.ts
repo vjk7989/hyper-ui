@@ -53,7 +53,7 @@ import {
   storedAppServerThread,
   storedClaudeSession,
 } from './sessions.js';
-import { prefetchProjectHarness, resetProjectHarnessCache } from './project-harness.js';
+import { prefetchProjectHarness, projectAcpAgent, resetProjectHarnessCache } from './project-harness.js';
 import { gcSweep, readImage, registerImage, resetImagesStore } from '../images/store.js';
 import { noteServerStart, noteServerStop } from '../server/user-stop.js';
 import { initTelemetry, peekQueueForTesting, resetTelemetryForTesting, setAppForTesting } from '../telemetry/index.js';
@@ -3495,6 +3495,99 @@ describe('each Project keeps the runtime that answered it (ONL-2914)', () => {
       });
       expect(h.picks).toEqual(['claude']);
       expect(h.live(inPlace)?.harness).toBe('claude');
+    });
+  });
+
+  describe('a Project on a CLI agent that speaks ACP', () => {
+    function acpHost(): { host: AgentHost; map: SessionMap; starts: (string | undefined)[] } {
+      const map = new SessionMap();
+      const starts: (string | undefined)[] = [];
+      const agentHost = new AgentHost(false, map, (cwd, harness) => {
+        starts.push(`${harness}:${knownProject(cwd)?.acpAgent}`);
+        return fakeSession(cwd, harness).session;
+      });
+      return { host: agentHost, map, starts };
+    }
+
+    test('a Project bound to acp and gemini starts the acp harness, and an unbound one follows the Settings agent', async () => {
+      const [bound, unbound] = projects('acp-start', ['a', 'b']) as [string, string];
+      setProjectHarness(bound, 'acp', 'gemini');
+      setSettingsHarness('acp', 'kimi');
+      const h = acpHost();
+      await h.host.command({ type: 'session.start', cwd: bound }, bound);
+      await h.host.command({ type: 'session.start', cwd: unbound }, unbound);
+      expect(h.starts).toEqual(['acp:gemini', 'acp:undefined']);
+      expect(projectAcpAgent(bound)).toBe('gemini');
+      expect(projectAcpAgent(unbound)).toBe('kimi');
+    });
+
+    test('switching from one CLI agent to another restarts, and onto the same one does not', async () => {
+      const [cwd] = projects('acp-switch', ['a']) as [string];
+      setProjectHarness(cwd, 'acp', 'gemini');
+      const h = acpHost();
+      await h.host.command({ type: 'session.start', cwd }, cwd);
+      expect(await h.host.command({ type: 'session.switchHarness', harness: 'acp', acpAgent: 'gemini', entry: 'menu' }, cwd)).toEqual({ accepted: false });
+      expect(await h.host.command({ type: 'session.switchHarness', harness: 'acp', entry: 'menu' }, cwd)).toEqual({ accepted: false });
+      expect(await h.host.command({ type: 'session.switchHarness', harness: 'acp', acpAgent: 'opencode', entry: 'menu' }, cwd)).toEqual({ accepted: true });
+      expect(h.starts).toEqual(['acp:gemini', 'acp:opencode']);
+      expect(knownProject(cwd)?.acpAgent).toBe('opencode');
+    });
+
+    test('a switch from the menu reports the engine chosen in the composer, and a failure-row switch does not', async () => {
+      const [cwd] = projects('acp-telemetry', ['a']) as [string];
+      const savedKey = process.env['STUDIO_POSTHOG_KEY'];
+      const savedFetch = globalThis.fetch;
+      process.env['STUDIO_POSTHOG_KEY'] = 'phc_test';
+      resetTelemetryForTesting();
+      const userData = makeStateRoot({ name: 'agent-host-acp-telemetry-userdata' });
+      setAppForTesting({ getPath: () => userData, getVersion: () => '0.0.0-test', getLocale: () => 'en-US', isPackaged: false });
+      globalThis.fetch = (() => Promise.resolve(new Response('{"status":1}'))) as unknown as typeof fetch;
+      try {
+        initTelemetry();
+        setProjectHarness(cwd, 'acp', 'gemini');
+        const h = acpHost();
+        await h.host.command({ type: 'session.start', cwd }, cwd);
+        await h.host.command({ type: 'session.switchHarness', harness: 'acp', acpAgent: 'opencode', entry: 'failure' }, cwd);
+        expect(peekQueueForTesting().filter((event) => event.event === 'engine_selected')).toHaveLength(0);
+        await h.host.command({ type: 'session.switchHarness', harness: 'acp', acpAgent: 'kimi', entry: 'menu' }, cwd);
+        const picked = peekQueueForTesting().filter((event) => event.event === 'engine_selected');
+        expect(picked).toHaveLength(1);
+        expect(picked[0]?.properties).toMatchObject({ harness: 'acp', agent: 'kimi', source: 'composer' });
+        await h.host.command({ type: 'session.switchHarness', harness: 'acp', acpAgent: 'kimi', entry: 'menu' }, cwd);
+        expect(peekQueueForTesting().filter((event) => event.event === 'engine_selected')).toHaveLength(1);
+      } finally {
+        resetTelemetryForTesting();
+        setAppForTesting(undefined);
+        globalThis.fetch = savedFetch;
+        if (savedKey === undefined) delete process.env['STUDIO_POSTHOG_KEY'];
+        else process.env['STUDIO_POSTHOG_KEY'] = savedKey;
+      }
+    });
+
+    test('a switch to Claude clears the bound CLI agent', async () => {
+      const [cwd] = projects('acp-away', ['a']) as [string];
+      setProjectHarness(cwd, 'acp', 'gemini');
+      const h = acpHost();
+      await h.host.command({ type: 'session.start', cwd }, cwd);
+      expect(await h.host.command({ type: 'session.switchHarness', harness: 'claude', entry: 'menu' }, cwd)).toEqual({ accepted: true });
+      expect(knownProject(cwd)).toMatchObject({ harness: 'claude' });
+      expect(knownProject(cwd)?.acpAgent).toBeUndefined();
+    });
+
+    test('a Project shown in place refuses a switch to a CLI agent', async () => {
+      const [inPlace] = projects('acp-in-place', ['in-place']) as [string];
+      rememberProject({ ...knownProject(inPlace)!, placement: 'in-place' });
+      const h = acpHost();
+      const savedFlags = process.env['STUDIO_FLAGS'];
+      process.env['STUDIO_FLAGS'] = 'in-place-chat';
+      try {
+        await h.host.command({ type: 'session.start', cwd: inPlace }, inPlace);
+        expect(await h.host.command({ type: 'session.switchHarness', harness: 'acp', acpAgent: 'gemini', entry: 'menu' }, inPlace)).toEqual({ accepted: false });
+      } finally {
+        if (savedFlags === undefined) delete process.env['STUDIO_FLAGS'];
+        else process.env['STUDIO_FLAGS'] = savedFlags;
+      }
+      expect(h.starts).toEqual(['claude:undefined']);
     });
   });
 

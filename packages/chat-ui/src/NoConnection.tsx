@@ -95,6 +95,8 @@ function copyFor(connection: AgentConnection, strings: ChatStrings): ConnectionC
     }
   }
 
+  if (connection.harness === 'acp') return { title: strings.errorTitle, body: connection.detail ?? '' };
+
   // Claude signed out never reaches here; the card takes it (ONL-2187).
   switch (connection.status) {
     case 'cli_missing':

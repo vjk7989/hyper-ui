@@ -101,8 +101,6 @@ export const STUB_STRINGS: OnboardingUiStrings = {
     paste: 'Paste',
     copy: 'Copy',
   },
-  comingSoon: 'Coming soon',
-  comingSoonName: { opencode: 'OpenCode', other: 'Other AI providers' },
   chatLine: {
     claude: 'Please sign in to Claude to continue designing in Onlook',
     codex: 'Please sign in to ChatGPT to continue designing in Onlook',

@@ -105,8 +105,6 @@ export function onboardingUiStrings(): OnboardingUiStrings {
       paste: t('onboarding.setup.action.paste'),
       copy: t('onboarding.setup.action.copy'),
     },
-    comingSoon: t('agent.card.comingSoon'),
-    comingSoonName: { opencode: t('onboarding.agents.opencode'), other: t('onboarding.agents.other') },
     chatLine: { claude: t('onboarding.chat.signIn.claude'), codex: t('onboarding.chat.signIn.codex') },
     chatSignedIn: t('onboarding.setup.signedInAs'),
     chatSignedInNoEmail: t('onboarding.setup.signedIn'),

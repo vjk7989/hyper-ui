@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { outcome } from '@studio/fixtures';
 
-import { AppServerTransport, classifyFrame, stripInheritedCredentials } from './transport.js';
+import { AppServerTransport, classifyFrame, loginWithApiKey, stripInheritedCredentials } from './transport.js';
 import type { Frame } from './transport.js';
 
 const workDir = mkdtempSync(join(tmpdir(), 'appserver-transport-test-'));
@@ -419,5 +419,13 @@ describe('what the codex child does NOT inherit', () => {
     const stripped = stripInheritedCredentials({ PATH: '/usr/bin', HOME: '/Users/x' });
     expect(stripped['PATH']).toBe('/usr/bin');
     expect(stripped['HOME']).toBe('/Users/x');
+  });
+});
+
+describe('loginWithApiKey', () => {
+  it('sends the key as account/login/start params, once, and nowhere else', async () => {
+    const calls: Array<{ method: string; params: unknown }> = [];
+    await loginWithApiKey({ request: async (method, params) => void calls.push({ method, params }) as never }, 'sk-test');
+    expect(calls).toEqual([{ method: 'account/login/start', params: { type: 'apiKey', apiKey: 'sk-test' } }]);
   });
 });

@@ -1,4 +1,4 @@
-import type { HarnessId, SetupEntryPoint } from '@studio/events';
+import type { SignInHarnessId, SetupEntryPoint } from '@studio/events';
 import type { SetupAction, SetupState } from '@studio/onboarding-ui/state';
 import { accountLink, openAccountLink } from '../agents/accountLinks.js';
 import { chatGptSetupState, claudeSetupState, isClaudeConnected, isCodexConnected, type AgentSetupStrings, type MappedSetup } from '../agents/mapping.js';
@@ -6,7 +6,7 @@ import type { AgentSetupState } from './store.js';
 
 export type SetupDialogFacts = Pick<AgentSetupState, 'claude' | 'claudeSettled' | 'codex' | 'code' | 'codexSignInAttempted' | 'inFlight'>;
 
-export function mappedSetupFor(harness: HarnessId, facts: SetupDialogFacts, strings: AgentSetupStrings, now = Date.now()): MappedSetup {
+export function mappedSetupFor(harness: SignInHarnessId, facts: SetupDialogFacts, strings: AgentSetupStrings, now = Date.now()): MappedSetup {
   const flight = facts.inFlight[harness];
   // `check` counts too: a Check again drew the in-flight sheet without its shimmer, so the sheet read as hung (ONL-2496).
   const busy = flight.detect || flight.submit || flight.signIn || flight.check;
@@ -50,7 +50,7 @@ interface SetupActions {
 }
 
 export interface SetupDialogDeps {
-  harness: HarnessId;
+  harness: SignInHarnessId;
   entryPoint: SetupEntryPoint;
   /** Read at call time: a store seeded after construction is the one driven. */
   actions: () => SetupActions;

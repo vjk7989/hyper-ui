@@ -12,6 +12,7 @@ export function configuredClaudeSource(env: Env): string | undefined {
       return CLAUDE_CUSTOM_ENDPOINT_PLAN;
     }
   }
+  if (env['ANTHROPIC_API_KEY']?.trim()) return CLAUDE_API_KEY_PLAN;
   return undefined;
 }
 

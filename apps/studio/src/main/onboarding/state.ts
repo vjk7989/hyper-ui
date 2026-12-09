@@ -3,7 +3,7 @@
 import { join } from 'node:path';
 import { HARNESS_IDS, ONBOARDING_RESUME_STEPS, isHarnessId, isRecord, type HarnessId, type OnboardingCompletion, type OnboardingState, type OnboardingProgress } from '@studio/events';
 import { canWriteStateFile, eraseStateFile, readStateFile, writeStateFile } from '../state/file.js';
-import { clearSettingsHarness, setSettingsHarness } from '../settings/state.js';
+import { clearSettingsHarness, setSettingsHarness, settingsAcpAgent } from '../settings/state.js';
 import { stateRoot } from '../state/root.js';
 import { forced } from './forced.js';
 import { devSwitches } from '../env/dev-switches.js';
@@ -96,7 +96,7 @@ export function completeOnboarding(completion: OnboardingCompletion = {}): void 
 
   // Stamped last: the settings write can throw and the gate is one-shot.
   // `clearSettingsHarness` on a harness-less completion, or a reset-then-onboard keeps what the wipe left.
-  if (completion.harness) setSettingsHarness(completion.harness);
+  if (completion.harness) setSettingsHarness(completion.harness, completion.harness === 'acp' ? settingsAcpAgent() : undefined);
   else clearSettingsHarness();
 
   const next: PersistedState = {

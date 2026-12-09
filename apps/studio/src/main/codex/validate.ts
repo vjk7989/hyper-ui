@@ -6,7 +6,8 @@ import { CODEX_API_KEY_PLAN } from '@studio/events';
 
 import { checkHealth, resolveCodex } from '../agent-host/appserver/resolve.js';
 import { appServerToolSpecs, inertToolSinks } from '../agent-host/appserver/tools.js';
-import { AppServerTransport, AppServerTransportError, type TransportFailure } from '../agent-host/appserver/transport.js';
+import { prepareCodexKeyMode } from '../engines/key-env.js';
+import { AppServerTransport, AppServerTransportError, loginWithApiKey, type TransportFailure } from '../agent-host/appserver/transport.js';
 import { userEnv } from '../env/shell-env.js';
 import { CODEX_VERSION } from './paths.js';
 
@@ -119,7 +120,9 @@ export async function validateCodex(options: ValidateOptions): Promise<Validatio
   }
 
   const env = await userEnv();
-  const codexHome = options.codexHome ?? env['CODEX_HOME'];
+  const keyMode = options.codexHome === undefined ? prepareCodexKeyMode() : undefined;
+  const childHome = options.codexHome ?? keyMode?.codexHome;
+  const codexHome = childHome ?? env['CODEX_HOME'];
   if (codexHome !== undefined) {
     try {
       await mkdir(codexHome, { recursive: true });
@@ -136,7 +139,7 @@ export async function validateCodex(options: ValidateOptions): Promise<Validatio
       bin: resolved.bin,
       cwd,
       env,
-      ...(options.codexHome === undefined ? {} : { codexHome: options.codexHome }),
+      ...(childHome === undefined ? {} : { codexHome: childHome }),
     },
     {
       onStderr: (chunk) => (stderr += chunk),
@@ -173,6 +176,7 @@ export async function validateCodex(options: ValidateOptions): Promise<Validatio
     }
 
     transport.notify('initialized');
+    if (keyMode !== undefined) await loginWithApiKey(transport, keyMode.apiKey, requestTimeoutMs);
 
     const account = accountVerdict(
       // `refreshToken: true` here writes refreshed tokens back into the user's auth.json.
