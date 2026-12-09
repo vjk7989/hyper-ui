@@ -70,13 +70,13 @@ export async function startOutsideAgentServer(): Promise<void> {
   });
   if (running === undefined) return;
   hearFollowChanges(revealProject);
+  const cliSource = cliSources['./cli.mjs'];
+  if (cliSource === undefined) logger.warn('mcp cli missing from the build');
+  else publishCli(connectionFile, cliSource);
   const bridgeSource = bridgeSources['./bridge.mjs'];
   if (bridgeSource === undefined) {
     logger.warn('mcp bridge missing from the build');
     return;
   }
   await publishStdioBridge({ connectionFile, connection: running.connection, bridgeSource, env: userEnv, recoveredEnv: resolvedUserEnv });
-  const cliSource = cliSources['./cli.mjs'];
-  if (cliSource === undefined) logger.warn('mcp cli missing from the build');
-  else publishCli(connectionFile, cliSource);
 }
