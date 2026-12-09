@@ -19,3 +19,7 @@ test('a stage rejects missing, foreign, and mismatched-version feed entries', ()
   expect(feedProblems(mac.replaceAll('-arm64.dmg', '-wrong.dmg'), product, version, 'mac')).toHaveLength(2);
   expect(feedProblems(win, product, 'wrong', 'win').length).toBeGreaterThan(0);
 });
+
+test('Windows installer names follow the architecture', () => {
+  expect(artifactNames('Onlook', '1.0.0', 'win', 'arm64')).toEqual(['Onlook-1.0.0-arm64.exe', 'Onlook-1.0.0-arm64.exe.blockmap']);
+});

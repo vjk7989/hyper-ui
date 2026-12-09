@@ -10,14 +10,14 @@ export function packagedAppPath(releaseDir: string, product: string, arch: MacAr
   return join(releaseDir, arch === 'x64' ? 'mac' : `mac-${arch}`, `${product}.app`);
 }
 
-export function artifactNames(product: string, version: string, platform: ReleasePlatform): string[] {
+export function artifactNames(product: string, version: string, platform: ReleasePlatform, winArch: MacArch = 'x64'): string[] {
   return platform === 'mac'
     ? MAC_ARCHES.flatMap((arch) => [
         `${product}-${version}-${arch}.dmg`,
         `${product}-${version}-${arch}-mac.zip`,
         `${product}-${version}-${arch}-mac.zip.blockmap`,
       ])
-    : [`${product}-${version}-x64.exe`, `${product}-${version}-x64.exe.blockmap`];
+    : [`${product}-${version}-${winArch}.exe`, `${product}-${version}-${winArch}.exe.blockmap`];
 }
 
 export function feedNames(platform: ReleasePlatform, channel?: ReleaseChannel): string[] {

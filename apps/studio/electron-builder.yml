@@ -77,6 +77,22 @@ win:
   files:
     - '!node_modules/@anthropic-ai/claude-agent-sdk-!(win32-${arch}){,/**}'
 
+linux:
+  target:
+    - AppImage
+    - deb
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  category: Development
+  executableName: hyper-ui
+  maintainer: Hyper UI <info@pavii.tech>
+  files:
+    - '!node_modules/@anthropic-ai/claude-agent-sdk-!(linux-${arch}){,/**}'
+
+deb:
+  packageName: hyper-ui
+  fpm:
+    - --url=https://pavii.tech
+
 nsis:
   oneClick: false
   perMachine: false

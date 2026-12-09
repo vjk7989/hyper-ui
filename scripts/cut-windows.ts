@@ -15,14 +15,16 @@ const app = join(root, 'apps/studio');
 const release = join(root, 'release');
 const args = process.argv.slice(2);
 const { channel, version: requestedVersion } = releaseOptions(args, true);
-if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Build Windows x64 on a Windows x64 runner');
+const requestedArch = args.includes('--arch') ? args[args.indexOf('--arch') + 1] : process.arch;
+const arch = requestedArch === 'arm64' ? 'arm64' : 'x64';
+if (process.platform !== 'win32' || requestedArch !== arch || arch !== process.arch) throw new Error('Build Windows x64 or arm64 on a Windows runner of the same architecture (--arch x64|arm64)');
 const manifest = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8')) as { version: string; productName: string };
 const officialBuild = process.env['STUDIO_CLOUD_BUILD'] === '1';
 const productName = officialBuild ? manifest.productName : 'Hyper UI';
 const version = requestedVersion ?? (channel === undefined ? manifest.version : stamp(manifest.version, commitCount(root), channel));
 const signing = windowsSigning(process.env);
 const sdkRequire = createRequire(createRequire(join(app, 'package.json')).resolve('@anthropic-ai/claude-agent-sdk'));
-sdkRequire.resolve('@anthropic-ai/claude-agent-sdk-win32-x64/claude.exe');
+sdkRequire.resolve(`@anthropic-ai/claude-agent-sdk-win32-${arch}/claude.exe`);
 const scratch = mkdtempSync(join(tmpdir(), 'onlook-win-cut-'));
 const config = join(scratch, 'windows.json');
 writeFileSync(config, JSON.stringify({
@@ -39,11 +41,11 @@ function run(argv: string[]): void {
 
 console.log(signing.unsigned ? 'EXPLICIT UNSIGNED WINDOWS BUILD, for review only: it is never staged or published, and SmartScreen will not recognize a verified publisher.' : 'Windows build requires Azure Trusted Signing. Signing failures abort the cut.');
 run(['run', 'build']);
-run(['x', '--no-install', 'electron-builder', '--win', '--x64', '--config', config, ...builderReleaseArgs(channel, version, officialBuild), '--publish', 'never', ...(args.includes('--dir') ? ['--dir'] : [])]);
-const problems = packagedWindowsProblems(join(release, 'win-unpacked'), productName);
+run(['x', '--no-install', 'electron-builder', '--win', `--${arch}`, '--config', config, ...builderReleaseArgs(channel, version, officialBuild), '--publish', 'never', ...(args.includes('--dir') ? ['--dir'] : [])]);
+const problems = packagedWindowsProblems(join(release, arch === 'x64' ? 'win-unpacked' : 'win-arm64-unpacked'), productName, arch);
 if (problems.length) throw new Error(problems.join('\n'));
 if (!args.includes('--dir')) {
-  for (const name of artifactNames(productName, version, 'win')) {
+  for (const name of artifactNames(productName, version, 'win', arch)) {
     if (!existsSync(join(release, name))) throw new Error(`Missing Windows payload: ${name}`);
   }
   const feedProblemsFound = officialBuild ? feedProblems(readFileSync(join(release, feedNames('win', channel)[0]!), 'utf8'), productName, version, 'win') : [];

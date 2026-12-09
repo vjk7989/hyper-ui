@@ -122,3 +122,10 @@ test('packaged Windows validation rejects a foreign Claude platform package', ()
   mkdirSync(join(root, modules, '@anthropic-ai/claude-agent-sdk-win32-arm64'), { recursive: true });
   expect(packagedWindowsProblems(root, 'Onlook')).toContain('Foreign Claude package: claude-agent-sdk-win32-arm64');
 });
+
+test('packaged Windows validation holds the payload to the requested architecture', () => {
+  const { root } = windowsApp();
+  const problems = packagedWindowsProblems(root, 'Onlook', 'arm64');
+  expect(problems).toContain(`Not an arm64 PE executable: ${join(root, 'Onlook.exe')}`);
+  expect(problems).toContain('Foreign Claude package: claude-agent-sdk-win32-x64');
+});
