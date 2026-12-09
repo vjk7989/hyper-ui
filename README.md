@@ -1,12 +1,25 @@
 <div align="center">
-<img width="128" alt="Hyper UI" src="assets/brand/icon.svg">
-<h3 align="center">Hyper UI</h3>
-  <p align="center">
-    <strong>The developer tool for Designers</strong>
-    <br />
-    Hyper UI is a free, local-first editor where designers craft exceptional experiences in code
-  </p>
+
+<img src="https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/hyper-ui-icon.png" width="96" alt="Hyper UI">
+
+# Hyper UI
+
+**Design on your real code. Let your own AI build it.**
+
+[![Latest release](https://img.shields.io/github/v/release/vjk7989/hyper-ui?color=7c3aed)](https://github.com/vjk7989/hyper-ui/releases/latest)
+[![License](https://img.shields.io/github/license/vjk7989/hyper-ui?color=7c3aed)](LICENSE)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-8b5cf6)
+[![Downloads](https://img.shields.io/github/downloads/vjk7989/hyper-ui/total?color=7c3aed)](https://github.com/vjk7989/hyper-ui/releases)
+
+[Download](https://github.com/vjk7989/hyper-ui/releases/latest) · [Install](#install) · [Features](#features) · [Build from source](#build-from-source)
+
 </div>
+
+Hyper UI is a free, open-source desktop app for designing on your real code. Your running web app appears on an infinite canvas of live Frames. You arrange and compare them, and your own AI coding agent writes the code.
+
+[![Watch the launch video](https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/hyper-ui-launch-preview.gif)](https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/hyper-ui-launch.mp4)
+
+*Click to watch the launch video, or see [the 30-second film](https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/hyper-ui-launch-film.mp4).*
 
 ## Install
 
@@ -22,107 +35,138 @@ macOS (Terminal):
 curl -fsSL https://raw.githubusercontent.com/vjk7989/hyper-ui/main/install.sh | bash
 ```
 
-Prefer to download it yourself? Get the latest build from the [Releases page](https://github.com/vjk7989/hyper-ui/releases/latest).
+Or download an installer from the [latest release](https://github.com/vjk7989/hyper-ui/releases/latest):
 
-Builds are unsigned, so Windows or macOS may warn about an unknown developer. The macOS script clears that block for you. If you install by hand on a Mac, run `xattr -dr com.apple.quarantine "/Applications/Hyper UI.app"` before the first launch.
+| OS | Chip | File |
+|---|---|---|
+| Windows | Intel / AMD (x64) | `Hyper.UI-<version>-x64.exe` |
+| Windows | ARM | `Hyper.UI-<version>-arm64.exe` |
+| macOS | Apple silicon | `Hyper.UI-<version>-arm64.dmg` |
+| macOS | Intel | `Hyper.UI-<version>-x64.dmg` |
+| Linux | x64 | `Hyper.UI-<version>-x86_64.AppImage` or `Hyper.UI-<version>-amd64.deb` |
+| Linux | ARM | `Hyper.UI-<version>-arm64.AppImage` or `Hyper.UI-<version>-arm64.deb` |
 
-# An Open-Source, Visual-First Canvas for Code
+Builds are unsigned, so your system may warn about an unknown developer.
 
-Craft websites, prototypes, and designs with AI on a canvas built for creative work. See
-your real app running live, shape it visually, and let your own agent write the code. An
-open-source alternative to Figma, V0, Replit Agent, Base 44, Webflow, etc.
+- **Windows:** in SmartScreen, choose **More info**, then **Run anyway**.
+- **macOS:** the install script clears the block for you. If you install by hand, run this before the first launch:
 
-## Why Hyper UI
+  ```bash
+  xattr -dr com.apple.quarantine "/Applications/Hyper UI.app"
+  ```
 
-- 🎨 **Built for design.** Hyper UI is the open-source developer tool for designers. You see your real app running live on a canvas, explore ideas side by side, and shape the interface visually instead of from a terminal. Design apps, websites, posters, graphics, and more with your local fonts and assets. 
-- 🤖 **Bring your own agent.** We don't ship our own model. Connect the Claude Code or ChatGPT/Codex account you already have, and that agent does the work inside your project. Plug in more tools through MCP connectors to bring all of the context you need to your creative workflow. Work on multiple design tasks at once across repos and pages.
-- 📁 **Works on your real repo.** Hyper UI opens any Git repository on your machine and runs your own dev server, so what you design is your actual product, not a mockup that someone has to rebuild later.
-- 🖥️ **A desktop app, local-first.** Hyper UI runs on your computer. Your code stays on your computer, and the build needs no account, cloud keys, or `.env` file.
-- 📤 **Share what you make.** Export artifacts as self-contained HTML, PNG, JPEG, or PDF to hand off, review, or post.
-- 🧡 **Open source.** Apache 2.0. Read it, fork it, and customize it yourself (we'd love to hear how you customize it!)
+## Features
 
-## What you can do with Hyper UI
+### A live canvas of your running app
 
-- [x] Design on your real codebase
-  - [x] Live app on an infinite canvas
-  - [x] Mobile, tablet, and desktop frames side by side
-  - [x] Safe worktree copy, so your folder is never touched
-  - [x] Parallel projects as tabs
-- [x] Design with your own agent
-  - [x] Bring your own Claude Code or ChatGPT/Codex plan
-  - [x] Ask about any element on the canvas
-  - [x] Agent arranges the canvas for you (variations, states, flows)
-  - [x] Reference images on the canvas
-- [x] Sketch and share
-  - [x] Artifacts for quick HTML sketches outside your repo
-  - [x] Export to HTML, PDF, PNG, and JPEG
-- [x] Ship it
-  - [x] Import a GitHub repo
-  - [x] Start entirely new codebases from scratch
-  - [x] One-press pull requests, from checks to merge
+Hyper UI runs your own dev server and shows the app in live Frames on an infinite canvas. Put mobile, tablet and desktop sizes side by side, compare ideas, and edit any of them.
 
-## Getting Started
+<img src="https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/screenshot-canvas.png" width="100%" alt="The Hyper UI canvas with a live Frame and the chat panel">
 
-Build from source: [SOURCE_BUILD.md](SOURCE_BUILD.md) covers building and running Hyper UI on a Mac. No account or cloud keys needed.
+### Bring your own AI
+
+Sign in with a Claude or ChatGPT subscription, or use a coding agent already on your computer. Hyper UI detects the ones it supports. You can also paste an API key.
+
+<img src="https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/screenshot-agents.png" width="100%" alt="The agent picker with subscriptions, detected CLIs and API keys">
+
+### Start build
+
+One click in chat. The agent studies the designs on your canvas and recommends a tech stack for your use case. It waits for you to confirm, then builds the working app and shows it running next to your designs.
+
+<img src="https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/screenshot-start-build.png" width="100%" alt="The chat menu with Start build">
+
+### Test your connection
+
+Settings → Coding agents lists the agents Hyper UI found on your computer. Press Test to check that one works before you rely on it.
+
+<img src="https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/screenshot-settings.png" width="100%" alt="Settings, Coding agents, with Test buttons">
+
+### Use your own AI from the first run
+
+Onboarding asks which AI you want to use and connects it. No Hyper UI account is needed.
+
+<img src="https://github.com/vjk7989/hyper-ui/releases/download/v2.2.2/screenshot-onboarding.png" width="100%" alt="First run: use your own AI">
+
+### Agents can drive Hyper UI
+
+A built-in MCP tool and a command-line helper let a coding agent click buttons, type, read the screen, take screenshots and read errors.
+
+```bash
+node "%APPDATA%\Hyper UI\hyperui-cli.mjs" snapshot
+```
+
+See [apps/studio/src/main/mcp/README.md](apps/studio/src/main/mcp/README.md) for setup.
+
+### Also
+
+- Artifacts for quick HTML sketches outside your repo, exported as HTML, PNG, JPEG or PDF.
+- Parallel projects as tabs.
+- Import a GitHub repo, or start a new codebase from scratch.
 
 ## How it works
 
-1. **Open a project.** Point Hyper UI at any Git repository on your computer, or import one. Your code stays where it is.
-2. **Hyper UI runs your app.** It starts your own dev server locally, the same way you would from a terminal.
-3. **See it live on a canvas.** Your running app appears in frames on an open canvas, so you can look at pages, sizes, and ideas side by side.
-4. **Design with your agent.** Describe what you want in chat. Hyper UI hands the request to the Claude Code or ChatGPT/Codex account you connected, and that agent edits the real files in your repo.
-5. **Watch it update.** Changes show up on the canvas as your dev server reloads, and Git keeps track of everything that changed.
-6. **Share the result.** Export artifacts as self-contained HTML, PNG, JPEG, or PDF.
+Hyper UI is an Electron app with three parts, each with one job.
 
-Because Hyper UI runs your project with its own tooling, it works with all web frameworks or languages your dev server already supports.
+1. **Main** is the background process. It is the only part that touches files, programs and the network.
+2. **The renderer** draws the screens. It asks main for anything outside itself through a fixed bridge.
+3. **Frames** run your own app. Hyper UI's script inside a Frame draws outlines and reads the page, and talks only to the renderer.
 
-## An example workflow
+Your agent works in a git worktree copy of your folder, never in your original folder. Hyper UI refuses to start an agent anywhere that is not a registered worktree.
 
-1. Start a new empty project by clicking the "New Draft" button in the upper left corner of the projects page.
-2. Use the input box in the lower right corner of the screen to write what you'd like to be designed in Hyper UI.
-3. Answer clarifying questions from the agent, and wait for it to build
-4. Click to select individual frames for context in follow-up prompts, or double-click on a specific element to use the inline chat and guide the AI to edit that specific element.
-5. Prompt more ideas on one or multiple designs until you're ready to share your work with a colleague.
-6. Select the frame you'd like to share, and ask the agent to convert it into an Artifact for exporting.
-7. Export the artifact as HTML/CSS or as a PNG using the export button in the upper right corner of the frame. 
-8. Paste the exported artifact in Slack, email, or any messaging tool. 
+## Supported agents
 
+| Kind | Options |
+|---|---|
+| Subscriptions | Claude, ChatGPT |
+| Coding agents on your computer | Claude Code, Codex, Gemini CLI, Kimi, Qwen Code, OpenCode, Copilot, Pi |
+| API keys | Anthropic, OpenAI, Gemini, any Anthropic-compatible or OpenAI-compatible endpoint |
 
-## Our Tech Stack
+## Build from source
+
+You need Git, [Node.js](https://nodejs.org) 24 or later and [Bun](https://bun.sh) 1.4.2 or newer. No account, cloud keys or `.env` file is needed.
+
+```bash
+git clone https://github.com/vjk7989/hyper-ui.git
+cd hyper-ui
+bun install
+bun dev
+```
+
+| Command | What it does |
+|---|---|
+| `bun dev` | Dev server and Electron window with hot reload |
+| `bun run build` | Production build |
+| `bun run verify` | Every check a pull request must pass |
+| `bun run test` | Unit and pty tests |
+| `bun run build:windows` | Windows installer |
+| `bun run build:dmg` | macOS installers |
+| `bun run build:linux` | Linux AppImage and deb |
+
+[SOURCE_BUILD.md](SOURCE_BUILD.md) has the full macOS walkthrough.
+
+## Tech stack
 
 | Layer | Stack |
 |---|---|
-| Desktop | [Electron](https://www.electronjs.org/) · [React 19](https://react.dev/) · [Astryx](https://astryx.atmeta.com/) (Design system)· [React Flow](https://reactflow.dev/) · [Zustand](https://zustand.docs.pmnd.rs/) · [CodeMirror](https://codemirror.net/) |
-| Your project | [Git](https://git-scm.com/) for working directly on your repo · [node-pty](https://github.com/microsoft/node-pty) for running your dev server and shells |
+| Desktop | [Electron](https://www.electronjs.org/) · [React 19](https://react.dev/) · [Astryx](https://astryx.atmeta.com/) · [React Flow](https://reactflow.dev/) · [Zustand](https://zustand.docs.pmnd.rs/) · [CodeMirror](https://codemirror.net/) |
+| Your project | [Git](https://git-scm.com/) worktrees · [node-pty](https://github.com/microsoft/node-pty) for your dev server and shells |
 | Tooling | [Bun](https://bun.sh/) · [Turborepo](https://turbo.build/) |
-| Export | HTML · PNG & JPEG ([Electron capturePage](https://www.electronjs.org/docs/latest/api/web-contents#contentscapturepagerect-opts)) · PDF ([Electron printToPDF](https://www.electronjs.org/docs/latest/api/web-contents#contentsprinttopdfoptions)) & [pdf-lib](https://pdf-lib.js.org/) |
-
+| Export | HTML · PNG and JPEG ([capturePage](https://www.electronjs.org/docs/latest/api/web-contents#contentscapturepagerect-opts)) · PDF ([printToPDF](https://www.electronjs.org/docs/latest/api/web-contents#contentsprinttopdfoptions), [pdf-lib](https://pdf-lib.js.org/)) |
 
 ## Contributing
 
-If you have a suggestion that would make this better, please fork the repo and
-create a pull request. You can also browse [open issues](https://github.com/vjk7989/hyper-ui/issues).
-
-See the [CONTRIBUTING.md](CONTRIBUTING.md) for instructions and code of conduct.
+Fork the repo and open a pull request, or browse [open issues](https://github.com/vjk7989/hyper-ui/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for instructions and the code of conduct.
 
 To report a security issue, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
-## Links
+## Privacy and usage data
 
-- Pavii: [https://pavii.tech](https://pavii.tech)
-- Hyper 0x: [https://hyper0x.org](https://hyper0x.org)
-- Buckleson: [https://buckleson.com](https://buckleson.com)
-- Repository: [https://github.com/vjk7989/hyper-ui](https://github.com/vjk7989/hyper-ui)
-- Contact: [info@pavii.tech](mailto:info@pavii.tech)
-
-## Usage data
-
-Telemetry is off by default. A build includes it only when built with `STUDIO_TELEMETRY=1`.
+Hyper UI runs on your computer, and your code stays there. Telemetry is off by default. A build includes it only when built with `STUDIO_TELEMETRY=1`.
 
 ## License
 
-Hyper UI is distributed under the Apache 2.0 License. See [LICENSE](LICENSE) for details.
+Hyper UI is distributed under the Apache 2.0 License. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Hyper UI is a modified version of [Onlook](https://github.com/onlook-dev/onlook), licensed under Apache-2.0, and credits Onlook upstream. See [NOTICE](NOTICE) for the modification notice and third-party notices.
+## Credits
 
-The license covers source code, not every asset in this repository. See [ASSETS.md](ASSETS.md) for what is covered and what is still to be replaced.
+Made by [Buckleson](https://buckleson.com), [Hyper 0x](https://hyper0x.org) and [Pavii](https://pavii.tech) · [info@pavii.tech](mailto:info@pavii.tech) · © 2026
