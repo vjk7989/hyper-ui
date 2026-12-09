@@ -25,7 +25,7 @@ jobs:
           - { name: linux x64, runner: ubuntu-24.04, artifact: linux-x64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
           - { name: linux arm64, runner: ubuntu-24.04-arm, artifact: linux-arm64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
     env:
-      O\nOOK_WINDOWS_ALLOW_UNSIGNED: '1'
+      ONLOOK_WINDOWS_ALLOW_UNSIGNED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
