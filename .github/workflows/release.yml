@@ -19,11 +19,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: mac (arm64 + x64), runner: macos-15, artifact: mac, install: "bun install --frozen-lockfile --cpu='*'", build: 'bun scripts/cut-dmg.ts', files: "release/*.dmg\nrelease/*.zip" }
-          - { name: windows x64, runner: windows-latest, artifact: windows-x64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch x64', files: 'release/*-x64.exe' }
-          - { name: windows arm64, runner: windows-11-arm, artifact: windows-arm64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch arm64', files: 'release/*-arm64.exe' }
-          - { name: linux x64, runner: ubuntu-24.04, artifact: linux-x64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
-          - { name: linux arm64, runner: ubuntu-24.04-arm, artifact: linux-arm64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: "release/*.AppImage\nrelease/*.deb" }
+          - { name: mac (arm64 + x64), runner: macos-15, artifact: mac, install: "bun install --frozen-lockfile --cpu='*'", build: 'bun scripts/cut-dmg.ts', version: '--version ', files: "release/*.dmg\nrelease/*.zip" }
+          - { name: windows x64, runner: windows-latest, artifact: windows-x64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch x64', version: '--version ', files: 'release/*-x64.exe' }
+          - { name: windows arm64, runner: windows-11-arm, artifact: windows-arm64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch arm64', version: '--version ', files: 'release/*-arm64.exe' }
+          - { name: linux x64, runner: ubuntu-24.04, artifact: linux-x64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', version: '-c.extraMetadata.version=', files: "release/*.AppImage\nrelease/*.deb" }
+          - { name: linux arm64, runner: ubuntu-24.04-arm, artifact: linux-arm64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', version: '-c.extraMetadata.version=', files: "release/*.AppImage\nrelease/*.deb" }
     env:
       ONLOOK_WINDOWS_ALLOW_UNSIGNED: '1'
     steps:
@@ -46,7 +46,16 @@ jobs:
           sudo gem install --no-document fpm
           echo "USE_SYSTEM_FPM=true" >> "$GITHUB_ENV"
       - run: ${{ matrix.install }}
-      - run: ${{ matrix.build }}
+      - name: Build
+        shell: bash
+        env:
+          TAG_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          if [ -n "$TAG_VERSION" ]; then
+            ${{ matrix.build }} ${{ matrix.version }}"${TAG_VERSION#v}"
+          else
+            ${{ matrix.build }}
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
