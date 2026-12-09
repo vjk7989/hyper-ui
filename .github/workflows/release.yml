@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: mac (arm64 + x64), runner: macos-14, artifact: mac, install: "bun install --frozen-lockfile --cpu='*'", build: 'bun scripts/cut-dmg.ts', files: 'release/*.dmg release/*.zip' }
+          - { name: mac (arm64 + x64), runner: macos-15, artifact: mac, install: "bun install --frozen-lockfile --cpu='*'", build: 'bun scripts/cut-dmg.ts', files: 'release/*.dmg release/*.zip' }
           - { name: windows x64, runner: windows-latest, artifact: windows-x64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch x64', files: 'release/*.exe' }
           - { name: windows arm64, runner: windows-11-arm, artifact: windows-arm64, install: 'bun install --frozen-lockfile', build: 'bun scripts/cut-windows.ts --arch arm64', files: 'release/*.exe' }
           - { name: linux x64, runner: ubuntu-24.04, artifact: linux-x64, install: 'bun install --frozen-lockfile', build: 'bun run build:linux', files: 'release/*.AppImage release/*.deb' }

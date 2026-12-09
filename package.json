@@ -30,7 +30,7 @@
     "//build:dmg": "Builds macOS installers: decides the signing tier, maps the namespaced notary credentials into the builder child alone, verifies the artifact with spctl, and says which tier it produced.",
     "build:dmg": "bun scripts/cut-dmg.ts",
     "build:windows": "bun scripts/cut-windows.ts",
-    "build:linux": "cd apps/studio && bun run build && bun x --no-install electron-builder --linux --publish never --config electron-builder.yml",
+    "build:linux": "cd apps/studio && bun run build && bun x --no-install electron-builder --linux -c.extraMetadata.homepage=https://pavii.tech --publish never --config electron-builder.yml",
     "//build:dmg:dir": "Packages the .app without an installer. Fast loop for main-process work that only shows up when packaged.",
     "build:dmg:dir": "bun scripts/cut-dmg.ts --dir",
     "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.json",
