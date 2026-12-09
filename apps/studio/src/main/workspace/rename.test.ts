@@ -110,7 +110,7 @@ describe('normalizeProjectName and renameTargetFor', () => {
     expect(renameTargetFor('onlook/teal-skylark', 'Pricing Page')).toBe('onlook/pricing-page');
     expect(renameTargetFor('acme-org/teal-skylark', 'Café Menu!')).toBe('acme-org/caf-menu');
     expect(renameTargetFor('ldavinci/teal-skylark', '!!!')).toBeUndefined();
-    expect(renameTargetFor('main', 'Pricing Page')).toBe('onlook/pricing-page');
+    expect(renameTargetFor('main', 'Pricing Page')).toBe('hyperui/pricing-page');
   });
 });
 

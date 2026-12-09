@@ -25,7 +25,7 @@ const logger = log('workspace');
 export const BLANK_SOURCE_DIR = 'source';
 export const BLANK_MARKER_FILE = 'creating';
 const BLANK_INIT_COMMIT_MESSAGE = 'Blank project scaffold';
-const BLANK_HANDLE = 'onlook';
+const BLANK_HANDLE = 'hyperui';
 
 export interface BlankBucket {
   identityDir: string;

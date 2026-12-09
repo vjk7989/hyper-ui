@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import type { WorkspaceCreateResult, WorkspacePlan } from '@studio/events';
 import type { ReadyWorkspacePlan } from './index.js';
-import { generateWorkspaceName } from './naming.js';
+import { generateWorkspaceName, resolveHandle } from './naming.js';
 import { heldWorkspaceAt, workspacePathFor } from './store.js';
 
 const claimed = new WeakSet<ReadyWorkspacePlan>();
@@ -18,7 +18,7 @@ export function planBlankSibling(sourcePath: string): WorkspacePlan | undefined 
       kind: 'ready', sourcePath: source.sourceRepoRoot, sourceRepoRoot: source.sourceRepoRoot,
       sourceRepoName: source.sourceRepoName, repoIdentity: source.repoIdentity,
       baseBranch: source.baseBranch, baseRef: 'main', baseRefSource: 'local-main',
-      workspaceName, workspacePath, branchName: `onlook/${workspaceName}`, origin: 'blank', history: 'none',
+      workspaceName, workspacePath, branchName: `${resolveHandle({})}/${workspaceName}`, origin: 'blank', history: 'none',
     };
   }
   return { kind: 'refused', reason: 'name-unavailable' };

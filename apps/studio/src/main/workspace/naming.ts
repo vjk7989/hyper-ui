@@ -132,7 +132,7 @@ export function resolveHandle(options: {
     if (fromConfig) return fromConfig;
   }
   // A handle is always found: failing to name a project is not a reason to fail to isolate a repo.
-  return 'onlook';
+  return 'hyperui';
 }
 
 // Carries the org and repo name; telemetry sees it only hashed through `workspaceTelemetryId()`.

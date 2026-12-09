@@ -38,7 +38,7 @@ export async function checkGit(run: MachineCheckDeps['git']): Promise<MachineFai
     if (!initialized.ok) return gitFailureCause(initialized);
     const committed = await run(scratch, [...systemAuthorArgs(), 'commit', '--quiet', '--allow-empty', '-m', 'Onlook machine check']);
     if (!committed.ok) return gitFailureCause(committed);
-    const worktree = await run(scratch, ['worktree', 'add', '--no-track', '-b', 'onlook-check', join(scratch, 'worktree'), 'main']);
+    const worktree = await run(scratch, ['worktree', 'add', '--no-track', '-b', 'hyperui-check', join(scratch, 'worktree'), 'main']);
     if (!worktree.ok) return gitFailureCause(worktree);
     return undefined;
   } finally {
@@ -48,7 +48,7 @@ export async function checkGit(run: MachineCheckDeps['git']): Promise<MachineFai
 
 export async function checkProjectsFolder(folder: string): Promise<void> {
   await mkdir(folder, { recursive: true });
-  const scratch = await mkdtemp(join(folder, '.onlook-check-'));
+  const scratch = await mkdtemp(join(folder, '.hyperui-check-'));
   try {
     await writeFile(join(scratch, 'write-test'), 'onlook', { flag: 'wx' });
   } finally {

@@ -748,7 +748,7 @@ describe("a blank Project made from an outside agent's first page", () => {
     const { workspace } = result;
     expect(workspace.workspacePath).toMatch(/\/blank-[a-z0-9]{6}\/pocket-synth$/);
     expect(workspace.workspacePath.startsWith(root)).toBe(true);
-    expect(workspace.branchName).toBe('onlook/pocket-synth');
+    expect(workspace.branchName).toBe('hyperui/pocket-synth');
     expect(workspace).toMatchObject({ displayName: 'Pocket Synth', displayNameSource: 'agent', origin: 'blank' });
     expect(workspaceHeldOrigin(workspace)).toBe('blank');
     expect(readFileSync(join(workspace.workspacePath, 'index.html'), 'utf8')).toBe('<h1>Pocket Synth</h1>');

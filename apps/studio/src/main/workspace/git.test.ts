@@ -504,8 +504,8 @@ describe('naming', () => {
   it('falls down the ladder to user.name, then to onlook', () => {
     expect(resolveHandle({ remoteUrl: 'git@github.com:acme/thing.git' })).toBe('acme');
     expect(resolveHandle({ userName: 'Ada Lovelace' })).toBe('ada-lovelace');
-    expect(resolveHandle({})).toBe('onlook');
-    expect(resolveHandle({ remoteUrl: 'not-a-url', userName: '' })).toBe('onlook');
+    expect(resolveHandle({})).toBe('hyperui');
+    expect(resolveHandle({ remoteUrl: 'not-a-url', userName: '' })).toBe('hyperui');
   });
 
   it('collapses the ways one repo can be addressed into one identity', () => {

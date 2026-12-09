@@ -240,7 +240,7 @@ describe('claim + init + cut — the happy path up to registration', () => {
     const existingMarker = readFileSync(existing.bucket.marker, 'utf8');
     const sentinel = join(existing.bucket.source, 'keep.txt');
     writeFileSync(sentinel, 'keep');
-    const claim = { repoIdentity: `blank-claim-failure-${step}`, workspaceName: 'teal-skylark', branchName: 'onlook/teal-skylark' };
+    const claim = { repoIdentity: `blank-claim-failure-${step}`, workspaceName: 'teal-skylark', branchName: 'hyperui/teal-skylark' };
     const bucket = blankBucketPaths(claim.repoIdentity, claim.workspaceName);
     const failure = Object.assign(new Error('marker failed'), { code: 'ENOSPC' });
     const originalWrite = stateFiles.writeStateFile;
@@ -276,7 +276,7 @@ describe('claim + init + cut — the happy path up to registration', () => {
 
   it('leaves a future marker untouched when writing the claim is refused', () => {
     useOwnWorkspaceRoot('claim-future-marker');
-    const claim = { repoIdentity: 'blank-claim-future-marker', workspaceName: 'teal-skylark', branchName: 'onlook/teal-skylark' };
+    const claim = { repoIdentity: 'blank-claim-future-marker', workspaceName: 'teal-skylark', branchName: 'hyperui/teal-skylark' };
     const bucket = blankBucketPaths(claim.repoIdentity, claim.workspaceName);
     const bytes = JSON.stringify({ version: 99, data: { workspacePath: bucket.worktree } });
     const originalWrite = stateFiles.writeStateFile;

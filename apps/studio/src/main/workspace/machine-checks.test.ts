@@ -30,7 +30,7 @@ describe('machine checks', () => {
     // The branch is named the way every current Git names it; `git.test.ts` holds the way out for one that has no -b.
     expect(calls).toContainEqual(['init', '--quiet', '-b', 'main']);
     expect(calls.some((args) => args.includes('commit'))).toBe(true);
-    expect(calls.find((args) => args[0] === 'worktree')?.slice(0, 5)).toEqual(['worktree', 'add', '--no-track', '-b', 'onlook-check']);
+    expect(calls.find((args) => args[0] === 'worktree')?.slice(0, 5)).toEqual(['worktree', 'add', '--no-track', '-b', 'hyperui-check']);
     expect(folders.every((folder) => !existsSync(folder))).toBe(true);
   });
 

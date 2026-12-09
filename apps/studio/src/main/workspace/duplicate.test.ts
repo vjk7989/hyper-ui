@@ -217,7 +217,7 @@ describe('Make a copy creation lifecycle (ONL-2515)', () => {
     const plan = await planDuplicate(source.workspacePath);
     expect(plan.kind).toBe('ready');
     if (plan.kind !== 'ready') throw new Error('expected a copy plan');
-    expect(plan.branchName).toBe(`onlook/${plan.workspaceName}`);
+    expect(plan.branchName).toBe(`hyperui/${plan.workspaceName}`);
     await rollbackDuplicate(plan);
   });
 

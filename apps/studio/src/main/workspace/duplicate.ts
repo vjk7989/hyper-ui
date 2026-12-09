@@ -16,7 +16,7 @@ import { entryForFolder, serverBookEntries } from '../server/book.js';
 import { copyEnvFiles } from './env-files.js';
 import { addWorktree, branchExists, captureDiskSnapshot, git, materializeDiskSnapshot, removeWorktree, type DiskSnapshot } from './git.js';
 import type { ReadyWorkspacePlan } from './index.js';
-import { nextCopyName } from './naming.js';
+import { nextCopyName, resolveHandle } from './naming.js';
 import { knownProject, projectsOfRepo, setWorkspaceArchived, workspaceHeldOrigin, workspacePathFor, type ProjectRecord } from './store.js';
 
 interface DuplicateCut {
@@ -63,7 +63,7 @@ export async function planDuplicate(sourcePath: string): Promise<WorkspacePlan> 
     cut.doc = structuredClone(live.doc ?? (sourceDocId === undefined ? emptyCanvasDoc(cut.docId) : readExistingCanvasDoc(sourceDocId)));
     const branch = typeof source.branchName === 'string' ? source.branchName : '';
     const slash = branch.indexOf('/');
-    const handle = slash > 0 ? branch.slice(0, slash) : 'onlook';
+    const handle = slash > 0 ? branch.slice(0, slash) : resolveHandle({});
     return {
       kind: 'ready', sourcePath: source.workspacePath, sourceRepoRoot: source.sourceRepoRoot,
       sourceRepoName: source.sourceRepoName, repoIdentity: source.repoIdentity,
