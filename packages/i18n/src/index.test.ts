@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'bun:test';
 import { activeLocale, htmlLang, intlLocale, setLocale, t, translatedTable, type StringKey } from './index.js';
 import { ja } from './ja.js';
+import { placeholderMismatch } from './placeholders.js';
 import { en } from './strings.js';
 import { zhCN } from './zh-CN.js';
 
@@ -82,5 +83,42 @@ describe('a language table built from its own catalog files', () => {
       const table = TABLES[language] ?? {};
       expect(written(language).filter((key) => table[key as StringKey] === undefined)).toEqual([]);
     }
+  });
+
+  it('carries exactly the English keys', () => {
+    for (const language of languages) expect(written(language).sort()).toEqual(Object.keys(en).sort());
+  });
+
+  it('keeps the English placeholders in every translation', () => {
+    for (const language of languages) {
+      const table = TABLES[language] ?? {};
+      expect(Object.entries(en).flatMap(([key, english]) => {
+        const translated = table[key as StringKey];
+        return translated === undefined || placeholderMismatch(english, translated) === null ? [] : [key];
+      })).toEqual([]);
+    }
+  });
+});
+
+describe('the catalog under the Hyper UI name', () => {
+  const root = join(import.meta.dir, 'locales');
+  const entries = readdirSync(root).flatMap((language) =>
+    readdirSync(join(root, language)).flatMap((file) =>
+      Object.entries(JSON.parse(readFileSync(join(root, language, file), 'utf8')) as Record<string, string>).map(([key, value]) => ({ language, key, value }))));
+
+  it('names no Onlook in any language', () => {
+    expect(entries.filter(({ value }) => value.includes('Onlook'))).toEqual([]);
+  });
+
+  it('keeps onlook only as the MCP server id and the contact address', () => {
+    const kept = entries.filter(({ value }) => /onlook/i.test(value)).map(({ language, key }) => `${language} ${key}`).sort();
+    const expected = ['en', 'ja', 'zh-CN'].flatMap((language) =>
+      ['onboarding.agentApps.status.taken', 'onboarding.agentApps.other.prompt', 'report.refused.disabled'].map((key) => `${language} ${key}`)).sort();
+    expect(kept).toEqual(expected);
+    expect(entries.filter(({ key }) => key === 'report.refused.disabled').every(({ value }) => value.includes('contact@onlook.com'))).toBe(true);
+  });
+
+  it('writes "a Hyper UI" in English, never "an Hyper UI"', () => {
+    expect(entries.filter(({ language, value }) => language === 'en' && /\ban Hyper UI/i.test(value))).toEqual([]);
   });
 });

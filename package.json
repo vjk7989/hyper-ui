@@ -1,12 +1,12 @@
 {
   "name": "onlook",
-  "description": "Onlook: a desktop app for designing on your own codebase with an AI agent.",
+  "description": "Hyper UI: a desktop app for designing on your own codebase with an AI agent.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/onlook-dev/onlook.git"
+    "url": "git+https://github.com/vjk7989/hyper-ui.git"
   },
-  "homepage": "https://onlook.com",
+  "homepage": "https://github.com/vjk7989/hyper-ui",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -35,7 +35,6 @@
     "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.json",
     "reset:identity": "bun scripts/reset-identity.ts",
     "verify": "node scripts/check-node.mjs && bun run check:secrets && bun run check:publication && bun run typecheck && bun run test:unit && bun run test:pty && bun run check:strings && bun run check:imports && bun run check:unused && bun run check:scratch && bun run check:lint && bun run check:react && bun run check:react-compiler && bun run build",
-    "hooks:install": "bun scripts/install-public-hook.ts",
     "check:publication": "bun scripts/check-publication.ts",
     "check:secrets": "bun scripts/secrets.ts",
     "check:strings": "bun scripts/check-strings.ts",

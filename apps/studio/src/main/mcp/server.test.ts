@@ -228,3 +228,10 @@ describe('the connection file', () => {
     expect(server.token).toHaveLength(32);
   });
 });
+
+describe('the identity outside agents see', () => {
+  it('keeps the onlook server id under the Hyper UI title and repository', () => {
+    const source = readFileSync(join(import.meta.dir, 'index.ts'), 'utf8');
+    expect(source).toContain("new McpServer({ name: 'onlook', title: 'Hyper UI', version: app.getVersion(), websiteUrl: 'https://github.com/vjk7989/hyper-ui' }");
+  });
+});

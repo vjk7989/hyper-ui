@@ -7,7 +7,7 @@ function stateRoot(): string {
   const override = process.env['STUDIO_STATE_ROOT'];
   if (override) return resolve(override);
   // Not derived from `productName`: the app pins userData to the pre-rename directory (ONL-2132), so deriving would clear nothing.
-  const stateDirName = 'Onlook Studio';
+  const stateDirName = 'Hyper UI';
   if (process.platform === 'darwin') {
     return join(homedir(), 'Library', 'Application Support', stateDirName);
   }

@@ -171,12 +171,12 @@ describe('pure account access surfaces', () => {
     const html = renderToStaticMarkup(<GettingStarted error="team_only" onSignIn={noop} onCancel={noop} />);
     expect(html).toContain('role="alert"');
     expect(html).toContain(t('account.signInDenied'));
-    expect(html).toContain('Sign-in is currently limited to the Onlook team.');
+    expect(html).toContain('Sign-in is currently limited to the Hyper UI team.');
     expect(html).not.toContain(t('account.actionDenied'));
     const denied = accountAccessGallery().categories.flatMap((category) => category.stories)
       .find((story) => story.id === 'account-access-start-team-only')!;
     expect(denied.title).toBe(t('account.signInDenied'));
-    expect(renderToStaticMarkup(denied.render())).toContain('Sign-in is currently limited to the Onlook team.');
+    expect(renderToStaticMarkup(denied.render())).toContain('Sign-in is currently limited to the Hyper UI team.');
     const cancelled = renderToStaticMarkup(<GettingStarted error="denied" onSignIn={noop} onCancel={noop} />);
     expect(cancelled).toContain(t('account.actionDenied'));
     expect(cancelled).not.toContain(t('account.signInDenied'));

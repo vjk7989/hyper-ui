@@ -89,11 +89,11 @@ making it.
 
 | Token | Status | Value | Rule applied |
 |---|---|---|---|
-| `--radius-element` | — | 4px | The design's dominant radius. The `{base: 4, multiplier: 0.5}` anchor is chosen to land it. |
-| `--radius-container` | **CONFLICT** | 8px (generator gives 6) | Astryx's ramp is fixed-proportion `inner:element:container:page = 1:2:3:7`; the design's is linear 4 / 8 / 12. No `(base, multiplier)` pair satisfies both, so the design's value overrides. |
-| `--radius-page` | **CONFLICT** | 12px (generator gives 14) | Same cause. |
-| `--radius-chat` | — | 8px | The design's one chat bubble, which equals `--radius-container`. All four corners are rounded. |
-| `--radius-inner` | **LEFT** | 2px (generated) | The design has no 2px radius; nothing depends on it. |
+| `--radius-element` | — | 6px | A deliberate step rounder than the design's 4px. The `{base: 6, multiplier: 0.5}` anchor is chosen to land it. |
+| `--radius-container` | **CONFLICT** | 12px (generator gives 9) | Astryx's ramp is fixed-proportion `inner:element:container:page = 1:2:3:7`; ours is linear 6 / 12 / 16. No `(base, multiplier)` pair satisfies both, so our value overrides. |
+| `--radius-page` | **CONFLICT** | 16px (generator gives 21) | Same cause. |
+| `--radius-chat` | — | 12px | The design's one chat bubble, which equals `--radius-container`. All four corners are rounded. |
+| `--radius-inner` | **LEFT** | 3px (generated) | The design has no inner-step radius; nothing depends on it. |
 | Design drift `4.8`, `5` | — | normalised to 4 | The composer's icon buttons draw `rounded-[4.8px]` and `p-[7.2px]`, a 1.2 scale applied to 4 and 6, and one lone 5. Normalised to the 4 / 8 / 12 ladder rather than reproduced. |
 | Design `24` | — | `--radius-full` | `rounded-[24px]` on the 23px-tall address pill is a full pill, not a ramp step. |
 

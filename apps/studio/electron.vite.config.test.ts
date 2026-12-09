@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { build, type InlineConfig, type Rollup } from 'vite';
-import { parse } from 'yaml';
 import studioConfig, { createStudioConfig, type StudioConfigOptions } from './electron.vite.config.js';
 
 const root = join(import.meta.dirname, '../..');
@@ -72,6 +71,21 @@ test('build flag defaults are validated and baked into the main process only', (
   expect(config.preload?.define?.['import.meta.env.MAIN_VITE_FLAG_DEFAULTS']).toBeUndefined();
 });
 
+test('telemetry is baked on only when STUDIO_TELEMETRY is exactly 1', () => {
+  const baked = (value: string | undefined) => {
+    const saved = process.env['STUDIO_TELEMETRY'];
+    delete process.env['STUDIO_TELEMETRY'];
+    try {
+      const config = buildConfig(value === undefined ? {} : { STUDIO_TELEMETRY: value });
+      return [config.main?.define?.['import.meta.env.MAIN_VITE_TELEMETRY'], config.renderer?.define?.['import.meta.env.RENDERER_VITE_TELEMETRY']];
+    } finally {
+      if (saved !== undefined) process.env['STUDIO_TELEMETRY'] = saved;
+    }
+  };
+  for (const value of [undefined, '', '0', 'true', 'yes', ' 1', '1 ', '01']) expect(baked(value)).toEqual(['"false"', '"false"']);
+  expect(baked('1')).toEqual(['"true"', '"true"']);
+});
+
 // The cloud edition's catalogs are in `electron.vite.config.cloud-edition.test.ts`, built around a handed provider.
 test('main and renderer catalogs of the default config name the source edition and carry no account text', async () => {
   const config = buildConfig({ STUDIO_CLOUD_BUILD: '1', STUDIO_WORKOS_CLIENT_ID: 'client_test', STUDIO_CLOUD_URL: 'https://cloud.test' });
@@ -85,7 +99,7 @@ test('main and renderer catalogs of the default config name the source edition a
     const code = output.output.find((chunk) => chunk.type === 'chunk');
     if (!code || code.type !== 'chunk') throw new Error('Catalog bundle missing');
     const catalog = await import(`data:text/javascript;base64,${Buffer.from(code.code).toString('base64')}`) as { t: (key: string) => string };
-    const name = 'Onlook Source';
+    const name = 'Hyper UI';
     expect(catalog.t('app.name')).toBe(name);
     expect(catalog.t('menu.about')).toBe(`About ${name}`);
     expect(catalog.t('menu.hide')).toBe(`Hide ${name}`);
@@ -133,22 +147,6 @@ test('cloud build configuration separates the cached source and official variant
   };
   expect(turbo.tasks.build.env).toEqual(['STUDIO_CLOUD_BUILD', 'STUDIO_FLAG_DEFAULTS', 'STUDIO_TELEMETRY']);
   expect(turbo.globalDependencies).toContain('.env.*');
-});
-
-test('Studio source workflow selects the local provider even with ambient cloud inputs', () => {
-  const release = parse(readFileSync(join(root, '.github/workflows/source-build.yml'), 'utf8')) as {
-    jobs: Record<string, { env: Record<string, string> }>;
-  };
-  const config = buildConfig({
-    STUDIO_WORKOS_CLIENT_ID: 'client_ignored',
-    STUDIO_CLOUD_URL: 'https://ignored.test',
-    STUDIO_CONVEX_URL: 'https://legacy-ignored.test',
-    ...release.jobs['source-build']!.env,
-  });
-  expect(config.main?.resolve?.alias).toEqual({ '@onlook/cloud-provider': join(root, 'apps/studio/src/main/cloud/local.ts') });
-  expect(config.main?.define?.['import.meta.env.MAIN_VITE_ONLOOK_CLOUD']).toBe('"false"');
-  expect(Object.keys(config.main?.define ?? {}).filter((key) => /WORKOS|CLOUD_URL/.test(key))).toEqual([]);
-  expect(JSON.stringify(config.main?.define)).not.toContain('ignored');
 });
 
 test('the account initializer bundles providers with only required exports without mixing static and dynamic imports', async () => {

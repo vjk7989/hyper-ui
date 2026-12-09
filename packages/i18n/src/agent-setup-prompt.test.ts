@@ -20,13 +20,13 @@ describe('the copied agent setup prompt', () => {
   it('rules out null entries and improvised bridges instead of stdio', () => {
     const prompt = t('onboarding.agentApps.other.prompt');
     expect(prompt).toContain('Do not write a null entry, invent a bridge or copy tokenUrl into a command');
-    expect(prompt).toContain('ask the user to quit and reopen Onlook, then try again');
+    expect(prompt).toContain('ask the user to quit and reopen Hyper UI, then try again');
     expect(prompt).toContain('For an HTTP client, use tokenUrl');
   });
 
   it.each([
-    { locale: 'ja' as const, guard: '設定を一切変更せずに中止', retry: 'Onlook を終了して開き直して' },
-    { locale: 'zh-CN' as const, guard: '不要更改任何设置', retry: '退出并重新打开 Onlook' },
+    { locale: 'ja' as const, guard: '設定を一切変更せずに中止', retry: 'Hyper UI を終了して開き直して' },
+    { locale: 'zh-CN' as const, guard: '不要更改任何设置', retry: '退出并重新打开 Hyper UI' },
   ])('keeps the stop and recovery instructions in $locale', ({ locale, guard, retry }) => {
     setLocale(locale);
     const prompt = t('onboarding.agentApps.other.prompt', { path: '/example/mcp.json' });

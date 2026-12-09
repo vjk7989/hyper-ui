@@ -247,7 +247,7 @@ describe('the Start commit (ONL-3462)', () => {
     );
 
     expect(prepared.ok).toBe(true);
-    expect((await git(path, ['log', '--format=%an %ae %cn %ce'])).out).toBe('Onlook studio@noreply.onlook.com Onlook studio@noreply.onlook.com');
+    expect((await git(path, ['log', '--format=%an %ae %cn %ce'])).out).toBe('Hyper UI studio@noreply.hyper0x.org Hyper UI studio@noreply.hyper0x.org');
   });
 });
 

@@ -33,7 +33,7 @@ test('a cloud edition created around a handed provider fills the slot with it an
   expect(JSON.stringify(cloudEdition().main?.define)).not.toContain('CLOUD_URL');
 });
 
-test('the main and renderer catalogs of a cloud edition created around a handed provider name Onlook and carry the account text', async () => {
+test('the main and renderer catalogs of a cloud edition created around a handed provider name Hyper UI and carry the account text', async () => {
   const config = cloudEdition();
   for (const surface of ['main', 'renderer'] as const) {
     const plugins = (config[surface]?.plugins ?? []).flat().filter((plugin) => (plugin as { name?: string } | null)?.name === 'edition-strings');
@@ -45,10 +45,10 @@ test('the main and renderer catalogs of a cloud edition created around a handed 
     const code = output.output.find((chunk) => chunk.type === 'chunk');
     if (!code || code.type !== 'chunk') throw new Error('Catalog bundle missing');
     const catalog = await import(`data:text/javascript;base64,${Buffer.from(code.code).toString('base64')}`) as { t: (key: string) => string };
-    expect(catalog.t('app.name')).toBe('Onlook');
-    expect(catalog.t('menu.about')).toBe('About Onlook');
-    expect(catalog.t('menu.quit')).toBe('Quit Onlook');
-    expect(code.code).toContain('Sign in to Onlook');
+    expect(catalog.t('app.name')).toBe('Hyper UI');
+    expect(catalog.t('menu.about')).toBe('About Hyper UI');
+    expect(catalog.t('menu.quit')).toBe('Quit Hyper UI');
+    expect(code.code).toContain('Sign in to Hyper UI');
   }
 });
 

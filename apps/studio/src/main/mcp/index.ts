@@ -25,7 +25,7 @@ export async function startOutsideAgentServer(): Promise<void> {
   if (port === undefined) return;
   const connectionFile = join(stateRoot(), 'mcp.json');
   const serverFor = (clientKind: ClientKind, from: OutsideAgentName, seat?: string): McpServer => {
-    const server = new McpServer({ name: 'onlook', title: 'Onlook', version: app.getVersion(), websiteUrl: 'https://onlook.dev' }, { instructions: primerFor(clientKind) });
+    const server = new McpServer({ name: 'onlook', title: 'Hyper UI', version: app.getVersion(), websiteUrl: 'https://github.com/vjk7989/hyper-ui' }, { instructions: primerFor(clientKind) });
     registerTools(
       server,
       clientKind,

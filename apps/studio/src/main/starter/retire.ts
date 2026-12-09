@@ -7,10 +7,11 @@ import { STARTER_SERVER_FILE } from './scaffold.js';
 import { projectHasNoHistory } from '../workspace/store.js';
 
 export const STUDIO_SYSTEM_AUTHOR = {
-  name: 'Onlook',
-  email: 'studio@noreply.onlook.com',
+  name: 'Hyper UI',
+  email: 'studio@noreply.hyper0x.org',
 } as const;
 
+const LEGACY_AUTHOR_EMAIL = 'studio@noreply.onlook.com';
 export const RETIRE_COMMIT_MESSAGE = 'chore: retire the starter page server';
 
 export function systemAuthorArgs(): string[] {
@@ -35,7 +36,7 @@ export async function restoreRetiredStarterServerFile(worktree: string, options:
   const latest = await run(worktree, ['log', '-1', '--format=%H%x00%s%x00%an%x00%ae', head.out, '--', STARTER_SERVER_FILE]);
   if (!latest.ok) return;
   const [commit, subject, author, email] = latest.out.split('\0');
-  if (!commit || subject !== RETIRE_COMMIT_MESSAGE || email !== STUDIO_SYSTEM_AUTHOR.email || (author !== STUDIO_SYSTEM_AUTHOR.name && author !== 'Onlook Studio')) return;
+  if (!commit || subject !== RETIRE_COMMIT_MESSAGE || !((email === STUDIO_SYSTEM_AUTHOR.email && (author === STUDIO_SYSTEM_AUTHOR.name || author === 'Onlook Studio')) || (email === LEGACY_AUTHOR_EMAIL && (author === 'Onlook Studio' || author === 'Onlook')))) return;
   const recovered = await run(worktree, ['rev-parse', '--path-format=absolute', '--git-path', `onlook-starter-restored-${commit}`]);
   if (!recovered.ok || lstatSync(recovered.out, { throwIfNoEntry: false }) !== undefined) return;
   const deleted = await run(worktree, ['diff-tree', '--no-commit-id', '--name-status', '-r', commit, '--', STARTER_SERVER_FILE]);

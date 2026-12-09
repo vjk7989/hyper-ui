@@ -37,11 +37,11 @@
   "teams.updated": "チームを更新しました。",
   "teams.error.last-admin": "管理者が自分しかいません。チームから退出したり管理者の権限を外したりする前に、ほかのメンバーを管理者にしてください。",
   "teams.error.busy": "別のチームの変更が進行中です。しばらく待ってから、もう一度お試しください。",
-  "teams.error.reconciliation": "チームの変更結果をサポートが確認する必要があります。再試行する前に Onlook にお問い合わせください。",
+  "teams.error.reconciliation": "チームの変更結果をサポートが確認する必要があります。再試行する前に Hyper UI にお問い合わせください。",
   "teams.error.sign-in-required": "チームを管理するには、もう一度サインインしてください。",
   "teams.error.switch-required": "ワークスペースを切り替えられませんでした。チームで再度のサインインが必要な可能性があります。もう一度サインインしてください。",
   "teams.error.invalid-request": "入力内容を確認して、もう一度お試しください。",
-  "teams.error.offline": "チームを管理するには Onlook に再接続してください。",
+  "teams.error.offline": "チームを管理するには Hyper UI に再接続してください。",
   "teams.error.unavailable": "このビルドではチーム機能を利用できません。",
   "teams.error.failed": "チームの変更を完了できませんでした。アクセス権と入力内容を確認して、もう一度お試しください。"
 }

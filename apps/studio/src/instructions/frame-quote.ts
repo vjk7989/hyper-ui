@@ -14,8 +14,8 @@ export function quoteLiftWords(liftsAtTurnEnd: boolean, on: 'frame' | 'artifact'
 
 export function quotedFrameInstruction(frame: QuotedFrameContext): string {
   return (
-    `Onlook has put a frame on the canvas for this request: ${frame.link} (id ${frame.frameId}), ` +
-    `loading ${frame.url}. It shows the request as a quote, and Onlook takes it down ${quoteLiftWords(frame.liftsAtTurnEnd)}. ` +
+    `Hyper UI has put a frame on the canvas for this request: ${frame.link} (id ${frame.frameId}), ` +
+    `loading ${frame.url}. It shows the request as a quote, and Hyper UI takes it down ${quoteLiftWords(frame.liftsAtTurnEnd)}. ` +
     'Build the page there, in the starter’s files, and do not create another frame for it.'
   );
 }
@@ -33,7 +33,7 @@ export function quoteBriefWords(on: 'page' | 'artifact', maxLength: number): str
 
 /** A page built in place shows each file as it lands, so the order decides what the user catches mid-build (ONL-2960). */
 export const BUILD_INTO_FRAME_GUIDANCE =
-  'Building a page into a frame that is already on the canvas, such as one Onlook placed for the request or one ' +
+  'Building a page into a frame that is already on the canvas, such as one Hyper UI placed for the request or one ' +
   'the user asked you to build in, goes in this order, because the frame shows the page live as each file lands. ' +
   'First size it with `move_frame` to what the page needs. ' +
   'Then write the styles, and the markup after them, so whatever the page shows while you work is already styled.';
@@ -43,7 +43,7 @@ export function quoteOnPlacedFrameGuidance(liftsAtTurnEnd: boolean): string {
   return (
     'When you size a frame already on the canvas for a page you are about to build there, give `move_frame` the page’s brief ' +
     'as its `quote`, once the brief is settled and your questions are answered: the frame shows your quote instead of a page that ' +
-    `is still being written, and Onlook takes it down ${quoteLiftWords(liftsAtTurnEnd)}. When Onlook already put a quote on that ` +
+    `is still being written, and Hyper UI takes it down ${quoteLiftWords(liftsAtTurnEnd)}. When Hyper UI already put a quote on that ` +
     'frame for this page, keep it and only size the frame.'
   );
 }

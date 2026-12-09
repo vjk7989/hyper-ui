@@ -4,22 +4,26 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { cleanupTempFixtures, gitOutput, makeGitRepo } from '@studio/fixtures';
 import { withHostileGlobalGitConfig } from '../env/hostile-git-config.js';
 import { git } from '../workspace/git.js';
-import { RETIRE_COMMIT_MESSAGE, restoreRetiredStarterServerFile, systemAuthorArgs } from './retire.js';
+import { RETIRE_COMMIT_MESSAGE, restoreRetiredStarterServerFile, STUDIO_SYSTEM_AUTHOR, systemAuthorArgs } from './retire.js';
 import { STARTER_SERVER_FILE } from './scaffold.js';
 
 afterAll(cleanupTempFixtures);
 
 const content = 'export const ready = true;\n\n';
 
-function retiredRepo(message = RETIRE_COMMIT_MESSAGE, author = 'Onlook'): string {
+function retiredRepo(message = RETIRE_COMMIT_MESSAGE, author = 'Hyper UI', email: string = STUDIO_SYSTEM_AUTHOR.email): string {
   const { path } = makeGitRepo({ name: 'server-recovery', remote: false });
   writeFileSync(join(path, STARTER_SERVER_FILE), content);
   gitOutput(path, ['add', STARTER_SERVER_FILE]);
   gitOutput(path, ['commit', '--quiet', '-m', 'Add site server']);
   gitOutput(path, ['rm', '--quiet', STARTER_SERVER_FILE]);
-  gitOutput(path, [...systemAuthorArgs(), '-c', `user.name=${author}`, 'commit', '--quiet', '-m', message]);
+  gitOutput(path, [...systemAuthorArgs(), '-c', `user.name=${author}`, '-c', `user.email=${email}`, 'commit', '--quiet', '-m', message]);
   return path;
 }
+
+it('commits as Hyper UI from its own no-reply address', () => {
+  expect(STUDIO_SYSTEM_AUTHOR).toEqual({ name: 'Hyper UI', email: 'studio@noreply.hyper0x.org' });
+});
 
 describe('restoreRetiredStarterServerFile', () => {
   it('does not recreate a recovered copy the user removed, even on a later launch', async () => {
@@ -50,9 +54,15 @@ describe('restoreRetiredStarterServerFile', () => {
     expect(readFileSync(join(path, STARTER_SERVER_FILE), 'utf8')).toBe(content);
   });
 
+  it('recognizes a retire commit an earlier Studio build made under its own address', async () => {
+    const path = retiredRepo(RETIRE_COMMIT_MESSAGE, 'Onlook Studio', 'studio@noreply.onlook.com');
+    await restoreRetiredStarterServerFile(path);
+    expect(readFileSync(join(path, STARTER_SERVER_FILE), 'utf8')).toBe(content);
+  });
+
   it('does not undo a user deletion or a different author using the same subject', async () => {
-    for (const [message, author] of [['Remove unused server', 'Onlook'], [RETIRE_COMMIT_MESSAGE, 'Designer']]) {
-      const path = retiredRepo(message, author);
+    for (const [message, author, email] of [['Remove unused server', 'Hyper UI', undefined], [RETIRE_COMMIT_MESSAGE, 'Designer', undefined], [RETIRE_COMMIT_MESSAGE, 'Hyper UI', 'designer@example.com']]) {
+      const path = retiredRepo(message, author, email);
       await restoreRetiredStarterServerFile(path);
       expect(existsSync(join(path, STARTER_SERVER_FILE))).toBe(false);
     }

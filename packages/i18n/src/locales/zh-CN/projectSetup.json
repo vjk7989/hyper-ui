@@ -6,10 +6,10 @@
   "projectSetup.loading": "正在载入配置脚本…",
   "projectSetup.noScript": "没有配置脚本",
   "projectSetup.section": "启动配置",
-  "projectSetup.section.description": "Onlook 会按这些步骤安装并启动项目，因此无需等待智能体即可打开。",
+  "projectSetup.section.description": "Hyper UI 会按这些步骤安装并启动项目，因此无需等待智能体即可打开。",
   "projectSetup.ask.redo": "让智能体重新设置",
   "projectSetup.unavailable": "无法读取配置脚本。重新打开此项目即可再试一次。",
-  "projectSetup.empty": "要想不等智能体就启动这个项目，Onlook 需要一个配置脚本，也就是安装和启动项目的命令。",
+  "projectSetup.empty": "要想不等智能体就启动这个项目，Hyper UI 需要一个配置脚本，也就是安装和启动项目的命令。",
   "projectSetup.unverified": "这个已保存的脚本还没有成功启动过。",
   "projectSetup.previousVerified": "之前的版本已成功启动，当前版本仍需检查。",
   "projectSetup.preparation": "准备",
@@ -39,7 +39,7 @@
   "projectSetup.failure.occupiedPort": "端口 {port} 已被其他应用占用。智能体可以帮你的应用改用其他端口。",
   "projectSetup.failure.earlyExit": "服务器在就绪前退出",
   "projectSetup.failure.listenerFolder": "监听进程不属于配置服务器所在的文件夹",
-  "projectSetup.failure.listenerUnseen": "Onlook 无法检查哪个进程在监听端口 {port}",
+  "projectSetup.failure.listenerUnseen": "Hyper UI 无法检查哪个进程在监听端口 {port}",
   "projectSetup.failure.readinessTimeout": "等待服务器就绪超时",
   "projectSetup.failure.unexpectedExit": "服务器意外退出",
   "projectSetup.failure.stopListener": "已停止自有进程组，但端口仍有响应",
@@ -60,7 +60,7 @@
   "projectSetup.failure.alreadyInitialized": "项目配置已初始化",
   "projectSetup.failure.notInitialized": "项目配置尚未初始化",
   "projectSetup.failure.noProject": "请先选择已注册的项目",
-  "projectSetup.failure.hostUnavailable": "Onlook 的服务器主机不可用",
+  "projectSetup.failure.hostUnavailable": "Hyper UI 的服务器主机不可用",
   "projectSetup.failure.bookNotReady": "服务器记录未确认应用已就绪",
   "projectSetup.failure.frameNotPlaced": "无法放置正在运行的应用：{reason}",
   "projectSetup.stage.prepare": "准备",
@@ -83,5 +83,6 @@
   "projectSetup.ask.setup.sending": "正在将请求发送给智能体…",
   "projectSetup.ask.setup.sent": "已发送给智能体。脚本保存后会显示在这里。",
   "projectSetup.ask.setup.busy": "智能体正忙，等它空闲后再试一次。",
-  "projectSetup.ask.setup.unavailable": "智能体不可用。连接智能体后再试一次。"
+  "projectSetup.ask.setup.unavailable": "智能体不可用。连接智能体后再试一次。",
+  "projectSetup.failure.shellMissing": "Windows 上的配置脚本在 Git for Windows 安装的 sh.exe 中运行，但 Hyper UI 在 git 旁边没有找到它。请从 git-scm.com 安装 Git for Windows，然后再次运行配置。"
 }

@@ -1,13 +1,13 @@
 const SAY_FIRST =
   'Before your first tool call, tell me in one short line what you are about to do: look through ' +
-  'the code to work out how to run it, then put it on the canvas. Someone new to Onlook cannot ' +
+  'the code to work out how to run it, then put it on the canvas. Someone new to Hyper UI cannot ' +
   'tell that reading files means you are setting up their app.';
 
 const FRAME_FIRST =
   'If list_frames shows no frame yet, put one on the canvas early, before the setup runs: ' +
   'create_frame with pending set to true and a url on the port you expect. Then tell me in a line ' +
   'that my app will appear in that frame once it is running. When run_project_setup succeeds, ' +
-  'Onlook points that frame at the app, so ' +
+  'Hyper UI points that frame at the app, so ' +
   'never create a second frame for it.';
 
 const REPAIR_PROPOSED =
@@ -27,7 +27,7 @@ function generic(pendingFrame: boolean): string {
     REPAIR_PROPOSED,
     'A user Stop cancels this request and is not a failure to repair. Do not launch a ' +
       'session-owned background server. Get this project running so I can design against it on ' +
-      'the canvas, live in a browser frame. Onlook measures readiness and places the app when ' +
+      'the canvas, live in a browser frame. Hyper UI measures readiness and places the app when ' +
       'run_project_setup succeeds. Use server_running only for an already-existing server outside ' +
       'the saved setup runtime.',
     ...(pendingFrame ? [FRAME_FIRST] : []),
@@ -45,7 +45,7 @@ export function startPrompt(folders: readonly string[] = [], { pendingFrame = fa
     'A user Stop cancels this request and is not a failure to repair. ' +
     'Get this project running so I can design against it on the canvas, live in browser frames. ' +
     `These folders each need to be running: ${folders.join(', ')}. ` +
-    'Include each in the saved definition with its own cwd and fixed port. Onlook measures ' +
+    'Include each in the saved definition with its own cwd and fixed port. Hyper UI measures ' +
     'readiness and places each app when run_project_setup succeeds. Use server_running only ' +
     'for an already-existing server outside the saved setup runtime. Before you finish, ' +
     'make sure every app is in a frame.'

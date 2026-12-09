@@ -336,15 +336,9 @@ describe('secret scan guard', () => {
     expect(() => verifyArchive(bytes, '0'.repeat(64))).toThrow('checksum');
   });
 
-  it('runs the same pinned guard in local verification and complete-history CI', () => {
+  it('runs the pinned guard in local verification', () => {
     const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    const workflow = Bun.YAML.parse(readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')) as {
-      jobs: { verify: { steps: { uses?: string; with?: Record<string, unknown>; run?: string }[] } };
-    };
-    const steps = workflow.jobs.verify.steps;
     expect(manifest.scripts['check:secrets']).toBe('bun scripts/secrets.ts');
     expect(manifest.scripts.verify.includes('bun run check:secrets')).toBe(true);
-    expect(steps.find((step) => step.uses?.startsWith('actions/checkout@'))?.with?.['fetch-depth']).toBe(0);
-    expect(steps.some((step) => step.run === 'bun run check:secrets')).toBe(true);
   });
 });

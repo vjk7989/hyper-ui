@@ -22,7 +22,7 @@ describe('the interface language reaches the agent (ONL-3139)', () => {
     setLocale('ja');
     for (const harness of ['claude', 'codex'] as const) {
       const text = briefing(workspace, sessionBriefingContext(harness)) ?? '';
-      expect(text).toContain("Onlook's interface is in Japanese");
+      expect(text).toContain("Hyper UI's interface is in Japanese");
       expect(text).toContain('it wins over this paragraph');
     }
   });
@@ -33,7 +33,7 @@ describe('the interface language reaches the agent (ONL-3139)', () => {
       setLocale(locale);
       expect(briefing(workspace, sessionBriefingContext('claude'))).toBe(unchosen);
     }
-    expect(unchosen).not.toContain("Onlook's interface is in");
+    expect(unchosen).not.toContain("Hyper UI's interface is in");
   });
 });
 

@@ -35,6 +35,6 @@
   "menu.update.unavailable": "Updates Unavailable",
   "menu.update.restart": "Restart to Update",
   "menu.update.restartVersion": "Restart to Update ({version})",
-  "menu.resetStudio": "Reset Onlook…",
+  "menu.resetStudio": "Reset Hyper UI…",
   "menu.taskManager": "Task Manager…"
 }

@@ -45,13 +45,13 @@ export const studioTheme = defineTheme({
     },
   },
 
-  /** Anchored so `--radius-element` lands on the design's 4px. The ramp is fixed-proportion, so container and page are overridden in `tokens` (REGISTER.md §2). */
-  radius: {base: 4, multiplier: 0.5},
+  /** Anchored so `--radius-element` lands on 6px, a step rounder than the original design's 4px. The ramp is fixed-proportion, so container and page are overridden in `tokens` (REGISTER.md §2). */
+  radius: {base: 6, multiplier: 0.5},
 
   tokens: {
-    '--radius-container': '8px',
-    '--radius-page': '12px',
-    '--radius-chat': '8px',
+    '--radius-container': '12px',
+    '--radius-page': '16px',
+    '--radius-chat': '12px',
 
     // The grounds sit close together on purpose: hairlines separate surfaces, not tone (REGISTER.md §4).
     '--color-background-body': '#000000',

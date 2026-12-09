@@ -16,7 +16,7 @@ describe('the Safe Storage application name', () => {
   it('keeps user data pinned independently of the Safe Storage namespace', () => {
     expect(startup).toContain("join(app.getPath('appData'), identity.dataFolder)");
     expect(buildIdentity(true).dataFolder).toBe('Onlook Studio');
-    expect(buildIdentity(false).dataFolder).toBe('Onlook Studio Source');
+    expect(buildIdentity(false).dataFolder).toBe('Hyper UI');
     expect(startup).toContain("app.setPath('userData', pinnedUserData)");
   });
 
@@ -25,25 +25,25 @@ describe('the Safe Storage application name', () => {
     const options = window.match(/new BaseWindow\(\{([\s\S]*?)\n    \}\)/)?.[1];
     expect(options).toBeDefined();
     expect(options).toContain("title: t('app.name')");
-    expect(t('app.name')).toBe('Onlook');
+    expect(t('app.name')).toBe('Hyper UI');
   });
 
-  it('keeps the application menu and native role labels named Onlook', () => {
+  it('keeps the application menu and native role labels named Hyper UI', () => {
     expect(menu).not.toMatch(/label:\s*app\.name/);
     expect(menu).toContain("label: t('app.name')");
     expect(menu).toContain("{ role: 'about', label: t('menu.about') }");
     expect(menu).toContain("{ role: 'hide' as const, label: t('menu.hide') }");
     expect(menu).toContain("{ role: 'quit', label: t('menu.quit') }");
-    expect(t('app.name')).toBe('Onlook');
-    expect(t('menu.quit')).toBe('Quit Onlook');
-    expect(t('menu.about')).toBe('About Onlook');
-    expect(t('menu.hide')).toBe('Hide Onlook');
+    expect(t('app.name')).toBe('Hyper UI');
+    expect(t('menu.quit')).toBe('Quit Hyper UI');
+    expect(t('menu.about')).toBe('About Hyper UI');
+    expect(t('menu.hide')).toBe('Hide Hyper UI');
   });
 
   it('keeps the About panel named Onlook rather than the encryption namespace', () => {
     expect(startup).toContain("applicationName: t('app.name')");
     expect(buildIdentity(true).productName).toBe('Onlook');
-    expect(buildIdentity(false).productName).toBe('Onlook Source');
+    expect(buildIdentity(false).productName).toBe('Hyper UI');
     expect(startup).not.toContain('app.getName()');
   });
 

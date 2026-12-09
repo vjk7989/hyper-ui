@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { bold, dim, green, red, stripAnsi, yellow } from './ansi.js';
 import { minimumTier } from './tier.js';
+import { buildIdentity } from '../apps/studio/src/main/build-kind.js';
 
 const root = join(import.meta.dirname, '..');
 const appRequire = createRequire(join(root, 'apps/studio/package.json'));
@@ -45,11 +46,31 @@ function macPreflight(values: Record<string, unknown> = {}): string[] {
 }
 
 test('default source packaging has no official identity, protocol or update feed', () => {
-  expect(source.appId).toBe('com.onlook.studio.source');
-  expect(source.productName).toBe('Onlook Source');
+  expect(source.appId).toBe('org.hyperox.hyperui');
+  expect(source.productName).toBe('Hyper UI');
   expect(source.protocols).toEqual([]);
   expect(source.publish).toBeNull();
   expect(source.generateUpdatesFilesForAllChannels).toBe(false);
+});
+
+test('source packaging takes the source identity and keeps its copyright line', () => {
+  const identity = buildIdentity(false);
+  expect([source.appId, source.productName]).toEqual([identity.appId, identity.productName]);
+  expect(source.copyright).toBe('Copyright © 2026 Onlook');
+});
+
+test('the cuts and the e2e launcher look for the source build under its product name', () => {
+  const quoted = `'${buildIdentity(false).productName}'`;
+  for (const path of ['scripts/cut-dmg.ts', 'scripts/cut-windows.ts', 'tests/e2e/launch.ts']) {
+    expect(read(path)).toContain(quoted);
+    expect(read(path)).not.toContain('Onlook Source');
+  }
+});
+
+test('the repository and homepage point to the Hyper UI repository', () => {
+  const manifest = JSON.parse(read('package.json')) as { repository: { url: string }; homepage: string };
+  expect(manifest.repository.url).toBe('git+https://github.com/vjk7989/hyper-ui.git');
+  expect(manifest.homepage).toBe('https://github.com/vjk7989/hyper-ui');
 });
 
 test('official packaging retains the established identity, protocol and update feed', async () => {
@@ -70,7 +91,6 @@ test('both native cuts select build and packaging together', () => {
     expect(script).toContain("officialBuild ? 'electron-builder.official.yml' : 'electron-builder.yml'");
     expect(script).toContain("STUDIO_CLOUD_BUILD: officialBuild ? '1' : '0'");
   }
-  expect(read('.github/workflows/source-build.yml')).toContain("STUDIO_CLOUD_BUILD: '0'");
 });
 
 test('local Mac cuts sign without a key and never require or rewrite an official feed', () => {

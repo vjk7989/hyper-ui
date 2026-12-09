@@ -72,7 +72,7 @@ export function detectionContext(
   const lines: string[] = [];
   if (apps.length > 0) {
     lines.push(
-      'Onlook looked at this repository before this turn. Packages with a `dev` script (name, path, ' +
+      'Hyper UI looked at this repository before this turn. Packages with a `dev` script (name, path, ' +
         'framework, port):',
     );
     for (const app of apps) {
@@ -84,7 +84,7 @@ export function detectionContext(
       lines.push('This repository is a monorepo: it declares workspace packages.');
     }
   } else {
-    lines.push('Onlook found no package with a `dev` script here; work out how to run it from the code.');
+    lines.push('Hyper UI found no package with a `dev` script here; work out how to run it from the code.');
   }
   if (briefing.remembered !== undefined) {
     lines.push(`The user chose ${briefing.remembered} last time. Start that one without asking.`);

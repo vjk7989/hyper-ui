@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { WelcomeProject } from '@studio/events';
 import { studioToolDefinitions } from '../main/agent-host/studio-tools.js';
 import { inertToolSinks } from '../main/agent-host/appserver/tools.js';
@@ -108,7 +110,7 @@ describe('the dev server outlives the chat it was started from (ONL-2556)', () =
   });
 
   it('puts lifetime and output under Studio ownership rather than a session background task', () => {
-    expect(briefing(workspace)).toContain('Onlook owns their lifetime, output and measured readiness');
+    expect(briefing(workspace)).toContain('Hyper UI owns their lifetime, output and measured readiness');
     expect(briefing(workspace)).toContain('save_project_setup');
   });
 });
@@ -242,10 +244,16 @@ describe('a Project shown in place (ONL-3462)', () => {
     });
   }
 
-  it('tells Claude that Onlook asks before those commands there, and Codex nothing it does not hold', () => {
-    const asks = 'In this folder Onlook also asks the user before';
+  it('tells Claude that Hyper UI asks before those commands there, and Codex nothing it does not hold', () => {
+    const asks = 'In this folder Hyper UI also asks the user before';
     expect(briefing(inPlace, { harness: 'claude', placement: 'in-place' })).toContain(asks);
     expect(briefing(inPlace, { harness: 'codex', placement: 'in-place' })).not.toContain(asks);
     expect(briefing(inPlace, { harness: 'claude' })).not.toContain(asks);
   });
+});
+
+it('no instruction names the product Onlook', () => {
+  const sources = readdirSync(import.meta.dir).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'));
+  expect(sources.length).toBeGreaterThan(0);
+  expect(sources.filter((file) => readFileSync(join(import.meta.dir, file), 'utf8').includes('Onlook'))).toEqual([]);
 });

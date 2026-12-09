@@ -37,11 +37,11 @@
   "teams.updated": "Team updated.",
   "teams.error.last-admin": "You’re the last admin. Make another member an admin before leaving or giving up your admin role.",
   "teams.error.busy": "Another team change is in progress. Wait a moment, then try again.",
-  "teams.error.reconciliation": "A team change needs support to check its outcome. Contact Onlook before trying again.",
+  "teams.error.reconciliation": "A team change needs support to check its outcome. Contact Hyper UI before trying again.",
   "teams.error.sign-in-required": "Sign in again to manage your teams.",
   "teams.error.switch-required": "Couldn’t switch workspaces. Your team may require a new sign-in. Try signing in again.",
   "teams.error.invalid-request": "Check the details and try again.",
-  "teams.error.offline": "Reconnect to Onlook to manage your teams.",
+  "teams.error.offline": "Reconnect to Hyper UI to manage your teams.",
   "teams.error.unavailable": "Teams aren’t available in this build.",
   "teams.error.failed": "Couldn’t complete the team change. Check your access and the details, then try again."
 }

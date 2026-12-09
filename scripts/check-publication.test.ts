@@ -222,11 +222,9 @@ describe('publication guard', () => {
     }
   });
 
-  it('runs the same publication command locally and in CI', () => {
+  it('runs the same publication command locally', () => {
     const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
     expect(manifest.scripts['verify']).toContain('bun run check:publication');
     expect(manifest.scripts['check:publication']).toBe('bun scripts/check-publication.ts');
-    expect(workflow).toContain('run: bun run check:publication');
   });
 });

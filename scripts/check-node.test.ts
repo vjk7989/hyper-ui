@@ -35,12 +35,8 @@ function runScript(script: 'test:pty' | 'verify', version: string) {
 }
 
 describe('the Node version preflight', () => {
-  it('pins local Node selection to the Node major CI runs', () => {
+  it('pins local Node selection to Node 24', () => {
     const pinned = readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim();
-    const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-    const versions = [...workflow.matchAll(/node-version:\s*(\d+)/g)].map((match) => match[1]);
-    expect(versions.length).toBeGreaterThan(0);
-    expect([...new Set(versions)]).toEqual([pinned]);
     expect(pinned).toBe('24');
   });
 

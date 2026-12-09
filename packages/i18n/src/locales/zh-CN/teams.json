@@ -37,11 +37,11 @@
   "teams.updated": "团队已更新。",
   "teams.error.last-admin": "你是最后一位管理员。退出团队或放弃管理员身份前，请先将另一位成员设为管理员。",
   "teams.error.busy": "另一项团队更改正在进行。请稍等片刻，然后再试一次。",
-  "teams.error.reconciliation": "有一项团队更改需要支持团队核实结果。再次尝试前，请先联系 Onlook。",
+  "teams.error.reconciliation": "有一项团队更改需要支持团队核实结果。再次尝试前，请先联系 Hyper UI。",
   "teams.error.sign-in-required": "重新登录后即可管理团队。",
   "teams.error.switch-required": "无法切换工作区。团队可能要求重新登录，请再登录一次。",
   "teams.error.invalid-request": "请检查填写的信息，然后再试一次。",
-  "teams.error.offline": "重新连接 Onlook 后即可管理团队。",
+  "teams.error.offline": "重新连接 Hyper UI 后即可管理团队。",
   "teams.error.unavailable": "此版本不支持团队功能。",
   "teams.error.failed": "无法完成团队更改。请检查你的访问权限和填写的信息，然后再试一次。"
 }
