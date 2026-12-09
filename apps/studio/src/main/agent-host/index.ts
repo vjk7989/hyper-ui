@@ -103,6 +103,7 @@ import { FrameQuoteBook, quoteTargetOf, studioQuotePlacement, type FrameQuotePla
 import { observeStartIntent } from '../server/start-intent.js';
 import { observeServerStop, serverStopContext } from '../server/user-stop.js';
 import { respectServerStop } from './project-setup-tools.js';
+import { startBuildBrief } from '../../instructions/build.js';
 import { DURING_SETUP_CONTEXT, startPrompt } from '../../instructions/start.js';
 import { previousChatInstruction } from '../../instructions/handoff.js';
 import { dismissedQuestionsContext } from '../../instructions/dismissed-questions.js';
@@ -1271,7 +1272,7 @@ export class AgentHost {
         const duringSetup = target !== undefined && steers(target) && latestTurnOpensSetupSteps(target.events) ? DURING_SETUP_CONTEXT : undefined;
         const starting = target === undefined || answersQuestion ? undefined : await this.placeStudioQuote(target, command.quote);
         const context = joinNamingContext(
-          joinNamingContext(joinNamingContext(joinNamingContext(joinNamingContext(command.context, naming), starting?.context), handoff), dismissed),
+          joinNamingContext(joinNamingContext(joinNamingContext(joinNamingContext(joinNamingContext(command.context, command.preset === 'start_build' ? startBuildBrief() : undefined), naming), starting?.context), handoff), dismissed),
           duringSetup,
         );
         // The funnel fires at the backend, not here: a held prompt may never go (ONL-2294).

@@ -15,6 +15,7 @@ export interface ChatSubmitRequest {
   answersQuestion?: boolean;
   /** Hidden from the chat; the model reads it beside the frame identity (ONL-2960). */
   context?: string;
+  preset?: 'start_build';
 }
 
 export interface ChatSubmitActions {

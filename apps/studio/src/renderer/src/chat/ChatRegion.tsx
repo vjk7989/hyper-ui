@@ -63,7 +63,7 @@ import { useSkillComposer } from './useSkillComposer.js';
 import type { AgentSkill, SkillAttachment } from '@studio/events';
 import { useEditorImageDrop } from './useEditorImageDrop.js';
 import { submitPrompt, type PromptSubmitResult } from './submitPrompt.js';
-import { registerChatSubmit, type ChatSubmitRequest } from './submitRegistry.js';
+import { registerChatSubmit, submitChatPrompt, type ChatSubmitRequest } from './submitRegistry.js';
 import { artifactChipId, planRecalledElements, planRecalledFrames, restoredArtifactLabels } from './draftRestore.js';
 import { usePromptRecall, type RecalledPayload } from './usePromptRecall.js';
 import {
@@ -71,6 +71,7 @@ import {
   PaperclipIcon,
   PlusIcon,
   RunShortcutIcon,
+  StartBuildIcon,
   SendArrowIcon,
   PlayGlyph,
   WindowGlyph,
@@ -801,6 +802,14 @@ export function ChatRegion(): React.JSX.Element {
               }}
               data-testid="chat-slash-commands"
             />
+            <DropdownMenuItem
+              label={t('chat.composer.startBuild')}
+              description={t('chat.composer.startBuildDescription')}
+              icon={<Icon icon={StartBuildIcon} color="inherit" style={CAP_GLYPH} />}
+              isDisabled={session.sessionCwd === undefined || !isComposerConnected(session.connection.status)}
+              onClick={() => void submitChatPrompt({ text: t('chat.composer.startBuild'), preset: 'start_build', answersQuestion: true })}
+              data-testid="chat-start-build"
+            />
           </DropdownMenu>
           {hasConnectors && harnessId !== 'acp' && connectorsMenu.render(
             <ConnectorsMenu key={connectorsMenuGeneration} agent={harnessId ?? 'claude'} inventory={session.state.connectors} recentIds={recentConnectorIds} {...(connectorsMenuMaxHeight === undefined ? {} : { maxHeight: connectorsMenuMaxHeight })} onAdd={addConnector} onAct={actOnConnector} onDismiss={dismissConnectors} />,
@@ -915,7 +924,7 @@ export function ChatRegion(): React.JSX.Element {
         {
           send: (text, attachments, context) => sendWithChime(
             chimeWatch,
-            () => session.send(text, attachments, context, { answersQuestion: request.answersQuestion === true }),
+            () => session.send(text, attachments, context, { answersQuestion: request.answersQuestion === true, ...(request.preset === undefined ? {} : { preset: request.preset }) }),
             request.answersQuestion === true && questionPending.current,
           ),
           inFlight,

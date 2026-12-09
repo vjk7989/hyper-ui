@@ -89,6 +89,8 @@
   "chat.composer.add": "Add",
   "chat.composer.addFiles": "Add files or photos",
   "chat.composer.addFilesPending": "Available once the project folder is ready",
+  "chat.composer.startBuild": "Start build",
+  "chat.composer.startBuildDescription": "Build a working app from these designs",
   "chat.composer.slashCommands": "Slash commands",
   "chat.composer.mode.auto": "Auto",
   "chat.composer.mode.default": "Ask",

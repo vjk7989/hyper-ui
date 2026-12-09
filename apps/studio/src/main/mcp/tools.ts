@@ -52,6 +52,7 @@ import { guideText, reachFor } from './primer.js';
 import type { ClientKind } from './clients.js';
 import { agentMayFront, gesturesFor, NOT_OPEN, noteAgentCall, objectNamedIn, registerCursorTools, touchObject, watchAgentFronting } from './cursor-tools.js';
 import { withGesture } from './gestures.js';
+import { registerControlTool } from './control-tool.js';
 import { isOfferedTool, OFFERED_CANVAS_TOOLS, outsideAnnotations, type OfferedToolName, type ToolAnnotations } from './offered.js';
 
 const logger = log('mcp');
@@ -668,4 +669,5 @@ export function registerTools(server: McpServer, kind: ClientKind, given: Omit<T
     counted: (name, handler) => counted(name, hooks, handler),
     evaluate: evaluateInAgentFrame,
   });
+  registerControlTool(server, (name, handler) => counted(name, hooks, handler));
 }

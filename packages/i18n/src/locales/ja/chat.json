@@ -89,6 +89,8 @@
   "chat.composer.add": "追加",
   "chat.composer.addFiles": "ファイルや写真を追加",
   "chat.composer.addFilesPending": "プロジェクトフォルダーの準備ができると使えます",
+  "chat.composer.startBuild": "ビルドを開始",
+  "chat.composer.startBuildDescription": "このデザインから動作するアプリを作成します",
   "chat.composer.slashCommands": "スラッシュコマンド",
   "chat.composer.mode.auto": "自動",
   "chat.composer.mode.default": "都度確認",

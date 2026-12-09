@@ -171,7 +171,8 @@ export type OutsideAgentTool =
   | 'point_at'
   | 'park_cursor'
   | 'show_frame'
-  | 'get_view';
+  | 'get_view'
+  | 'run_script';
 
 export interface WorkspaceTelemetryProperties {
   project_id: string;

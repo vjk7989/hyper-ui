@@ -561,6 +561,7 @@ export type ClientCommand =
       resends?: 'suggestion';
       /** @parked ONL-2960 Studio's own quote for an onboarding prompt; it places the quoted frame. */
       quote?: string;
+      preset?: 'start_build';
     }
   /** The inspiration Frame has landed with its page loaded: Studio opens the agent's turn on it, drawing no message (ONL-2960). */
   | { type: 'inspiration.start'; frameId: string }

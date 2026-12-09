@@ -69,3 +69,44 @@ On a Mac other people log in to, anyone who can read a client's config can use t
 - `point_at` with a `selector` checks it in the Frame's page first (`element-point.ts`) and refuses one that matches nothing; once the drawn cursor lands, the Frame's guest outlines that element in the canvas teal, apart from the person's own selections, until the cursor moves on, parks or leaves.
 - An outside tool call that names a Project counts as the agent working there (`activity.ts`, fed by `counted` in `tools.ts`): that Project's Tab spins until 10 s after its own last call, kept apart from the Onlook Agent's flag. The teal follow border and the agent's cursor are what show that an agent is connected and working in the Project in front. A bare connection counts for nothing: clients connect at their own startup without calling.
 - The guidance an outside agent gets (`primer.ts`) describes only the tools this server offers. It carries a section for the kind of client, read from the name the client connects with, on what that client's own tools can reach. It is separate from the Onlook Agent's instructions.
+
+## Control surface
+
+Hyper UI adds one tool, `run_script`, that drives its own interface. It takes `{ code: string }`, runs the code as the body of an async function with one global, `ui`, and returns a text block `{ "result": …, "logs": […] }` followed by one image block per `ui.screenshot()`. A thrown value, a timeout (30 s) or a bad script returns `isError: true` with `{ "error": …, "logs": […] }`. `require`, `process` and `fetch` are undefined in the script.
+
+`ui` methods, all async except where noted:
+
+- `snapshot(surface?)` lists the visible controls as `{ ref, role, name, testId, text, enabled, checked?, rect }`, for `'chrome'`, `'tab'` or both. A ref is `c<n>` for the chrome and `t<n>` for the active tab, and holds until the next snapshot of that surface.
+- `click(target)`, `type(target, text)` and `press(key, modifiers?)` send real input events.
+- `waitFor(target | ms, timeout = 5000)` polls every 100 ms.
+- `text(target?)` returns the target's text, or the page's.
+- `screenshot(surface = 'tab')` returns `{ width, height }` and attaches the PNG.
+- `errors(since?)` returns console warnings and errors, renderer crashes and main-process errors since a sequence number. The list is in memory only and holds the newest 500.
+- `tabs()` and `activeTab()` describe the open Tabs.
+
+A target is a ref, a CSS selector or `{ text: "Settings" }`.
+
+Hyper UI publishes `hyperui-cli.mjs` beside `mcp.json`. It needs only Node and reads the address and token from `mcp.json` in its own folder:
+
+```
+node hyperui-cli.mjs snapshot
+node hyperui-cli.mjs click text=Settings
+node hyperui-cli.mjs type "[data-testid=name]" "Hello"
+node hyperui-cli.mjs press Enter
+node hyperui-cli.mjs text "[data-testid=settings-dialog]"
+node hyperui-cli.mjs errors [since]
+node hyperui-cli.mjs screenshot out.png
+node hyperui-cli.mjs tabs
+node hyperui-cli.mjs eval "return ui.activeTab()"
+node hyperui-cli.mjs run script.js
+```
+
+It prints JSON on stdout. A failure prints to stderr and exits 1. `text=Foo` targets a control by its text.
+
+Without Node on the machine, run it with the app itself:
+
+```
+ELECTRON_RUN_AS_NODE=1 "<Hyper UI exe>" "<stateRoot>/hyperui-cli.mjs" snapshot
+```
+
+`node:vm` is not a sandbox. Anyone holding the token has full control of Hyper UI through `run_script`, on top of the file access the other tools already give, so keep the token as private as the rest of `mcp.json`.

@@ -1,7 +1,7 @@
 import type { IconType } from '@astryxdesign/core/Icon';
 import type { AcpAgentId, AgentCatalogId, HarnessId } from '@studio/events';
 import type { LucideIcon, LucideProps } from 'lucide-react';
-import { AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bot, BrainCircuit, BringToFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CirclePlay, CircleQuestionMark, CircleStop, Clock, CloudDownload, CloudUpload, Code, Command, Copy, Cpu, Ellipsis, FilePlus, Files, Focus, Folder, FolderPlus, GitBranch, GitFork, GitMerge, Hand, ImagePlus, Images, Info, LayoutGrid, Lightbulb, LoaderCircle, LogOut, Maximize, MessageCircleQuestionMark, Minus, Monitor, Mouse, MousePointer2, MousePointerClick, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose, PanelTop, Paperclip, Pause, Pencil, Play, Plug, Plus, Redo2, RotateCw, Ruler, Search, SendToBack, Server, Settings, Shapes, Share, Smartphone, Sparkles, SquareCode, SquareDashed, SquareMousePointer, SquarePen, SquareTerminal, Star, Tablet, Terminal, Trash2, TriangleAlert, Type, Undo2, Volume2, VolumeOff, Waypoints, X, Zap, ZoomIn, ZoomOut } from 'lucide-react';
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bot, BrainCircuit, BringToFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CirclePlay, CircleQuestionMark, CircleStop, Clock, CloudDownload, CloudUpload, Code, Command, Copy, Cpu, Ellipsis, FilePlus, Files, Focus, Folder, FolderPlus, GitBranch, GitFork, GitMerge, Hammer, Hand, ImagePlus, Images, Info, LayoutGrid, Lightbulb, LoaderCircle, LogOut, Maximize, MessageCircleQuestionMark, Minus, Monitor, Mouse, MousePointer2, MousePointerClick, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose, PanelTop, Paperclip, Pause, Pencil, Play, Plug, Plus, Redo2, RotateCw, Ruler, Search, SendToBack, Server, Settings, Shapes, Share, Smartphone, Sparkles, SquareCode, SquareDashed, SquareMousePointer, SquarePen, SquareTerminal, Star, Tablet, Terminal, Trash2, TriangleAlert, Type, Undo2, Volume2, VolumeOff, Waypoints, X, Zap, ZoomIn, ZoomOut } from 'lucide-react';
 
 /** `mode` is dropped because React types it as `string` on SVG props; stroke is the app's 1.5. */
 const raw = (Base: LucideIcon) => ({ mode: _mode, color, ...rest }: LucideProps) => (
@@ -70,6 +70,7 @@ export const BellIcon = glyph(Bell, 'BellIcon');
 export const PaperclipIcon = glyph(Paperclip, 'PaperclipIcon');
 /** The chat's "+" menu: slash commands. */
 export const RunShortcutIcon = glyph(Zap, 'RunShortcutIcon');
+export const StartBuildIcon = glyph(Hammer, 'StartBuildIcon');
 export const EditIcon = glyph(Pencil, 'EditIcon');
 export const TrashIcon = glyph(Trash2, 'TrashIcon');
 export const CloseIcon = glyph(X, 'CloseIcon');

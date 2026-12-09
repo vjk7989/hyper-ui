@@ -170,4 +170,54 @@ describe('acceptPromptCommand', () => {
     ).toEqual({ accepted: true });
     expect(pen.admitted.at(0)?.attachments).toEqual([element]);
   });
+
+  it('admits a Start build prompt with its visible text and context as sent', () => {
+    const pen = admitter();
+    const settled: string[][] = [];
+    expect(acceptPromptCommand(prompt({ text: 'Start build', preset: 'start_build', context: 'brief' }), session, (_cwd, ids) => settled.push(ids), pen.admit)).toEqual({ accepted: true });
+    expect(pen.admitted).toHaveLength(1);
+    expect(pen.admitted[0]?.text).toBe('Start build');
+    expect(pen.admitted[0]?.context).toBe('brief');
+    expect(settled).toEqual([[]]);
+  });
+
+  it('refuses any preset other than start_build before admitting anything', () => {
+    for (const preset of ['', 'Start_build', 'start_build ', 'start-build', 'build', 'START_BUILD', 'start_build\n']) {
+      const pen = admitter();
+      const settled: string[][] = [];
+      const command = { ...prompt({ text: 'Start build' }), preset } as unknown as Extract<ClientCommand, { type: 'prompt' }>;
+      expect(acceptPromptCommand(command, session, (_cwd, ids) => settled.push(ids), pen.admit)).toEqual({ accepted: false });
+      expect(pen.admitted).toEqual([]);
+      expect(settled).toEqual([]);
+    }
+  });
+
+  it('refuses a non-string preset', () => {
+    for (const preset of [null, 0, true, {}, ['start_build']]) {
+      const pen = admitter();
+      const command = { ...prompt({ text: 'Start build' }), preset } as unknown as Extract<ClientCommand, { type: 'prompt' }>;
+      expect(acceptPromptCommand(command, session, () => {}, pen.admit)).toEqual({ accepted: false });
+      expect(pen.admitted).toEqual([]);
+    }
+  });
+
+  it('still refuses a Start build prompt with empty or blank text and nothing attached', () => {
+    for (const text of ['', '   ', '\n\t']) {
+      const pen = admitter();
+      expect(acceptPromptCommand(prompt({ text, preset: 'start_build' }), session, () => {}, pen.admit)).toEqual({ accepted: false });
+      expect(acceptPromptCommand(prompt({ text, preset: 'start_build', context: 'brief' }), session, () => {}, pen.admit)).toEqual({ accepted: false });
+      expect(pen.admitted).toEqual([]);
+    }
+  });
+
+  it('refuses a Start build prompt with no session', () => {
+    const pen = admitter();
+    expect(acceptPromptCommand(prompt({ text: 'Start build', preset: 'start_build' }), undefined, () => {}, pen.admit)).toEqual({ accepted: false });
+    expect(pen.admitted).toEqual([]);
+  });
+
+  it('passes a held or refused Start build admission through like any prompt', () => {
+    expect(acceptPromptCommand(prompt({ text: 'Start build', preset: 'start_build' }), session, () => {}, admitter('held').admit)).toEqual({ accepted: true, held: true });
+    expect(acceptPromptCommand(prompt({ text: 'Start build', preset: 'start_build' }), session, () => {}, admitter('refused').admit)).toEqual({ accepted: false });
+  });
 });

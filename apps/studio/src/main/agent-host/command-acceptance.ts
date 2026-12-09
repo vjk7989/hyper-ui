@@ -15,7 +15,7 @@ export function acceptPromptCommand(
   settle: (cwd: string, imageIds: string[]) => void,
   admit: (prompt: PenPrompt) => PromptAdmission,
 ): AgentCommandAcceptance {
-  if (!session) return { accepted: false };
+  if (!session || (command.preset !== undefined && command.preset !== 'start_build')) return { accepted: false };
 
   const admitted = splitAttachments(command.attachments ?? []);
   // Artifacts were checked upstream; leaving them out here dropped them from the message and the prompt (ONL-2593).

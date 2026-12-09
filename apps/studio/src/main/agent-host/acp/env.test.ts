@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { buildAcpEnv } from './env.js';
 
-const base = { PATH: '/usr/bin', HOME: '/home/user' };
+const base = { PATH: '/usr/bin', HOME: '/srv/home' };
 
 describe('buildAcpEnv', () => {
   it('passes a Gemini key as GEMINI_API_KEY and never sets a base URL', () => {
@@ -46,9 +46,9 @@ describe('buildAcpEnv', () => {
   });
 
   it('adds the APPDATA npm directory once on Windows and not elsewhere', () => {
-    const win = { Path: 'C:\\Windows', APPDATA: 'C:\\Users\\user\\AppData\\Roaming' };
+    const win = { Path: 'C:\\Windows', APPDATA: 'D:\\AppData\\Roaming' };
     const once = buildAcpEnv(win, 'gemini', undefined, 'win32');
-    expect(once['Path']).toBe('C:\\Windows;C:\\Users\\user\\AppData\\Roaming\\npm');
+    expect(once['Path']).toBe('C:\\Windows;D:\\AppData\\Roaming\\npm');
     expect(buildAcpEnv(once, 'gemini', undefined, 'win32')['Path']).toBe(once['Path']);
     expect(buildAcpEnv(win, 'gemini', undefined, 'linux')['Path']).toBe('C:\\Windows');
   });

@@ -29,6 +29,13 @@ const LEVEL: Record<ErrorOwner, 'error' | 'warn' | 'info'> = {
   expected: 'info',
 };
 
+const capturedErrorListeners = new Set<(message: string) => void>();
+
+export function onCapturedError(listener: (message: string) => void): () => void {
+  capturedErrorListeners.add(listener);
+  return () => capturedErrorListeners.delete(listener);
+}
+
 export function captureError(error: unknown | ScrubbedException, options: CaptureErrorOptions): void {
   const { owner, subsystem, mechanism, ...fields } = options;
   const scrubbed = isScrubbed(error) ? error : scrubException(error, 'node:javascript');
@@ -38,7 +45,10 @@ export function captureError(error: unknown | ScrubbedException, options: Captur
     error_type: scrubbed.type,
     ...(mechanism === undefined ? {} : { mechanism }),
   });
-  if (owner !== 'ours') return;
+  if (owner !== 'ours') {
+    notifyListeners(scrubbed.value);
+    return;
+  }
   const safe = scrubFields(fields);
   for (const key of FILE_ONLY_KEYS) delete safe[key];
   captureException(scrubbed, {
@@ -48,6 +58,15 @@ export function captureError(error: unknown | ScrubbedException, options: Captur
     // PostHog reads `$exception_fingerprint` as one string; Sentry's array shape silently loses the grouping.
     $exception_fingerprint: fingerprintFor(subsystem, scrubbed),
   });
+  notifyListeners(scrubbed.value);
+}
+
+function notifyListeners(message: string): void {
+  for (const listener of capturedErrorListeners) {
+    try {
+      listener(message);
+    } catch {}
+  }
 }
 
 let crashContextReader: (() => RunningMarker['context']) | undefined;

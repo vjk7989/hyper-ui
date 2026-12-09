@@ -46,7 +46,7 @@ export interface AgentSessionHandle {
     text: string,
     attachments?: PromptAttachment[],
     context?: string,
-    options?: { answersQuestion?: boolean; suggestion?: SuggestionSend; resends?: 'suggestion' },
+    options?: { answersQuestion?: boolean; suggestion?: SuggestionSend; resends?: 'suggestion'; preset?: 'start_build' },
   ) => Promise<AgentCommandAcceptance>;
   interrupt: (cause?: InterruptCause) => void;
   dismissQuestion: () => Promise<AgentCommandAcceptance>;
@@ -336,7 +336,7 @@ export function useAgentSession(expectedCwd?: string): AgentSessionHandle {
   );
 
   const send = useCallback(
-    (text: string, attachments?: PromptAttachment[], context?: string, options?: { answersQuestion?: boolean; suggestion?: SuggestionSend; resends?: 'suggestion' }) =>
+    (text: string, attachments?: PromptAttachment[], context?: string, options?: { answersQuestion?: boolean; suggestion?: SuggestionSend; resends?: 'suggestion'; preset?: 'start_build' }) =>
       command({
         type: 'prompt',
         text,
@@ -345,6 +345,7 @@ export function useAgentSession(expectedCwd?: string): AgentSessionHandle {
         ...(options?.answersQuestion === true ? { answersQuestion: true } : {}),
         ...(options?.suggestion === undefined ? {} : { suggestion: options.suggestion }),
         ...(options?.resends === undefined ? {} : { resends: options.resends }),
+        ...(options?.preset === undefined ? {} : { preset: options.preset }),
       }),
     [command],
   );

@@ -978,4 +978,88 @@ describe('ChatRegion', () => {
       container.remove();
     }
   });
+
+  it('offers Start build in the + menu, after Slash commands, with its description', async () => {
+    const { ChatRegion } = await import('./ChatRegion.js');
+    const { t } = await import('@studio/i18n');
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    try {
+      await act(async () => { root.render(<ChatRegion />); });
+      await act(async () => { updateSession(session); });
+      const addMenu = container.querySelector<HTMLButtonElement>('[data-testid="chat-add-menu"]');
+      await act(async () => { addMenu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
+      const rows = [...document.querySelectorAll('[role="menuitem"]')];
+      const build = rows.findIndex((row) => row.textContent?.includes(t('chat.composer.startBuild')));
+      const slash = rows.findIndex((row) => row.textContent?.includes(t('chat.composer.slashCommands')));
+      expect(build).toBeGreaterThan(-1);
+      expect(slash).toBeGreaterThan(-1);
+      expect(build).toBeGreaterThan(slash);
+      expect(rows[build]?.textContent).toContain(t('chat.composer.startBuildDescription'));
+      await act(async () => { document.querySelector('[role="menu"]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    } finally {
+      await act(async () => { root.unmount(); });
+      container.remove();
+    }
+  });
+
+  it('Start build sends its localized label as the visible text with the start_build preset', async () => {
+    const { ChatRegion } = await import('./ChatRegion.js');
+    const { t } = await import('@studio/i18n');
+    const send = mock<AgentSessionHandle['send']>(accepted);
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    try {
+      await act(async () => { root.render(<ChatRegion />); });
+      await act(async () => { updateSession({ ...session, send }); });
+      const addMenu = container.querySelector<HTMLButtonElement>('[data-testid="chat-add-menu"]');
+      await act(async () => { addMenu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
+      const row = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((candidate) => candidate.textContent?.includes(t('chat.composer.startBuild')));
+      expect(row).toBeDefined();
+      expect(row?.getAttribute('aria-disabled')).not.toBe('true');
+      await act(async () => { row?.click(); });
+      await act(async () => {});
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send.mock.calls[0]?.[0]).toBe(t('chat.composer.startBuild'));
+      expect(send.mock.calls[0]?.[3]).toMatchObject({ preset: 'start_build' });
+    } finally {
+      await act(async () => { root.unmount(); });
+      container.remove();
+    }
+  });
+
+  for (const [name, patch] of [
+    ['no session folder', { sessionCwd: undefined }],
+    ['a disconnected composer', { connection: { status: 'error', harness: 'claude' } as AgentSessionHandle['connection'] }],
+    ['an unauthenticated agent', { connection: { status: 'unauthenticated', harness: 'claude' } as AgentSessionHandle['connection'] }],
+  ] as const) {
+    it(`Start build is disabled with ${name}, and a click sends nothing`, async () => {
+      const { ChatRegion } = await import('./ChatRegion.js');
+      const { t } = await import('@studio/i18n');
+      const send = mock<AgentSessionHandle['send']>(accepted);
+      const { sessionCwd: _cwd, ...rest } = session;
+      const handle: AgentSessionHandle = 'sessionCwd' in patch ? { ...rest, send } : { ...session, ...patch, send };
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+      const root = createRoot(container);
+      try {
+        await act(async () => { root.render(<ChatRegion />); });
+        await act(async () => { updateSession(handle); });
+        const addMenu = container.querySelector<HTMLButtonElement>('[data-testid="chat-add-menu"]');
+        await act(async () => { addMenu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
+        const row = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((candidate) => candidate.textContent?.includes(t('chat.composer.startBuild')));
+        expect(row).toBeDefined();
+        expect(row?.getAttribute('aria-disabled')).toBe('true');
+        await act(async () => { row?.click(); });
+        await act(async () => {});
+        expect(send).not.toHaveBeenCalled();
+        await act(async () => { document.querySelector('[role="menu"]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+      } finally {
+        await act(async () => { root.unmount(); });
+        container.remove();
+      }
+    });
+  }
 });

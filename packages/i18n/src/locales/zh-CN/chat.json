@@ -89,6 +89,8 @@
   "chat.composer.add": "添加",
   "chat.composer.addFiles": "添加文件或照片",
   "chat.composer.addFilesPending": "项目文件夹准备好后即可使用",
+  "chat.composer.startBuild": "开始构建",
+  "chat.composer.startBuildDescription": "根据这些设计构建可运行的应用",
   "chat.composer.slashCommands": "斜杠命令",
   "chat.composer.mode.auto": "自动",
   "chat.composer.mode.default": "询问",

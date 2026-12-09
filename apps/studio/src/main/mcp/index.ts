@@ -14,12 +14,13 @@ import { agentNameOfSession, appOf, kindOf, kindOfSession, sessionPolicy, teleme
 import { mcpPortFor, startMcpServer } from './server.js';
 import { primerFor } from './primer.js';
 import { shownFingerprint } from './shown.js';
-import { publishStdioBridge } from './stdio.js';
+import { publishCli, publishStdioBridge } from './stdio.js';
 import { endAgentSession, hearFollowChanges } from './cursor-tools.js';
 import { registerTools, revealProject } from './tools.js';
 
 const logger = log('mcp');
 const bridgeSources = import.meta.glob<string>('./bridge.mjs', { query: '?raw', import: 'default', eager: true });
+const cliSources = import.meta.glob<string>('./cli.mjs', { query: '?raw', import: 'default', eager: true });
 
 export async function startOutsideAgentServer(): Promise<void> {
   useStdioBridgeSource(bridgeSources['./bridge.mjs']);
@@ -75,4 +76,7 @@ export async function startOutsideAgentServer(): Promise<void> {
     return;
   }
   await publishStdioBridge({ connectionFile, connection: running.connection, bridgeSource, env: userEnv, recoveredEnv: resolvedUserEnv });
+  const cliSource = cliSources['./cli.mjs'];
+  if (cliSource === undefined) logger.warn('mcp cli missing from the build');
+  else publishCli(connectionFile, cliSource);
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { pathExecutable } from '../env/executable.js';
 import type { McpConnectionFile } from './server.js';
-import { BRIDGE_FILE, publishStdioBridge, realNodeBinary } from './stdio.js';
+import { BRIDGE_FILE, CLI_FILE, publishCli, publishStdioBridge, realNodeBinary } from './stdio.js';
 
 const roots: string[] = [];
 afterEach(() => {
@@ -134,5 +134,45 @@ describe('the stdio entry Onlook publishes', () => {
   it.skipIf(nodeOnPath === undefined)('asks a real node for the binary it runs as', async () => {
     const real = await realNodeBinary({ PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '' })(nodeOnPath!);
     expect(real !== undefined && isAbsolute(real) && existsSync(real)).toBe(true);
+  });
+});
+
+describe('the CLI Onlook publishes', () => {
+  it('writes hyperui-cli.mjs beside mcp.json and leaves mcp.json alone', () => {
+    const state = stateRoot();
+    const before = readFileSync(state.connectionFile, 'utf8');
+    publishCli(state.connectionFile, 'export const cli = 1;\n');
+    expect(CLI_FILE).toBe('hyperui-cli.mjs');
+    expect(readFileSync(join(dirname(state.connectionFile), CLI_FILE), 'utf8')).toBe('export const cli = 1;\n');
+    expect(readFileSync(state.connectionFile, 'utf8')).toBe(before);
+  });
+
+  it('replaces an older copy', () => {
+    const state = stateRoot();
+    publishCli(state.connectionFile, 'old');
+    publishCli(state.connectionFile, 'new');
+    expect(readFileSync(join(dirname(state.connectionFile), CLI_FILE), 'utf8')).toBe('new');
+  });
+
+  it('writes into a state folder whose path has spaces', () => {
+    const state = stateRoot();
+    const connectionFile = join(state.root, 'Hyper UI state', 'mcp.json');
+    mkdirSync(dirname(connectionFile));
+    publishCli(connectionFile, 'x');
+    expect(readFileSync(join(state.root, 'Hyper UI state', CLI_FILE), 'utf8')).toBe('x');
+  });
+
+  it.skipIf(process.platform === 'win32')('is readable only by its owner', () => {
+    const state = stateRoot();
+    publishCli(state.connectionFile, 'x');
+    expect(statSync(join(dirname(state.connectionFile), CLI_FILE)).mode & 0o777).toBe(0o600);
+  });
+
+  it('returns without throwing when the file cannot be written', () => {
+    const state = stateRoot();
+    const blocker = join(state.root, 'not-a-folder');
+    writeFileSync(blocker, '');
+    expect(() => publishCli(join(blocker, 'mcp.json'), 'x')).not.toThrow();
+    expect(existsSync(join(blocker, CLI_FILE))).toBe(false);
   });
 });

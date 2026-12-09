@@ -18,7 +18,7 @@ const { capture, flush, initTelemetry, peekQueueForTesting, resetTelemetryForTes
 const { pendingBatches, readBatch } = await import('../telemetry/outbox.js');
 const { LOG_FILE_NAME } = await import('../log/file.js');
 const { flushLogFile, log, peekLinesForTesting, recordLinesForTesting, resetLogForTesting } = await import('../log/index.js');
-const { captureError, fingerprintFor, installProcessHooks, resetErrorsForTesting, recordProcessExit, recordNativeProcessCrash, setProcessCrashContextReader } = await import('./index.js');
+const { captureError, fingerprintFor, installProcessHooks, onCapturedError, resetErrorsForTesting, recordProcessExit, recordNativeProcessCrash, setProcessCrashContextReader } = await import('./index.js');
 const { claimRunningMarker, readRunningContext, updateRunningContext } = await import('./crash-marker.js');
 const { installProcessCrashHooks, resetProcessCrashHooksForTesting } = await import('./processes.js');
 const { reportUpdateFailure } = await import('../updater/check.js');
@@ -566,5 +566,68 @@ describe('installProcessHooks', () => {
     });
     expect(() => emitter.emit('unhandledRejection', hostile)).not.toThrow();
     expect(errorLines().at(-1)?.owner).toBe('ours');
+  });
+});
+
+describe('onCapturedError', () => {
+  it('hands every owner the scrubbed message, and stops after unsubscribe', () => {
+    const heard: string[] = [];
+    const stop = onCapturedError((message) => heard.push(message));
+    try {
+      captureError(new TypeError('cannot open /Users/wren/repo/.env'), { owner: 'ours', subsystem: 'x' });
+      captureError('boom at C:\\Users\\wren\\secret\\file.ts', { owner: 'environment', subsystem: 'x' });
+      captureError({ type: 'Error', value: 'already scrubbed' }, { owner: 'user_app', subsystem: 'x' });
+      captureError(new Error('refused'), { owner: 'expected', subsystem: 'x' });
+    } finally {
+      stop();
+    }
+    captureError(new Error('after stop'), { owner: 'ours', subsystem: 'x' });
+    expect(heard).toHaveLength(4);
+    expect(heard[0]).toBe('cannot open <path>');
+    expect(heard[2]).toBe('already scrubbed');
+    expect(heard[3]).toBe('refused');
+    expect(JSON.stringify(heard)).not.toMatch(/wren|secret|\/Users\//);
+  });
+
+  it('unsubscribing one listener leaves the others, and unsubscribing twice is harmless', () => {
+    const a: string[] = [];
+    const b: string[] = [];
+    const stopA = onCapturedError((message) => a.push(message));
+    const stopB = onCapturedError((message) => b.push(message));
+    try {
+      stopA();
+      stopA();
+      captureError(new Error('one'), { owner: 'expected', subsystem: 'x' });
+    } finally {
+      stopB();
+    }
+    expect(a).toEqual([]);
+    expect(b).toEqual(['one']);
+  });
+
+  it('the same listener subscribed twice hears each error once', () => {
+    const heard: string[] = [];
+    const listener = (message: string) => heard.push(message);
+    const stop = onCapturedError(listener);
+    onCapturedError(listener);
+    try {
+      captureError(new Error('dup'), { owner: 'expected', subsystem: 'x' });
+    } finally {
+      stop();
+    }
+    expect(heard).toEqual(['dup']);
+  });
+
+  it('a throwing listener does not stop the error line or the issue', () => {
+    const stop = onCapturedError(() => {
+      throw new Error('listener broke');
+    });
+    try {
+      expect(() => captureError(new TypeError('still reported'), { owner: 'ours', subsystem: 'workspace' })).not.toThrow();
+    } finally {
+      stop();
+    }
+    expect(errorLines().at(-1)).toMatchObject({ msg: 'still reported', owner: 'ours' });
+    expect(exceptions()).toHaveLength(1);
   });
 });

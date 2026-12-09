@@ -16,6 +16,7 @@ import {
 } from '@studio/events';
 import { previousChatInstruction } from '../../instructions/handoff.js';
 import { renameInstruction } from '../../instructions/naming.js';
+import { startBuildBrief } from '../../instructions/build.js';
 import { canvasDocIdFor, resetCanvasRegistryCache } from '../canvas/registry.js';
 import { resetThumbnailServiceForTesting, thumbnailService } from '../canvas/thumbnail/index.js';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test';
@@ -3689,5 +3690,86 @@ describe('each Project keeps the runtime that answered it (ONL-2914)', () => {
       for (const cwd of [busy, same, pinned]) expect(readArchivedChats(cwd, 'claude')).toEqual([]);
       expect(h.starts.map((start) => start.harness)).toEqual(['claude', 'claude', 'claude']);
     });
+  });
+});
+
+describe('the Start build preset on a prompt', () => {
+  for (const harness of ['claude', 'appserver', 'acp'] as const) {
+    test(`${harness}: the brief rides as hidden context while the visible text stays as sent`, async () => {
+      const map = new SessionMap();
+      const a = fakeSession('/workspaces/a', harness);
+      map.set(a.session);
+      const host = new AgentHost(false, map);
+
+      expect(await host.command({ type: 'prompt', text: 'Start build', preset: 'start_build' }, '/workspaces/a')).toEqual({ accepted: true });
+
+      expect(a.prompts).toEqual(['Start build']);
+      expect(a.contexts).toEqual([startBuildBrief()]);
+      expect(a.prompts[0]).not.toContain('list_pages');
+    });
+  }
+
+  test('the brief joins the selection context, which keeps its place first', async () => {
+    const map = new SessionMap();
+    const a = fakeSession('/workspaces/a');
+    map.set(a.session);
+    const host = new AgentHost(false, map);
+
+    await host.command({ type: 'prompt', text: 'Start build', preset: 'start_build', context: 'selection' }, '/workspaces/a');
+
+    expect(a.contexts).toEqual([`selection\n\n${startBuildBrief()}`]);
+  });
+
+  test('a Start build sent as an answer with no question open still reaches the agent with the brief', async () => {
+    const map = new SessionMap();
+    const a = fakeSession('/workspaces/a');
+    map.set(a.session);
+    const host = new AgentHost(false, map);
+
+    expect(await host.command({ type: 'prompt', text: 'Start build', preset: 'start_build', answersQuestion: true }, '/workspaces/a')).toEqual({ accepted: true });
+
+    expect(a.prompts).toEqual(['Start build']);
+    expect(a.contexts).toEqual([startBuildBrief()]);
+  });
+
+  test('the brief rides only the prompt that carried the preset', async () => {
+    const map = new SessionMap();
+    const a = fakeSession('/workspaces/a');
+    map.set(a.session);
+    const host = new AgentHost(false, map);
+
+    await host.command({ type: 'prompt', text: 'make it warmer' }, '/workspaces/a');
+    await host.command({ type: 'prompt', text: 'Start build', preset: 'start_build' }, '/workspaces/a');
+    await host.command({ type: 'prompt', text: 'use vite' }, '/workspaces/a');
+
+    expect(a.contexts).toEqual([undefined, startBuildBrief(), undefined]);
+  });
+
+  test('an unknown preset is refused and reaches no agent', async () => {
+    const map = new SessionMap();
+    const a = fakeSession('/workspaces/a');
+    map.set(a.session);
+    const host = new AgentHost(false, map);
+
+    const command = { type: 'prompt', text: 'Start build', preset: 'deploy' } as unknown as Parameters<AgentHost['command']>[0];
+    expect(await host.command(command, '/workspaces/a')).toEqual({ accepted: false });
+
+    expect(a.prompts).toEqual([]);
+  });
+
+  test('a Start build with blank text is refused and reaches no agent', async () => {
+    const map = new SessionMap();
+    const a = fakeSession('/workspaces/a');
+    map.set(a.session);
+    const host = new AgentHost(false, map);
+
+    expect(await host.command({ type: 'prompt', text: '  ', preset: 'start_build' }, '/workspaces/a')).toEqual({ accepted: false });
+
+    expect(a.prompts).toEqual([]);
+  });
+
+  test('a Start build for a project with no session is refused', async () => {
+    const host = new AgentHost(false, new SessionMap());
+    expect(await host.command({ type: 'prompt', text: 'Start build', preset: 'start_build' }, '/workspaces/none')).toEqual({ accepted: false });
   });
 });

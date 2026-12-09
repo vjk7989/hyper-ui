@@ -10,6 +10,7 @@ import { writeConnectionFile, type McpConnectionFile } from './server.js';
 const logger = log('mcp');
 
 export const BRIDGE_FILE = 'mcp-bridge.mjs';
+export const CLI_FILE = 'hyperui-cli.mjs';
 const REAL_BINARY_TIMEOUT_MS = 5_000;
 
 function changesWithLaunchOrFolder(node: string): boolean {
@@ -60,5 +61,13 @@ export async function publishStdioBridge(options: {
   if (options.recoveredEnv) {
     const recovered = await options.recoveredEnv();
     if (recovered !== env) await publish(recovered);
+  }
+}
+
+export function publishCli(connectionFile: string, source: string): void {
+  try {
+    writeAtomicFile(join(dirname(connectionFile), CLI_FILE), source, { mode: 0o600 });
+  } catch (error) {
+    logger.warn('mcp cli not written', { error: error instanceof Error ? error.message : 'unknown' });
   }
 }

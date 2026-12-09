@@ -74,6 +74,7 @@ import { restoreProjectPreviewDiagnostics } from './workspace/preview-diagnostic
 import { registerAttributionLinks } from './telemetry/attribution-links.js';
 import { checkSetupAbandoned } from './telemetry/setup-step.js';
 import { installProcessHooks, setProcessCrashContextReader } from './errors/index.js';
+import { installControlErrors } from './control/errors.js';
 import { installProcessCrashHooks } from './errors/processes.js';
 import { prepareOnboardingRecovery } from './onboarding/state.js';
 import { registerDevErrorHook } from './errors/dev-hook.js';
@@ -403,6 +404,7 @@ void app.whenReady().then(() => {
   installProcessHooks();
   setProcessCrashContextReader(readRunningContext);
   installProcessCrashHooks();
+  installControlErrors();
   // Dumps stay local and 0700 like the log file; nothing uploads them.
   const crashDumps = join(stateRoot(), 'crashes');
   mkdirSync(crashDumps, { recursive: true, mode: 0o700 });
